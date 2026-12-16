@@ -60,6 +60,16 @@ Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11)
   <img src="preview/preferences.png" alt="Velocitty Preferences — Appearance & Palettes" width="75%">
 </p>
 
+## Installation
+
+### macOS (Homebrew)
+
+```bash
+brew install carlosxfelipe/tap/velocitty
+```
+
+Or download the `.dmg` directly from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases).
+
 ## Building and Running with Rust
 
 ### Prerequisites
