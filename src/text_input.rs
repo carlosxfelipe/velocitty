@@ -1,9 +1,10 @@
 use std::ops::Range;
 
 use gpui::{
-    Bounds, ClipboardItem, Context, FocusHandle, Focusable, Hsla, KeyDownEvent, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, ShapedLine, SharedString,
-    TextAlign, TextRun, Window, canvas, div, fill, font, prelude::*, px,
+    Bounds, ClipboardItem, Context, ElementInputHandler, EntityInputHandler, FocusHandle,
+    Focusable, Hsla, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    Pixels, Point, ShapedLine, SharedString, TextAlign, TextRun, UTF16Selection, UnderlineStyle,
+    Window, canvas, div, fill, font, point, prelude::*, px,
 };
 
 pub struct TextInput {
@@ -11,6 +12,7 @@ pub struct TextInput {
     pub text: String,
     pub placeholder: SharedString,
     pub selected_range: Range<usize>,
+    marked_range: Option<Range<usize>>,
     selection_reversed: bool,
     is_selecting: bool,
     last_layout: Option<ShapedLine>,
@@ -34,6 +36,7 @@ impl TextInput {
             text: String::new(),
             placeholder: placeholder.into(),
             selected_range: 0..0,
+            marked_range: None,
             selection_reversed: false,
             is_selecting: false,
             last_layout: None,
@@ -62,6 +65,7 @@ impl TextInput {
         self.text = text.into();
         let len = self.text.len();
         self.selected_range = 0..len;
+        self.marked_range = None;
         self.selection_reversed = false;
         cx.notify();
     }
@@ -139,15 +143,58 @@ impl TextInput {
         idx
     }
 
+    fn offset_from_utf16(&self, offset: usize) -> usize {
+        let mut utf8_offset = 0;
+        let mut utf16_count = 0;
+        for ch in self.text.chars() {
+            if utf16_count >= offset {
+                break;
+            }
+            utf16_count += ch.len_utf16();
+            utf8_offset += ch.len_utf8();
+        }
+        utf8_offset
+    }
+
+    fn offset_to_utf16(&self, offset: usize) -> usize {
+        let mut utf16_offset = 0;
+        let mut utf8_count = 0;
+        for ch in self.text.chars() {
+            if utf8_count >= offset {
+                break;
+            }
+            utf8_count += ch.len_utf8();
+            utf16_offset += ch.len_utf16();
+        }
+        utf16_offset
+    }
+
+    fn range_to_utf16(&self, range: &Range<usize>) -> Range<usize> {
+        self.offset_to_utf16(range.start)..self.offset_to_utf16(range.end)
+    }
+
+    fn range_from_utf16(&self, range_utf16: &Range<usize>) -> Range<usize> {
+        self.offset_from_utf16(range_utf16.start)..self.offset_from_utf16(range_utf16.end)
+    }
+
+    fn notify_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(cb) = self.on_change.take() {
+            cb(&self.text, window, cx);
+            self.on_change = Some(cb);
+        }
+    }
+
     fn move_to(&mut self, offset: usize, cx: &mut Context<Self>) {
         let clamped = offset.min(self.text.len());
         self.selected_range = clamped..clamped;
+        self.marked_range = None;
         self.selection_reversed = false;
         cx.notify();
     }
 
     fn select_to(&mut self, offset: usize, cx: &mut Context<Self>) {
         let offset = offset.min(self.text.len());
+        self.marked_range = None;
         if self.selection_reversed {
             self.selected_range.start = offset;
         } else {
@@ -166,11 +213,10 @@ impl TextInput {
         self.text.replace_range(start..end, replacement);
         let new_pos = start + replacement.len();
         self.selected_range = new_pos..new_pos;
+        self.marked_range = None;
         self.selection_reversed = false;
-        if let Some(cb) = self.on_change.take() {
-            cb(&self.text, window, cx);
-            self.on_change = Some(cb);
-        }
+        self.notify_change(window, cx);
+        window.notify_text_input_changed(&self.focus_handle);
         cx.notify();
     }
 
@@ -333,17 +379,185 @@ impl TextInput {
                     self.move_to(len, cx);
                 }
             }
-            _ => {
-                if !ks.modifiers.control
-                    && !ks.modifiers.platform
-                    && let Some(ch) = ks.key_char.as_deref()
-                    && !ch.is_empty()
-                {
-                    cx.stop_propagation();
-                    self.replace_selection(ch, window, cx);
-                }
-            }
+            _ => {}
         }
+    }
+}
+
+impl EntityInputHandler for TextInput {
+    fn text_for_range(
+        &mut self,
+        range_utf16: Range<usize>,
+        actual_range: &mut Option<Range<usize>>,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<String> {
+        let range = self.range_from_utf16(&range_utf16);
+        actual_range.replace(self.range_to_utf16(&range));
+        Some(self.text[range].to_string())
+    }
+
+    fn selected_text_range(
+        &mut self,
+        _ignore_disabled_input: bool,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<UTF16Selection> {
+        Some(UTF16Selection {
+            range: self.range_to_utf16(&self.selected_range),
+            reversed: self.selection_reversed,
+        })
+    }
+
+    fn set_selected_text_range(
+        &mut self,
+        range_utf16: Range<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.selected_range = self.range_from_utf16(&range_utf16);
+        self.selection_reversed = false;
+        window.notify_text_selection_changed(&self.focus_handle);
+        cx.notify();
+    }
+
+    fn text_length_utf16(
+        &mut self,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<usize> {
+        Some(self.text.encode_utf16().count())
+    }
+
+    fn marked_text_range(
+        &self,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<Range<usize>> {
+        self.marked_range
+            .as_ref()
+            .map(|range| self.range_to_utf16(range))
+    }
+
+    fn unmark_text(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.marked_range = None;
+        window.notify_text_input_changed(&self.focus_handle);
+        cx.notify();
+    }
+
+    fn replace_text_in_range(
+        &mut self,
+        range_utf16: Option<Range<usize>>,
+        new_text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let range = range_utf16
+            .as_ref()
+            .map(|range_utf16| self.range_from_utf16(range_utf16))
+            .or_else(|| self.marked_range.clone())
+            .unwrap_or_else(|| self.selected_range.clone());
+        let start = range.start.min(self.text.len());
+        let end = range.end.min(self.text.len());
+
+        self.text.replace_range(start..end, new_text);
+        let new_pos = start + new_text.len();
+        self.selected_range = new_pos..new_pos;
+        self.selection_reversed = false;
+        self.marked_range = None;
+        self.notify_change(window, cx);
+        window.notify_text_input_changed(&self.focus_handle);
+        cx.notify();
+    }
+
+    fn replace_and_mark_text_in_range(
+        &mut self,
+        range_utf16: Option<Range<usize>>,
+        new_text: &str,
+        new_selected_range_utf16: Option<Range<usize>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let range = range_utf16
+            .as_ref()
+            .map(|range_utf16| self.range_from_utf16(range_utf16))
+            .or_else(|| self.marked_range.clone())
+            .unwrap_or_else(|| self.selected_range.clone());
+        let start = range.start.min(self.text.len());
+        let end = range.end.min(self.text.len());
+
+        self.text.replace_range(start..end, new_text);
+        if !new_text.is_empty() {
+            self.marked_range = Some(start..start + new_text.len());
+        } else {
+            self.marked_range = None;
+        }
+        let insertion_start_utf16 = self.offset_to_utf16(start);
+        let inserted_length_utf16 = new_text.encode_utf16().count();
+        self.selected_range = new_selected_range_utf16
+            .map(|selected| {
+                self.range_from_utf16(
+                    &(insertion_start_utf16 + selected.start.min(inserted_length_utf16)
+                        ..insertion_start_utf16 + selected.end.min(inserted_length_utf16)),
+                )
+            })
+            .unwrap_or_else(|| start + new_text.len()..start + new_text.len());
+        self.selection_reversed = false;
+
+        self.notify_change(window, cx);
+        window.notify_text_input_changed(&self.focus_handle);
+        cx.notify();
+    }
+
+    fn bounds_for_range(
+        &mut self,
+        range_utf16: Range<usize>,
+        bounds: Bounds<Pixels>,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<Bounds<Pixels>> {
+        let last_layout = self.last_layout.as_ref()?;
+        if last_layout.text != self.text {
+            return None;
+        }
+        let range = self.range_from_utf16(&range_utf16);
+        Some(Bounds::from_corners(
+            point(
+                bounds.left() + last_layout.x_for_index(range.start),
+                bounds.top(),
+            ),
+            point(
+                bounds.left() + last_layout.x_for_index(range.end),
+                bounds.bottom(),
+            ),
+        ))
+    }
+
+    fn selection_bounds_for_range(
+        &mut self,
+        range_utf16: Range<usize>,
+        bounds: Bounds<Pixels>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Vec<Bounds<Pixels>> {
+        self.bounds_for_range(range_utf16, bounds, window, cx)
+            .into_iter()
+            .collect()
+    }
+
+    fn character_index_for_point(
+        &mut self,
+        position: Point<Pixels>,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<usize> {
+        let line_point = self.last_bounds?.localize(&position)?;
+        let last_layout = self.last_layout.as_ref()?;
+        if last_layout.text != self.text {
+            return None;
+        }
+        let utf8_index = last_layout.closest_index_for_x(line_point.x);
+        Some(self.offset_to_utf16(utf8_index))
     }
 }
 
@@ -377,9 +591,12 @@ impl Render for TextInput {
         };
         let selection_color = self.selection_color;
         let selected_range = self.selected_range.clone();
+        let marked_range = self.marked_range.clone();
         let cursor_offset = self.cursor_offset();
         let cursor_color = self.text_color;
+        let focus_handle = self.focus_handle.clone();
         let entity = cx.entity().clone();
+        let paint_entity = entity.clone();
 
         div()
             .id("text-input")
@@ -403,18 +620,58 @@ impl Render for TextInput {
                 canvas(
                     move |bounds, window, cx| {
                         let font_size = px(13.0);
-                        let run = TextRun {
-                            len: display_text.len(),
-                            font: font(".SystemUIFont"),
-                            color: text_color,
-                            background_color: None,
-                            underline: None,
-                            strikethrough: None,
-                        };
+                        let mut runs = Vec::new();
+                        if !is_placeholder
+                            && let Some(marked) = marked_range.as_ref()
+                            && marked.start < marked.end
+                            && marked.end <= display_text.len()
+                        {
+                            if marked.start > 0 {
+                                runs.push(TextRun {
+                                    len: marked.start,
+                                    font: font(".SystemUIFont"),
+                                    color: text_color,
+                                    background_color: None,
+                                    underline: None,
+                                    strikethrough: None,
+                                });
+                            }
+                            runs.push(TextRun {
+                                len: marked.end - marked.start,
+                                font: font(".SystemUIFont"),
+                                color: text_color,
+                                background_color: None,
+                                underline: Some(UnderlineStyle {
+                                    color: Some(text_color),
+                                    thickness: px(1.0),
+                                    wavy: false,
+                                }),
+                                strikethrough: None,
+                            });
+                            if marked.end < display_text.len() {
+                                runs.push(TextRun {
+                                    len: display_text.len() - marked.end,
+                                    font: font(".SystemUIFont"),
+                                    color: text_color,
+                                    background_color: None,
+                                    underline: None,
+                                    strikethrough: None,
+                                });
+                            }
+                        } else {
+                            runs.push(TextRun {
+                                len: display_text.len(),
+                                font: font(".SystemUIFont"),
+                                color: text_color,
+                                background_color: None,
+                                underline: None,
+                                strikethrough: None,
+                            });
+                        }
                         let shaped = window.text_system().shape_line(
                             display_text.clone(),
                             font_size,
-                            &[run],
+                            &runs,
                             None,
                         );
                         entity.update(cx, |this, _| {
@@ -424,6 +681,11 @@ impl Render for TextInput {
                         shaped
                     },
                     move |bounds, shaped, window, cx| {
+                        window.handle_input(
+                            &focus_handle,
+                            ElementInputHandler::new(bounds, paint_entity.clone()),
+                            cx,
+                        );
                         let line_height = px(18.0);
                         let origin = Point::new(
                             bounds.left(),
