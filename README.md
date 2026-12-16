@@ -43,6 +43,12 @@ Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11)
 - **Internationalization (`po/*.po`)**:
   - Embeds all 46 upstream translation files from `po/` and automatically detects the system locale
 
+### Themes & Palettes
+
+<p align="center">
+  <img src="preview/preferences.png" alt="Velocitty Preferences — Appearance & Palettes" width="75%">
+</p>
+
 ## Building and Running with Rust
 
 ### Prerequisites
