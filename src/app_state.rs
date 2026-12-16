@@ -155,7 +155,11 @@ pub fn notify_all_windows_settings(cx: &mut App) {
             });
         }
         if let Some(prefs) = prefs {
-            let _ = prefs.update(cx, |_, _, cx| {
+            let _ = prefs.update(cx, |win, window, cx| {
+                win.sync_input_colors(
+                    crate::preferences::appearance_is_dark(window.appearance()),
+                    cx,
+                );
                 cx.notify();
             });
         }

@@ -18,6 +18,13 @@ enum PrefsTab {
     Shell,
 }
 
+pub fn appearance_is_dark(appearance: WindowAppearance) -> bool {
+    matches!(
+        appearance,
+        WindowAppearance::Dark | WindowAppearance::VibrantDark
+    )
+}
+
 pub struct PreferencesWindow {
     focus_handle: FocusHandle,
     active_tab: PrefsTab,
@@ -26,14 +33,18 @@ pub struct PreferencesWindow {
     font_search_input: Entity<TextInput>,
     font_search_query: String,
     startup_cmd_input: Entity<TextInput>,
+    last_is_dark: Option<bool>,
 }
 
 impl PreferencesWindow {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
-        cx.observe_window_appearance(window, |_, _, cx| cx.notify())
-            .detach();
+        cx.observe_window_appearance(window, |this, window, cx| {
+            this.sync_input_colors(appearance_is_dark(window.appearance()), cx);
+            cx.notify();
+        })
+        .detach();
 
         let startup_command = cx.global::<AppState>().settings.startup_command.clone();
 
@@ -47,10 +58,7 @@ impl PreferencesWindow {
         });
         available_fonts.dedup();
 
-        let is_dark = matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        let is_dark = appearance_is_dark(window.appearance());
         let (text_col, bg_col, border_col, focus_col) = input_theme(is_dark);
 
         let weak = cx.weak_entity();
@@ -97,7 +105,24 @@ impl PreferencesWindow {
             font_search_input,
             font_search_query: String::new(),
             startup_cmd_input,
+            last_is_dark: Some(is_dark),
         }
+    }
+
+    pub fn sync_input_colors(&mut self, is_dark: bool, cx: &mut Context<Self>) {
+        if self.last_is_dark == Some(is_dark) {
+            return;
+        }
+        self.last_is_dark = Some(is_dark);
+        let (text_col, bg_col, border_col, focus_col) = input_theme(is_dark);
+        self.font_search_input.update(cx, |input, cx| {
+            input.apply_colors(text_col, bg_col, border_col, focus_col);
+            cx.notify();
+        });
+        self.startup_cmd_input.update(cx, |input, cx| {
+            input.apply_colors(text_col, bg_col, border_col, focus_col);
+            cx.notify();
+        });
     }
 
     fn on_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -735,10 +760,8 @@ impl Focusable for PreferencesWindow {
 
 impl Render for PreferencesWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let is_dark = matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        let is_dark = appearance_is_dark(window.appearance());
+        self.sync_input_colors(is_dark, cx);
         let theme = ui_theme(is_dark);
         let sidebar_bg = theme.sidebar_bg;
         let content_bg = theme.content_bg;

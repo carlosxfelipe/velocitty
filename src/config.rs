@@ -95,9 +95,9 @@ impl Default for Settings {
             prompt_folders: 3,
             highlight_running: true,
             highlight_sessions: true,
-            use_system_font: true,
+            use_system_font: false,
             font_family: default_monospace_family().to_string(),
-            font_size: default_font_size(),
+            font_size: 16.0,
             line_spacing: 1.0,
             column_spacing: 1.0,
             bold_is_bright: true,
@@ -286,5 +286,13 @@ mod tests {
         assert_eq!(s.default_columns, 20);
         assert_eq!(s.default_rows, 200);
         assert_eq!(s.line_spacing, 2.0);
+    }
+
+    #[test]
+    fn defaults_disable_system_font_with_size_16() {
+        let s = Settings::default();
+        assert!(!s.use_system_font);
+        assert_eq!(s.font_size, 16.0);
+        assert_eq!(s.effective_font_size(), 16.0);
     }
 }
