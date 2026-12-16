@@ -11,8 +11,8 @@ use gpui::{
     Bounds, ClipboardItem, Context, CursorStyle, Entity, EventEmitter, ExternalPaths, FocusHandle,
     Focusable, Font, FontStyle, FontWeight, Hsla, KeyDownEvent, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, Point, ScrollDelta, ScrollEvent, SharedString,
-    StrikethroughStyle, TextAlign, TextRun, UnderlineStyle, Window, canvas, div, fill, font,
-    outline, prelude::*, px, svg,
+    StrikethroughStyle, TextAlign, TextRun, UnderlineStyle, Window, anchored, canvas, div, fill,
+    font, outline, prelude::*, px, svg,
 };
 use regex::Regex;
 
@@ -195,7 +195,7 @@ impl TermTab {
                                 this.sync_search_input_error(cx);
                                 cx.notify();
                             } else {
-                                this.perform_search(&text, false, cx);
+                                this.perform_search(&text, true, cx);
                             }
                         });
                     }
@@ -205,7 +205,7 @@ impl TermTab {
                     move |text, shift, _, cx| {
                         let text = text.to_string();
                         let _ = weak.update(cx, |this, cx| {
-                            this.perform_search(&text, shift, cx);
+                            this.perform_search(&text, !shift, cx);
                         });
                     }
                 })
@@ -828,16 +828,8 @@ impl TermTab {
             .backend
             .selection_text()
             .is_some_and(|s| !s.is_empty());
-        let rel_pos = if let Some(bounds) = self.last_bounds {
-            Point::new(
-                (event.position.x - bounds.left()).max(px(4.0)),
-                (event.position.y - bounds.top()).max(px(4.0)),
-            )
-        } else {
-            event.position
-        };
         self.context_menu = Some(ContextMenuState {
-            position: rel_pos,
+            position: event.position,
             link,
             has_selection,
         });
@@ -1305,7 +1297,7 @@ impl TermTab {
                         this.last_searched.clear();
                         let q = this.search_input.read(cx).text.clone();
                         if !q.is_empty() {
-                            this.perform_search(&q, false, cx);
+                            this.perform_search(&q, true, cx);
                         } else {
                             cx.notify();
                         }
@@ -1320,7 +1312,7 @@ impl TermTab {
                         this.last_searched.clear();
                         let q = this.search_input.read(cx).text.clone();
                         if !q.is_empty() {
-                            this.perform_search(&q, false, cx);
+                            this.perform_search(&q, true, cx);
                         } else {
                             cx.notify();
                         }
@@ -1335,7 +1327,7 @@ impl TermTab {
                         this.last_searched.clear();
                         let q = this.search_input.read(cx).text.clone();
                         if !q.is_empty() {
-                            this.perform_search(&q, false, cx);
+                            this.perform_search(&q, true, cx);
                         } else {
                             cx.notify();
                         }
@@ -1395,10 +1387,7 @@ impl TermTab {
         let has_selection = menu.has_selection;
         let link = menu.link.clone();
 
-        div()
-            .absolute()
-            .left(menu.position.x)
-            .top(menu.position.y)
+        let menu_box = div()
             .w(px(195.0))
             .p_1()
             .rounded_md()
@@ -1476,7 +1465,9 @@ impl TermTab {
                     this.context_menu = None;
                     this.open_search(window, cx);
                 },
-            )))
+            )));
+
+        anchored().position(menu.position).child(menu_box)
     }
 }
 
@@ -1549,12 +1540,12 @@ impl Render for TermTab {
                                 .text_color(fg)
                                 .child(hud),
                         )
-                    })
-                    .when_some(self.context_menu.clone(), |d, menu| {
-                        d.child(self.render_context_menu(&menu, cx))
                     }),
             )
             .when(self.search_open, |d| d.child(self.render_search_bar(cx)))
+            .when_some(self.context_menu.clone(), |d, menu| {
+                d.child(self.render_context_menu(&menu, cx))
+            })
     }
 }
 
