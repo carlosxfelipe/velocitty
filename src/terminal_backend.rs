@@ -295,38 +295,10 @@ impl TerminalBackend {
         pattern: &str,
         backwards: bool,
         wrap: bool,
-        from: Option<Point>,
+        step_from_selection: bool,
     ) -> Option<(Point, Point)> {
-        let mut regex = RegexSearch::new(pattern).ok()?;
         let mut term = self.term.lock();
-        let direction = if backwards {
-            Direction::Left
-        } else {
-            Direction::Right
-        };
-        let origin = from.unwrap_or_else(|| {
-            if backwards {
-                Point::new(term.bottommost_line(), term.last_column())
-            } else {
-                Point::new(term.topmost_line(), Column(0))
-            }
-        });
-        let found = term.search_next(&mut regex, origin, direction, Side::Left, None)?;
-        let start = *found.start();
-        let end = *found.end();
-        if !wrap {
-            if backwards && start > origin {
-                return None;
-            }
-            if !backwards && start < origin {
-                return None;
-            }
-        }
-        term.scroll_to_point(start);
-        let mut sel = Selection::new(SelectionType::Simple, start, Side::Left);
-        sel.update(end, Side::Right);
-        term.selection = Some(sel);
-        Some((start, end))
+        search_term(&mut term, pattern, backwards, wrap, step_from_selection)
     }
 
     pub fn mode(&self) -> TermMode {
@@ -355,6 +327,76 @@ impl Drop for TerminalBackend {
     fn drop(&mut self) {
         self.hangup();
     }
+}
+
+fn search_term<T: EventListener>(
+    term: &mut Term<T>,
+    pattern: &str,
+    backwards: bool,
+    wrap: bool,
+    step_from_selection: bool,
+) -> Option<(Point, Point)> {
+    let mut regex = RegexSearch::new(pattern).ok()?;
+    let direction = if backwards {
+        Direction::Left
+    } else {
+        Direction::Right
+    };
+    let top_origin = Point::new(term.topmost_line(), Column(0));
+    let bottom_origin = Point::new(term.bottommost_line(), term.last_column());
+
+    let origin = if step_from_selection {
+        match term.selection.as_ref().and_then(|s| s.to_range(&*term)) {
+            Some(r) if backwards => {
+                if r.start == top_origin {
+                    if !wrap {
+                        return None;
+                    }
+                    bottom_origin
+                } else {
+                    r.start.sub(&*term, Boundary::Grid, 1)
+                }
+            }
+            Some(r) => {
+                if r.end == bottom_origin {
+                    if !wrap {
+                        return None;
+                    }
+                    top_origin
+                } else {
+                    r.end.add(&*term, Boundary::Grid, 1)
+                }
+            }
+            None => {
+                if backwards {
+                    bottom_origin
+                } else {
+                    top_origin
+                }
+            }
+        }
+    } else if backwards {
+        bottom_origin
+    } else {
+        top_origin
+    };
+
+    let found = term.search_next(&mut regex, origin, direction, Side::Left, None)?;
+    let start = *found.start();
+    let end = *found.end();
+    if !wrap {
+        if backwards && start > origin {
+            return None;
+        }
+        if !backwards && start < origin {
+            return None;
+        }
+    }
+    term.scroll_to_point(start);
+    let mut sel = Selection::new(SelectionType::Simple, start, Side::Left);
+    sel.update(end, Side::Right);
+    term.selection = Some(sel);
+    Some((start, end))
 }
 
 fn build_command(settings: &Settings, command: Option<&[String]>) -> (String, Vec<String>) {
@@ -424,5 +466,57 @@ mod tests {
             std::thread::sleep(Duration::from_millis(20));
         }
         assert!(saw_output, "expected VELOCITTY_OK in terminal grid");
+    }
+
+    #[derive(Clone)]
+    struct NoopListener;
+    impl EventListener for NoopListener {}
+
+    fn feed_term(cols: usize, lines: usize, input: &[u8]) -> Term<NoopListener> {
+        let mut term = Term::new(
+            TermConfig::default(),
+            &TermSize::new(cols, lines),
+            NoopListener,
+        );
+        let mut processor: Processor = Processor::new();
+        processor.advance(&mut term, input);
+        term
+    }
+
+    #[test]
+    fn search_steps_backwards_and_forwards_without_getting_stuck() {
+        let mut term = feed_term(20, 5, b"foo one\r\nfoo two\r\nfoo three\r\n");
+
+        let first = search_term(&mut term, "foo", true, true, false).unwrap();
+        assert_eq!(first.0.line, Line(2));
+
+        let second = search_term(&mut term, "foo", true, true, true).unwrap();
+        assert_eq!(second.0.line, Line(1));
+
+        let third = search_term(&mut term, "foo", true, true, true).unwrap();
+        assert_eq!(third.0.line, Line(0));
+
+        // Wrap around backwards
+        let wrapped = search_term(&mut term, "foo", true, true, true).unwrap();
+        assert_eq!(wrapped.0.line, Line(2));
+
+        // Step forwards from line 0
+        let _ = search_term(&mut term, "foo", false, true, false).unwrap();
+        let next = search_term(&mut term, "foo", false, true, true).unwrap();
+        assert_eq!(next.0.line, Line(1));
+    }
+
+    #[test]
+    fn search_at_last_column_does_not_panic_and_respects_nowrap() {
+        // 10 columns wide: "aaaaaaafoo" puts "foo" at cols 7..=9 (last_column = 9)
+        let mut term = feed_term(10, 3, b"aaaaaaafoo\r\nbar\r\n");
+
+        let found = search_term(&mut term, "foo", false, false, false).unwrap();
+        assert_eq!(found.0, Point::new(Line(0), Column(7)));
+        assert_eq!(found.1, Point::new(Line(0), Column(9)));
+
+        // Stepping forward from last_column must not panic with out-of-bounds column
+        assert!(search_term(&mut term, "foo", false, false, true).is_none());
+        assert!(search_term(&mut term, "foo", false, true, true).is_some());
     }
 }

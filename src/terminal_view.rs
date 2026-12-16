@@ -186,13 +186,17 @@ impl TermTab {
                 .on_change({
                     let weak = weak.clone();
                     move |text, _, cx| {
+                        let text = text.to_string();
                         let _ = weak.update(cx, |this, cx| {
-                            this.search_error = false;
                             if text.is_empty() {
+                                this.search_error = false;
                                 this.last_searched.clear();
                                 this.backend.clear_selection();
+                                this.sync_search_input_error(cx);
+                                cx.notify();
+                            } else {
+                                this.perform_search(&text, false, cx);
                             }
-                            cx.notify();
                         });
                     }
                 })
@@ -201,7 +205,7 @@ impl TermTab {
                     move |text, shift, _, cx| {
                         let text = text.to_string();
                         let _ = weak.update(cx, |this, cx| {
-                            this.perform_search(&text, !shift, cx);
+                            this.perform_search(&text, shift, cx);
                         });
                     }
                 })
@@ -606,9 +610,13 @@ impl TermTab {
         }
         self.search_open = true;
         self.search_error = false;
+        self.last_searched.clear();
         let focus = self.search_input.read(cx).focus_handle.clone();
         focus.focus(window, cx);
-        self.search_input.update(cx, |input, cx| input.select_all(cx));
+        self.search_input.update(cx, |input, cx| {
+            input.error = false;
+            input.select_all(cx);
+        });
         cx.notify();
     }
 
@@ -619,6 +627,20 @@ impl TermTab {
         self.backend.clear_selection();
         self.focus_handle.focus(window, cx);
         cx.notify();
+    }
+
+    fn sync_search_input_error(&self, cx: &mut Context<Self>) {
+        let search_input = self.search_input.clone();
+        let error = self.search_error;
+        // Defer so on_change/on_submit callbacks from TextInput don't re-entrantly borrow search_input.
+        cx.defer(move |cx| {
+            let _ = search_input.update(cx, |input, cx| {
+                if input.error != error {
+                    input.error = error;
+                    cx.notify();
+                }
+            });
+        });
     }
 
     pub fn perform_search(&mut self, query: &str, backwards: bool, cx: &mut Context<Self>) {
@@ -637,28 +659,20 @@ impl TermTab {
             pattern = format!("(?i){pattern}");
         }
 
-        let from = if self.last_searched == query {
-            let term = self.backend.term.lock();
-            term.selection.as_ref().and_then(|s| s.to_range(&*term)).map(|r| {
-                if backwards {
-                    r.start
-                } else {
-                    TermPoint::new(r.end.line, r.end.column + 1)
-                }
-            })
-        } else {
-            None
-        };
+        let step_from_selection = self.last_searched == query;
         self.last_searched = query.to_string();
 
-        let found = self
-            .backend
-            .search(&pattern, backwards, self.settings.search_wrap, from);
+        let found = self.backend.search(
+            &pattern,
+            backwards,
+            self.settings.search_wrap,
+            step_from_selection,
+        );
+        if found.is_none() && !step_from_selection {
+            self.backend.clear_selection();
+        }
         self.search_error = found.is_none();
-        self.search_input.update(cx, |input, cx| {
-            input.error = self.search_error;
-            cx.notify();
-        });
+        self.sync_search_input_error(cx);
         cx.notify();
     }
 
@@ -1288,9 +1302,10 @@ impl TermTab {
                     cx.listener(|this, _, _, cx| {
                         this.settings.search_match_case = !this.settings.search_match_case;
                         this.settings.save();
+                        this.last_searched.clear();
                         let q = this.search_input.read(cx).text.clone();
                         if !q.is_empty() {
-                            this.perform_search(&q, true, cx);
+                            this.perform_search(&q, false, cx);
                         } else {
                             cx.notify();
                         }
@@ -1302,9 +1317,10 @@ impl TermTab {
                     cx.listener(|this, _, _, cx| {
                         this.settings.search_whole_words = !this.settings.search_whole_words;
                         this.settings.save();
+                        this.last_searched.clear();
                         let q = this.search_input.read(cx).text.clone();
                         if !q.is_empty() {
-                            this.perform_search(&q, true, cx);
+                            this.perform_search(&q, false, cx);
                         } else {
                             cx.notify();
                         }
@@ -1316,9 +1332,10 @@ impl TermTab {
                     cx.listener(|this, _, _, cx| {
                         this.settings.search_regex = !this.settings.search_regex;
                         this.settings.save();
+                        this.last_searched.clear();
                         let q = this.search_input.read(cx).text.clone();
                         if !q.is_empty() {
-                            this.perform_search(&q, true, cx);
+                            this.perform_search(&q, false, cx);
                         } else {
                             cx.notify();
                         }
