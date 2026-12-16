@@ -129,6 +129,7 @@ Terminal=false
 Type=Application
 Categories=System;TerminalEmulator;
 Keywords=terminal;shell;prompt;command;pty;
+StartupWMClass=velocitty
 EOF
 	if command -v desktop-file-validate >/dev/null 2>&1; then
 		desktop-file-validate "$dst"

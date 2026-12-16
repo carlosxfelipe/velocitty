@@ -18,8 +18,8 @@ use gpui::{App, AppContext, Menu, MenuItem, SystemMenuType, prelude::*};
 use gpui_platform::application;
 
 use crate::app_state::{
-    AppState, CloseTab, NewTab, NewWindow, OpenAbout, OpenPreferences, OpenShortcuts, QuitApp,
-    apply_app_appearance, register_keybindings, spawn_new_window, term_window_options,
+    APP_ID, AppState, CloseTab, NewTab, NewWindow, OpenAbout, OpenPreferences, OpenShortcuts,
+    QuitApp, apply_app_appearance, register_keybindings, spawn_new_window, term_window_options,
 };
 use crate::assets::VelocittyAssets;
 use crate::config::home_dir;
@@ -176,6 +176,7 @@ fn main() {
     let cli = parse_cli(&args);
 
     application().with_assets(VelocittyAssets).run(move |cx: &mut App| {
+        cx.set_app_identity(APP_ID, "Velocitty");
         cx.set_global(AppState::new());
         apply_app_appearance(cx);
         register_keybindings(cx);

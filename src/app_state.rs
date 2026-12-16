@@ -49,6 +49,15 @@ actions!(
     ]
 );
 
+pub const APP_ID: &str = "velocitty";
+
+fn base_window_options() -> WindowOptions {
+    WindowOptions {
+        app_id: Some(APP_ID.into()),
+        ..Default::default()
+    }
+}
+
 pub struct AppState {
     pub settings: Settings,
     pub palettes: Vec<Palette>,
@@ -192,7 +201,7 @@ pub fn open_preferences_window(cx: &mut App) {
             }),
             #[cfg(target_os = "macos")]
             window_background: gpui::WindowBackgroundAppearance::Blurred,
-            ..Default::default()
+            ..base_window_options()
         },
         |window, cx| {
             window.set_window_title(tr("Preferences"));
@@ -225,7 +234,7 @@ pub fn open_shortcuts_window(cx: &mut App) {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             window_min_size: Some(size(px(440.0), px(480.0))),
             kind: WindowKind::Normal,
-            ..Default::default()
+            ..base_window_options()
         },
         |window, cx| {
             window.set_window_title(tr("Keyboard Shortcuts"));
@@ -258,7 +267,7 @@ pub fn open_about_window(cx: &mut App) {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             kind: WindowKind::Normal,
             is_resizable: false,
-            ..Default::default()
+            ..base_window_options()
         },
         |window, cx| {
             window.set_window_title(tr("About"));
@@ -290,7 +299,7 @@ pub fn term_window_options(cols: u16, rows: u16, cx: &mut App) -> WindowOptions 
         }),
         #[cfg(target_os = "linux")]
         window_decorations: Some(gpui::WindowDecorations::Client),
-        ..Default::default()
+        ..base_window_options()
     }
 }
 
