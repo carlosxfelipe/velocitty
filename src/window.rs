@@ -1120,7 +1120,11 @@ impl TermWindow {
                 .enumerate()
                 .map(|(idx, (mode, icon))| {
                     let active = scheme_mode == mode;
-                    let icon_col = if active { gpui::white() } else { fg };
+                    let icon_col = if active {
+                        self.scheme.remote_text.to_hsla()
+                    } else {
+                        fg
+                    };
                     div()
                         .id(("menu-scheme", idx))
                         .flex_1()
@@ -1609,7 +1613,7 @@ impl TermWindow {
                                             .items_center()
                                             .justify_center()
                                             .text_xs()
-                                            .text_color(gpui::white())
+                                            .text_color(self.scheme.remote_text.to_hsla())
                                             .when(checked, |d| d.child("✓"))
                                             .when(!is_open, |d| {
                                                 d.on_click(cx.listener(move |this, _, _, cx| {
@@ -1760,7 +1764,7 @@ impl TermWindow {
                             .when(chosen_count > 0, |d| d.cursor_pointer())
                             .text_sm()
                             .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .text_color(gpui::white())
+                            .text_color(self.scheme.remote_text.to_hsla())
                             .child(tr("Open"))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 if chosen_count > 0 {
