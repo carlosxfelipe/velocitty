@@ -28,6 +28,18 @@ const ICONS: &[(&str, &[u8])] = &[
         br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M4.22 3.16L8 6.94l3.78-3.78 1.06 1.06L9.06 8l3.78 3.78-1.06 1.06L8 9.06l-3.78 3.78-1.06-1.06L6.94 8 3.16 4.22l1.06-1.06z"/></svg>"#,
     ),
     (
+        "icons/window-minimize.svg",
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M3.5 7.25h9v1.5h-9z"/></svg>"#,
+    ),
+    (
+        "icons/window-maximize.svg",
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M3.5 3.5h9v9h-9v-9zm1.5 1.5v6h6V5H5z"/></svg>"#,
+    ),
+    (
+        "icons/window-restore.svg",
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M5.5 2.5h8v8H12V4H5.5V2.5zm-3 3h8v8h-8v-8zm1.5 1.5v5h5V7H4z"/></svg>"#,
+    ),
+    (
         "icons/up.svg",
         br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M8 4.2L2.5 9.7l1.06 1.06L8 6.32l4.44 4.44L13.5 9.7 8 4.2z"/></svg>"#,
     ),

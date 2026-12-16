@@ -275,6 +275,25 @@ pub fn open_about_window(cx: &mut App) {
     .detach();
 }
 
+pub fn term_window_options(cols: u16, rows: u16, cx: &mut App) -> WindowOptions {
+    let approx_w = (cols as f32 * 8.4 + 28.0).clamp(520.0, 1400.0);
+    let approx_h = (rows as f32 * 18.0 + 82.0).clamp(360.0, 960.0);
+    let bounds = Bounds::centered(None, size(px(approx_w), px(approx_h)), cx);
+
+    WindowOptions {
+        window_bounds: Some(WindowBounds::Windowed(bounds)),
+        window_min_size: Some(size(px(420.0), px(260.0))),
+        titlebar: Some(gpui::TitlebarOptions {
+            title: Some("Velocitty".into()),
+            appears_transparent: true,
+            traffic_light_position: Some(gpui::point(px(12.0), px(12.0))),
+        }),
+        #[cfg(target_os = "linux")]
+        window_decorations: Some(gpui::WindowDecorations::Client),
+        ..Default::default()
+    }
+}
+
 pub fn spawn_new_window(
     command: Option<Vec<String>>,
     cwd: Option<String>,
@@ -289,21 +308,10 @@ pub fn spawn_new_window(
             state.alloc_window_id(),
         )
     };
-    let approx_w = (cols as f32 * 8.4 + 28.0).clamp(520.0, 1400.0);
-    let approx_h = (rows as f32 * 18.0 + 82.0).clamp(360.0, 960.0);
-    let bounds = Bounds::centered(None, size(px(approx_w), px(approx_h)), cx);
+    let options = term_window_options(cols, rows, cx);
 
     cx.open_window(
-        WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            window_min_size: Some(size(px(420.0), px(260.0))),
-            titlebar: Some(gpui::TitlebarOptions {
-                title: Some("Velocitty".into()),
-                appears_transparent: true,
-                traffic_light_position: Some(gpui::point(px(12.0), px(12.0))),
-            }),
-            ..Default::default()
-        },
+        options,
         move |window, cx| {
             let entity = cx.new(|cx| {
                 let mut win = TermWindow::new(win_id, window, cx);

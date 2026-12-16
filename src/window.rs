@@ -2,8 +2,9 @@ use std::collections::HashSet;
 use std::time::Duration;
 
 use gpui::{
-    Context, Entity, FocusHandle, Focusable, KeyDownEvent, MouseButton, SharedString,
-    Subscription, Window, div, font, prelude::*, px, svg,
+    AnyElement, Context, CursorStyle, Decorations, Entity, FocusHandle, Focusable, KeyDownEvent,
+    MouseButton, ResizeEdge, SharedString, Subscription, Tiling, Window, WindowButton, div, font,
+    prelude::*, px, svg,
 };
 
 use crate::app_state::{
@@ -77,6 +78,9 @@ impl TermWindow {
             this.apply_appearance(window.appearance(), cx);
         })
         .detach();
+
+        cx.observe_button_layout_changed(window, |_, _, cx| cx.notify())
+            .detach();
 
         let weak = cx.weak_entity();
         window.on_window_should_close(cx, move |window, cx| {
@@ -741,6 +745,206 @@ impl TermWindow {
         }
     }
 
+    fn render_window_control_buttons(
+        &self,
+        buttons: &[Option<WindowButton>],
+        header_fg: gpui::Hsla,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
+        let controls = window.window_controls();
+        let is_maximized = window.is_maximized();
+        let win_btn = |id: &'static str, icon_path: &'static str| {
+            div()
+                .id(id)
+                .occlude()
+                .h(px(28.0))
+                .w(px(28.0))
+                .rounded_md()
+                .cursor_pointer()
+                .flex()
+                .items_center()
+                .justify_center()
+                .hover(|s| s.bg(header_fg.opacity(0.14)))
+                .child(svg().path(icon_path).size(px(14.0)).text_color(header_fg))
+        };
+        let mut out = Vec::new();
+
+        for btn in buttons.iter().flatten() {
+            match btn {
+                WindowButton::Minimize => {
+                    if !controls.minimize || !window.is_minimizable() {
+                        continue;
+                    }
+                    out.push(
+                        win_btn("win-ctrl-minimize", "icons/window-minimize.svg")
+                            .on_click(cx.listener(|_, _, window, _| {
+                                window.minimize_window();
+                            }))
+                            .into_any_element(),
+                    );
+                }
+                WindowButton::Maximize => {
+                    if !controls.maximize || !window.is_resizable() {
+                        continue;
+                    }
+                    let icon = if is_maximized {
+                        "icons/window-restore.svg"
+                    } else {
+                        "icons/window-maximize.svg"
+                    };
+                    out.push(
+                        win_btn("win-ctrl-maximize", icon)
+                            .on_click(cx.listener(|_, _, window, _| {
+                                window.zoom_window();
+                            }))
+                            .into_any_element(),
+                    );
+                }
+                WindowButton::Close => {
+                    out.push(
+                        win_btn("win-ctrl-close", "icons/close.svg")
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                if this.handle_window_close_request(window, cx) {
+                                    window.remove_window();
+                                }
+                            }))
+                            .into_any_element(),
+                    );
+                }
+            }
+        }
+        out
+    }
+
+    fn render_resize_handles(&self, tiling: Tiling) -> Vec<AnyElement> {
+        let edge_size = px(4.0);
+        let corner_size = px(8.0);
+
+        let make_handle = |id: &'static str, edge: ResizeEdge, cursor: CursorStyle| {
+            div()
+                .id(id)
+                .occlude()
+                .absolute()
+                .cursor(cursor)
+                .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                    cx.stop_propagation();
+                    window.start_window_resize(edge);
+                })
+        };
+
+        let mut handles = Vec::new();
+        if !tiling.top {
+            handles.push(
+                make_handle("win-resize-top", ResizeEdge::Top, CursorStyle::ResizeUpDown)
+                    .top_0()
+                    .left(corner_size)
+                    .right(corner_size)
+                    .h(edge_size)
+                    .into_any_element(),
+            );
+        }
+        if !tiling.bottom {
+            handles.push(
+                make_handle(
+                    "win-resize-bottom",
+                    ResizeEdge::Bottom,
+                    CursorStyle::ResizeUpDown,
+                )
+                .bottom_0()
+                .left(corner_size)
+                .right(corner_size)
+                .h(edge_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.left {
+            handles.push(
+                make_handle(
+                    "win-resize-left",
+                    ResizeEdge::Left,
+                    CursorStyle::ResizeLeftRight,
+                )
+                .left_0()
+                .top(corner_size)
+                .bottom(corner_size)
+                .w(edge_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.right {
+            handles.push(
+                make_handle(
+                    "win-resize-right",
+                    ResizeEdge::Right,
+                    CursorStyle::ResizeLeftRight,
+                )
+                .right_0()
+                .top(corner_size)
+                .bottom(corner_size)
+                .w(edge_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.top && !tiling.left {
+            handles.push(
+                make_handle(
+                    "win-resize-top-left",
+                    ResizeEdge::TopLeft,
+                    CursorStyle::ResizeUpLeftDownRight,
+                )
+                .top_0()
+                .left_0()
+                .w(corner_size)
+                .h(corner_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.top && !tiling.right {
+            handles.push(
+                make_handle(
+                    "win-resize-top-right",
+                    ResizeEdge::TopRight,
+                    CursorStyle::ResizeUpRightDownLeft,
+                )
+                .top_0()
+                .right_0()
+                .w(corner_size)
+                .h(corner_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.bottom && !tiling.left {
+            handles.push(
+                make_handle(
+                    "win-resize-bottom-left",
+                    ResizeEdge::BottomLeft,
+                    CursorStyle::ResizeUpRightDownLeft,
+                )
+                .bottom_0()
+                .left_0()
+                .w(corner_size)
+                .h(corner_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.bottom && !tiling.right {
+            handles.push(
+                make_handle(
+                    "win-resize-bottom-right",
+                    ResizeEdge::BottomRight,
+                    CursorStyle::ResizeUpLeftDownRight,
+                )
+                .bottom_0()
+                .right_0()
+                .w(corner_size)
+                .h(corner_size)
+                .into_any_element(),
+            );
+        }
+        handles
+    }
+
     fn render_headerbar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
         let active_tab = self.current_tab().map(|t| t.read(cx));
         let (base_bg, base_fg) = if self.view_mode == ViewMode::Terminal {
@@ -778,6 +982,20 @@ impl TermWindow {
         let has_custom_tabs = !cx.global::<AppState>().custom_tabs.entries.is_empty();
         let tab_count = self.tabs.len();
         let is_fullscreen = window.is_fullscreen();
+        let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
+        let button_layout = if is_client_decorated && !is_fullscreen {
+            cx.button_layout()
+        } else {
+            None
+        };
+        let left_win_buttons = button_layout
+            .as_ref()
+            .map(|l| self.render_window_control_buttons(&l.left, header_fg, window, cx))
+            .unwrap_or_default();
+        let right_win_buttons = button_layout
+            .as_ref()
+            .map(|l| self.render_window_control_buttons(&l.right, header_fg, window, cx))
+            .unwrap_or_default();
         let left_pad = if cfg!(target_os = "macos") && !is_fullscreen {
             px(78.0)
         } else {
@@ -787,6 +1005,7 @@ impl TermWindow {
         let icon_btn = |id: &'static str, icon_path: &'static str| {
             div()
                 .id(id)
+                .occlude()
                 .h(px(30.0))
                 .w(px(30.0))
                 .rounded_md()
@@ -818,12 +1037,40 @@ impl TermWindow {
                 d.child(div().absolute().inset_0().bg(wash))
                     .child(div().absolute().inset_0().bg(wash))
             })
+            .when(is_client_decorated, |d| {
+                d.child(
+                    div()
+                        .id("hdr-drag-bg")
+                        .absolute()
+                        .inset_0()
+                        .on_mouse_down(MouseButton::Left, |event, window, _| {
+                            if event.click_count == 2 {
+                                window.zoom_window();
+                            } else {
+                                window.start_window_move();
+                            }
+                        })
+                        .on_mouse_down(MouseButton::Right, |event, window, _| {
+                            window.show_window_menu(event.position);
+                        }),
+                )
+            })
             .child(
                 div()
                     .relative()
                     .flex()
                     .items_center()
                     .gap_1()
+                    .when(!left_win_buttons.is_empty(), |d| {
+                        d.child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_0p5()
+                                .mr_1()
+                                .children(left_win_buttons),
+                        )
+                    })
                     .when(self.view_mode != ViewMode::Terminal, |d| {
                         d.child(icon_btn("hdr-back", "icons/back.svg").on_click(cx.listener(
                             |this, _, window, cx| {
@@ -891,6 +1138,7 @@ impl TermWindow {
                     .child(
                         div()
                             .id("hdr-overview")
+                            .occlude()
                             .h(px(30.0))
                             .px_2()
                             .rounded_md()
@@ -934,6 +1182,16 @@ impl TermWindow {
                                     window.toggle_fullscreen();
                                 }),
                             ),
+                        )
+                    })
+                    .when(!right_win_buttons.is_empty(), |d| {
+                        d.child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_0p5()
+                                .ml_1()
+                                .children(right_win_buttons),
                         )
                     }),
             )
@@ -1987,12 +2245,28 @@ impl Render for TermWindow {
         self.sync_scheme_with_window(window, cx);
         let show_tab_bar = self.view_mode == ViewMode::Terminal && self.tabs.len() > 1;
         let bg = self.scheme.background.to_hsla();
+        let client_tiling = match window.window_decorations() {
+            Decorations::Client { tiling }
+                if !window.is_fullscreen() && !window.is_maximized() =>
+            {
+                Some(tiling)
+            }
+            _ => None,
+        };
+        let border_col = self.scheme.titlebar_text.to_rgba(0.14);
 
         div()
             .id(("term-window", self.id))
             .size_full()
             .relative()
             .bg(bg)
+            .when_some(client_tiling, |d, tiling| {
+                d.border_color(border_col)
+                    .when(!tiling.top, |d| d.border_t_1())
+                    .when(!tiling.bottom, |d| d.border_b_1())
+                    .when(!tiling.left, |d| d.border_l_1())
+                    .when(!tiling.right, |d| d.border_r_1())
+            })
             .flex()
             .flex_col()
             .track_focus(&self.focus_handle)
@@ -2132,6 +2406,9 @@ impl Render for TermWindow {
             })
             .when_some(self.close_confirm.as_ref(), |d, confirm| {
                 d.child(self.render_close_confirm(confirm, cx))
+            })
+            .when_some(client_tiling, |d, tiling| {
+                d.children(self.render_resize_handles(tiling))
             })
     }
 }

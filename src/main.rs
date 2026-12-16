@@ -14,15 +14,12 @@ mod window;
 
 use std::path::PathBuf;
 
-use gpui::{
-    App, AppContext, Bounds, Menu, MenuItem, SystemMenuType, WindowBounds, WindowOptions,
-    prelude::*, px, size,
-};
+use gpui::{App, AppContext, Menu, MenuItem, SystemMenuType, prelude::*};
 use gpui_platform::application;
 
 use crate::app_state::{
     AppState, CloseTab, NewTab, NewWindow, OpenAbout, OpenPreferences, OpenShortcuts, QuitApp,
-    apply_app_appearance, register_keybindings, spawn_new_window,
+    apply_app_appearance, register_keybindings, spawn_new_window, term_window_options,
 };
 use crate::assets::VelocittyAssets;
 use crate::config::home_dir;
@@ -154,20 +151,10 @@ fn open_startup_tabs_window(cx: &mut App) -> bool {
             state.alloc_window_id(),
         )
     };
-    let approx_w = (cols as f32 * 8.4 + 28.0).clamp(520.0, 1400.0);
-    let approx_h = (rows as f32 * 18.0 + 82.0).clamp(360.0, 960.0);
-    let bounds = Bounds::centered(None, size(px(approx_w), px(approx_h)), cx);
+    let options = term_window_options(cols, rows, cx);
 
     cx.open_window(
-        WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            titlebar: Some(gpui::TitlebarOptions {
-                title: Some("Velocitty".into()),
-                appears_transparent: true,
-                traffic_light_position: Some(gpui::point(px(12.0), px(12.0))),
-            }),
-            ..Default::default()
-        },
+        options,
         move |window, cx| {
             let entity = cx.new(|cx| {
                 let mut win = window::TermWindow::new(win_id, window, cx);

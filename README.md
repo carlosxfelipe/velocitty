@@ -55,7 +55,7 @@ Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11)
 
 - **Rust toolchain** (`rustup` / `cargo`, Rust edition 2024 — tested with `rustc 1.100+`, minimum `1.85+`)
 - **macOS**: Xcode Command Line Tools (`xcode-select --install`)
-- **Linux**: `libxkbcommon-dev`, `libwayland-dev` / `libx11-dev`, `libfontconfig-dev`, `libssl-dev`, Vulkan/Mesa drivers
+- **Linux**: `libxkbcommon-dev`, `libxkbcommon-x11-dev`, `libxcb1-dev`, `libwayland-dev` / `libx11-dev`, `libfreetype-dev`, `libfontconfig-dev`, `libssl-dev`, Vulkan/Mesa drivers
 - **Windows**: Visual Studio MSVC Build Tools
 
 ### Clone
