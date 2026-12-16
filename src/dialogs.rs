@@ -1,9 +1,10 @@
 use gpui::{
-    Context, FocusHandle, Focusable, Hsla, KeyDownEvent, Window, WindowAppearance, div, img,
-    prelude::*, px, rgb,
+    Context, FocusHandle, Focusable, KeyDownEvent, Window, WindowAppearance, div, img, prelude::*,
+    px,
 };
 
 use crate::i18n::tr;
+use crate::preferences::ui_theme;
 
 pub struct ShortcutsWindow {
     focus_handle: FocusHandle,
@@ -37,15 +38,12 @@ impl Render for ShortcutsWindow {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let bg = if is_dark { rgb(0x1e1e22) } else { rgb(0xf5f5f7) };
-        let card = if is_dark { rgb(0x2a2a30) } else { rgb(0xffffff) };
-        let fg: Hsla = if is_dark {
-            rgb(0xf2f2f7).into()
-        } else {
-            rgb(0x1c1c1e).into()
-        };
-        let muted = fg.opacity(0.6);
-        let border = fg.opacity(0.12);
+        let theme = ui_theme(is_dark);
+        let bg = theme.content_bg;
+        let card = theme.card_bg;
+        let fg = theme.fg;
+        let muted = theme.muted;
+        let border = theme.border;
         let kbd_bg = fg.opacity(0.10);
 
         let is_mac = cfg!(target_os = "macos");
@@ -214,14 +212,11 @@ impl Render for AboutWindow {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let bg = if is_dark { rgb(0x1e1e22) } else { rgb(0xf5f5f7) };
-        let fg: Hsla = if is_dark {
-            rgb(0xf2f2f7).into()
-        } else {
-            rgb(0x1c1c1e).into()
-        };
-        let muted = fg.opacity(0.65);
-        let accent: Hsla = rgb(0x3584e4).into();
+        let theme = ui_theme(is_dark);
+        let bg = theme.content_bg;
+        let fg = theme.fg;
+        let muted = theme.muted;
+        let accent = theme.accent;
 
         div()
             .id("about-window")

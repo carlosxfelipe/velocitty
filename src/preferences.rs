@@ -739,15 +739,12 @@ impl Render for PreferencesWindow {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let sidebar_bg = if is_dark { rgb(0x232328) } else { rgb(0xebebef) };
-        let content_bg = if is_dark { rgb(0x1b1b1f) } else { rgb(0xf6f6f8) };
-        let fg: Hsla = if is_dark {
-            rgb(0xf2f2f7).into()
-        } else {
-            rgb(0x1c1c1e).into()
-        };
-        let border = fg.opacity(0.10);
-        let accent: Hsla = rgb(0x3584e4).into();
+        let theme = ui_theme(is_dark);
+        let sidebar_bg = theme.sidebar_bg;
+        let content_bg = theme.content_bg;
+        let fg = theme.fg;
+        let border = theme.border;
+        let accent = theme.accent;
 
         let nav_items = [
             (PrefsTab::Appearance, tr("Appearance")),
@@ -999,31 +996,93 @@ fn looks_monospace(name: &str) -> bool {
     HINTS.iter().any(|h| lower.contains(h))
 }
 
-fn card_theme(is_dark: bool) -> (gpui::Rgba, Hsla, Hsla, Hsla, Hsla) {
-    let card_bg = if is_dark { rgb(0x27272d) } else { rgb(0xffffff) };
+pub(crate) struct UiTheme {
+    pub sidebar_bg: gpui::Rgba,
+    pub content_bg: gpui::Rgba,
+    pub card_bg: gpui::Rgba,
+    pub input_bg: Hsla,
+    pub fg: Hsla,
+    pub muted: Hsla,
+    pub border: Hsla,
+    pub accent: Hsla,
+}
+
+pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
+    if cfg!(target_os = "macos") {
+        let fg: Hsla = if is_dark {
+            rgb(0xf5f5f7).into()
+        } else {
+            rgb(0x1d1d1f).into()
+        };
+        let (sidebar_bg, content_bg, card_bg, input_bg, accent) = if is_dark {
+            (
+                rgb(0x262626),
+                rgb(0x1e1e1e),
+                rgb(0x2c2c2e),
+                rgb(0x1c1c1e).into(),
+                rgb(0x0a84ff).into(),
+            )
+        } else {
+            (
+                rgb(0xececef),
+                rgb(0xf5f5f7),
+                rgb(0xffffff),
+                rgb(0xefeff1).into(),
+                rgb(0x007aff).into(),
+            )
+        };
+        return UiTheme {
+            sidebar_bg,
+            content_bg,
+            card_bg,
+            input_bg,
+            fg,
+            muted: fg.opacity(0.58),
+            border: fg.opacity(if is_dark { 0.09 } else { 0.08 }),
+            accent,
+        };
+    }
+
     let fg: Hsla = if is_dark {
         rgb(0xf2f2f7).into()
     } else {
         rgb(0x1c1c1e).into()
     };
-    let muted = fg.opacity(0.6);
-    let border = fg.opacity(0.11);
-    let accent: Hsla = rgb(0x3584e4).into();
-    (card_bg, fg, muted, border, accent)
+    let (sidebar_bg, content_bg, card_bg, input_bg) = if is_dark {
+        (
+            rgb(0x232328),
+            rgb(0x1b1b1f),
+            rgb(0x27272d),
+            rgb(0x1b1b1f).into(),
+        )
+    } else {
+        (
+            rgb(0xebebef),
+            rgb(0xf6f6f8),
+            rgb(0xffffff),
+            rgb(0xf0f0f3).into(),
+        )
+    };
+    UiTheme {
+        sidebar_bg,
+        content_bg,
+        card_bg,
+        input_bg,
+        fg,
+        muted: fg.opacity(0.6),
+        border: fg.opacity(0.11),
+        accent: rgb(0x3584e4).into(),
+    }
+}
+
+fn card_theme(is_dark: bool) -> (gpui::Rgba, Hsla, Hsla, Hsla, Hsla) {
+    let t = ui_theme(is_dark);
+    (t.card_bg, t.fg, t.muted, t.border, t.accent)
 }
 
 fn input_theme(is_dark: bool) -> (Hsla, Hsla, Hsla, Hsla) {
-    let fg: Hsla = if is_dark {
-        rgb(0xf2f2f7).into()
-    } else {
-        rgb(0x1c1c1e).into()
-    };
-    let bg: Hsla = if is_dark {
-        rgb(0x1b1b1f).into()
-    } else {
-        rgb(0xf0f0f3).into()
-    };
-    (fg, bg, fg.opacity(0.16), rgb(0x3584e4).into())
+    let t = ui_theme(is_dark);
+    (t.fg, t.input_bg, t.fg.opacity(0.16), t.accent)
 }
 
 fn section_header(title: &'static str, color: Hsla) -> impl IntoElement {

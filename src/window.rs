@@ -787,15 +787,15 @@ impl TermWindow {
         let icon_btn = |id: &'static str, icon_path: &'static str| {
             div()
                 .id(id)
-                .h(px(28.0))
-                .w(px(28.0))
+                .h(px(30.0))
+                .w(px(30.0))
                 .rounded_md()
                 .cursor_pointer()
                 .flex()
                 .items_center()
                 .justify_center()
                 .hover(|s| s.bg(header_fg.opacity(0.14)))
-                .child(svg().path(icon_path).size(px(15.0)).text_color(header_fg))
+                .child(svg().path(icon_path).size(px(18.0)).text_color(header_fg))
         };
 
         div()
@@ -891,7 +891,7 @@ impl TermWindow {
                     .child(
                         div()
                             .id("hdr-overview")
-                            .h(px(28.0))
+                            .h(px(30.0))
                             .px_2()
                             .rounded_md()
                             .cursor_pointer()
@@ -906,12 +906,12 @@ impl TermWindow {
                             .child(
                                 svg()
                                     .path("icons/overview.svg")
-                                    .size(px(14.0))
+                                    .size(px(16.0))
                                     .text_color(header_fg),
                             )
                             .child(
                                 div()
-                                    .text_xs()
+                                    .text_size(px(13.0))
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
                                     .text_color(header_fg)
                                     .child(format!("{tab_count}")),
