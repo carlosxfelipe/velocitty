@@ -1,8 +1,17 @@
-# Terminal Velocitty (Rust + GPUI Fork) 🖥️🚲🏙️
+# Terminal Velocitty (Rust + GPUI Fork) 🖥️🦀⚡
 
 > **Note:** This repository ([github.com/carlosxfelipe/velocitty](https://github.com/carlosxfelipe/velocitty)) is a **fork rewritten from scratch in Rust** using **[GPUI](https://gpui.rs)** (`gpui.rs`), `alacritty_terminal`, and `portable-pty`, based on [Linux Mint's Velocitty](https://github.com/xapp-project/velocitty) (originally written in Python + GTK4/Libadwaita/VTE).
 
 Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11), and **Windows** (Direct3D / ConPTY).
+
+<p align="center">
+  <img src="preview/dark.png" alt="Velocitty Dark Theme" width="49%">
+  <img src="preview/overview.png" alt="Velocitty Tab Overview (Light)" width="49%">
+</p>
+<p align="center">
+  <img src="preview/blue.png" alt="Velocitty Blue Palette" width="49%">
+  <img src="preview/green.png" alt="Velocitty Green Palette" width="49%">
+</p>
 
 ## Philosophy
 
@@ -92,21 +101,21 @@ velocitty [OPTIONS] [-- COMMAND...]
 
 ## Keyboard Shortcuts
 
-| Action | macOS | Linux / Windows |
-| --- | --- | --- |
-| New Tab | `Cmd+T` | `Ctrl+Shift+T` |
-| New Window | `Cmd+N` | `Ctrl+Shift+N` |
-| Close Tab | `Cmd+W` | `Ctrl+Shift+W` |
-| Customize Tab | `F2` | `F2` |
-| View Custom Tabs | `F3` | `F3` |
-| View All Tabs (Overview) | `F4` | `F4` |
-| Main Menu | `F10` | `F10` |
-| Full Screen | `Ctrl+Cmd+F` / `F11` | `F11` |
-| Preferences | `Cmd+,` | `Ctrl+,` |
-| Keyboard Shortcuts | `Cmd+/` | `Ctrl+Shift+?` |
-| Copy / Paste | `Cmd+C` / `Cmd+V` | `Ctrl+Shift+C` / `Ctrl+Shift+V` |
-| Find | `Cmd+F` | `Ctrl+Shift+F` |
-| Zoom In / Out / Reset | `Cmd++` / `Cmd+-` / `Cmd+0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
+| Action                   | macOS                       | Linux / Windows                 |
+| ------------------------ | --------------------------- | ------------------------------- |
+| New Tab                  | `Cmd+T`                     | `Ctrl+Shift+T`                  |
+| New Window               | `Cmd+N`                     | `Ctrl+Shift+N`                  |
+| Close Tab                | `Cmd+W`                     | `Ctrl+Shift+W`                  |
+| Customize Tab            | `F2`                        | `F2`                            |
+| View Custom Tabs         | `F3`                        | `F3`                            |
+| View All Tabs (Overview) | `F4`                        | `F4`                            |
+| Main Menu                | `F10`                       | `F10`                           |
+| Full Screen              | `Ctrl+Cmd+F` / `F11`        | `F11`                           |
+| Preferences              | `Cmd+,`                     | `Ctrl+,`                        |
+| Keyboard Shortcuts       | `Cmd+/`                     | `Ctrl+Shift+?`                  |
+| Copy / Paste             | `Cmd+C` / `Cmd+V`           | `Ctrl+Shift+C` / `Ctrl+Shift+V` |
+| Find                     | `Cmd+F`                     | `Ctrl+Shift+F`                  |
+| Zoom In / Out / Reset    | `Cmd++` / `Cmd+-` / `Cmd+0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0`  |
 
 ## License
 
