@@ -135,14 +135,19 @@ pub fn notify_all_windows_settings(cx: &mut App) {
     apply_app_appearance(cx);
     cx.global_mut::<AppState>().settings.save();
     cx.defer(|cx| {
-        let weak_windows = {
+        let (weak_windows, prefs) = {
             let state = cx.global_mut::<AppState>();
             state.prune_windows();
-            state.windows.clone()
+            (state.windows.clone(), state.preferences_window.clone())
         };
         for weak in weak_windows {
             let _ = weak.update(cx, |win, cx| {
                 win.on_settings_updated(cx);
+            });
+        }
+        if let Some(prefs) = prefs {
+            let _ = prefs.update(cx, |_, _, cx| {
+                cx.notify();
             });
         }
     });

@@ -29,6 +29,7 @@ use crate::text_input::TextInput;
 
 const TERMINAL_MARGIN: f32 = 6.0;
 const SETTLE_MS: u64 = 700;
+const PROMPT_SETTLE_MS: u64 = 150;
 const FIRST_PROMPT_WAIT_MS: u64 = 2000;
 const MAX_LAST_OUTPUT_ROWS: i32 = 10_000;
 
@@ -113,6 +114,7 @@ pub struct TermTab {
     pub last_output: Option<String>,
     command_started_line: Option<i32>,
     pending_command: Option<String>,
+    pending_prompt_scheduled: bool,
     settings: Settings,
     scheme: PaletteScheme,
     created_at: Instant,
@@ -241,6 +243,7 @@ impl TermTab {
             last_output: None,
             command_started_line: None,
             pending_command,
+            pending_prompt_scheduled: false,
             last_size: (settings.default_columns, settings.default_rows),
             settings,
             scheme,
@@ -307,19 +310,26 @@ impl TermTab {
         })
         .detach();
 
-        if let Some(cmd) = self.pending_command.take() {
+        if self.pending_command.is_some() {
             cx.spawn(async move |weak, cx| {
                 cx.background_executor()
                     .timer(Duration::from_millis(FIRST_PROMPT_WAIT_MS))
                     .await;
                 let _ = weak.update(cx, |this, _| {
-                    if !this.closing && !this.shell_exited {
-                        let line = format!("{cmd}\n");
-                        this.backend.write_bytes(line.as_bytes());
-                    }
+                    this.flush_pending_command();
                 });
             })
             .detach();
+        }
+    }
+
+    fn flush_pending_command(&mut self) {
+        if let Some(cmd) = self.pending_command.take()
+            && !self.closing
+            && !self.shell_exited
+        {
+            let line = format!("{cmd}\r");
+            self.backend.write_bytes(line.as_bytes());
         }
     }
 
@@ -368,6 +378,18 @@ impl TermTab {
             self.recompute_titles(cx);
         }
         if redraw {
+            if self.pending_command.is_some() && !self.pending_prompt_scheduled {
+                self.pending_prompt_scheduled = true;
+                cx.spawn(async move |weak, cx| {
+                    cx.background_executor()
+                        .timer(Duration::from_millis(PROMPT_SETTLE_MS))
+                        .await;
+                    let _ = weak.update(cx, |this, _| {
+                        this.flush_pending_command();
+                    });
+                })
+                .detach();
+            }
             if self.settings.scroll_on_output {
                 self.backend.scroll_to_bottom();
             }
@@ -724,6 +746,7 @@ impl TermTab {
 
         let mode = self.backend.mode();
         if let Some(bytes) = encode_keystroke(ks, mode) {
+            self.pending_command = None;
             if ks.key == "enter" {
                 self.used = true;
                 let line_num = self.backend.cursor_grid_point().line.0;

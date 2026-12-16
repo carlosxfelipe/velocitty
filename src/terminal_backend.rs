@@ -364,7 +364,10 @@ fn build_command(settings: &Settings, command: Option<&[String]>) -> (String, Ve
         return (program.clone(), rest.to_vec());
     }
     let configured = settings.shell.trim();
-    let shell = if !configured.is_empty() && PathBuf::from(configured).exists() {
+    let shell = if !configured.is_empty()
+        && (PathBuf::from(configured).exists()
+            || (!configured.contains('/') && !configured.contains('\\')))
+    {
         configured.to_string()
     } else {
         default_shell()
