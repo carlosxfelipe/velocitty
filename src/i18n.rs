@@ -60,11 +60,28 @@ pub fn tr(msgid: &'static str) -> &'static str {
     strip_mnemonic_static(msgid)
 }
 
+fn clean_mnemonic(s: &str) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    let mut out = String::with_capacity(s.len());
+    for (i, &ch) in chars.iter().enumerate() {
+        if ch == '_' {
+            let prev_alnum = i > 0 && chars[i - 1].is_alphanumeric();
+            let next_alnum = i + 1 < chars.len() && chars[i + 1].is_alphanumeric();
+            if prev_alnum && next_alnum {
+                out.push(' ');
+            }
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
 fn strip_mnemonic_static(s: &'static str) -> &'static str {
     if !s.contains('_') {
         return s;
     }
-    Box::leak(s.replace('_', "").into_boxed_str())
+    Box::leak(clean_mnemonic(s).into_boxed_str())
 }
 
 fn load_active_translations() -> HashMap<String, &'static str> {
@@ -76,7 +93,7 @@ fn load_active_translations() -> HashMap<String, &'static str> {
     let mut out = HashMap::with_capacity(parsed.len());
     for (k, v) in parsed {
         if !k.is_empty() && !v.is_empty() {
-            let clean = v.replace('_', "");
+            let clean = clean_mnemonic(&v);
             let leaked: &'static str = Box::leak(clean.into_boxed_str());
             out.insert(k, leaked);
         }

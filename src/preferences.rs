@@ -1,6 +1,6 @@
 use gpui::{
-    Context, Entity, FocusHandle, Focusable, Hsla, KeyDownEvent, SharedString, Window,
-    WindowAppearance, div, font, prelude::*, px, rgb,
+    Context, Entity, FocusHandle, Focusable, Hsla, KeyDownEvent, MouseButton, SharedString,
+    Window, WindowAppearance, div, font, prelude::*, px, rgb, svg,
 };
 
 use crate::app_state::{AppState, notify_all_windows_settings};
@@ -21,7 +21,10 @@ enum PrefsTab {
 pub struct PreferencesWindow {
     focus_handle: FocusHandle,
     active_tab: PrefsTab,
-    font_input: Entity<TextInput>,
+    available_fonts: Vec<String>,
+    font_picker_open: bool,
+    font_search_input: Entity<TextInput>,
+    font_search_query: String,
     startup_cmd_input: Entity<TextInput>,
 }
 
@@ -32,10 +35,17 @@ impl PreferencesWindow {
         cx.observe_window_appearance(window, |_, _, cx| cx.notify())
             .detach();
 
-        let (font_family, startup_command) = {
-            let s = &cx.global::<AppState>().settings;
-            (s.font_family.clone(), s.startup_command.clone())
-        };
+        let startup_command = cx.global::<AppState>().settings.startup_command.clone();
+
+        let mut available_fonts = window.text_system().all_font_names();
+        available_fonts.sort_unstable_by(|a, b| {
+            let a_mono = looks_monospace(a);
+            let b_mono = looks_monospace(b);
+            b_mono
+                .cmp(&a_mono)
+                .then_with(|| a.to_ascii_lowercase().cmp(&b.to_ascii_lowercase()))
+        });
+        available_fonts.dedup();
 
         let is_dark = matches!(
             window.appearance(),
@@ -43,13 +53,31 @@ impl PreferencesWindow {
         );
         let (text_col, bg_col, border_col, focus_col) = input_theme(is_dark);
 
-        let font_input = cx.new(|cx| {
-            let mut input = TextInput::new("Monospace font family", cx).with_text(font_family);
+        let weak = cx.weak_entity();
+        let font_search_input = cx.new(|cx| {
+            let mut input = TextInput::new(tr("Search"), cx);
             input.apply_colors(text_col, bg_col, border_col, focus_col);
-            input.on_change(|text, _, cx| {
-                cx.global_mut::<AppState>().settings.font_family = text.to_string();
-                notify_all_windows_settings(cx);
-            })
+            input
+                .on_change({
+                    let weak = weak.clone();
+                    move |text, _, cx| {
+                        let q = text.to_string();
+                        let _ = weak.update(cx, |this, cx| {
+                            this.font_search_query = q;
+                            cx.notify();
+                        });
+                    }
+                })
+                .on_escape({
+                    let weak = weak.clone();
+                    move |window, cx| {
+                        let _ = weak.update(cx, |this, cx| {
+                            this.font_picker_open = false;
+                            this.focus_handle.focus(window, cx);
+                            cx.notify();
+                        });
+                    }
+                })
         });
 
         let startup_cmd_input = cx.new(|cx| {
@@ -64,13 +92,21 @@ impl PreferencesWindow {
         Self {
             focus_handle,
             active_tab: PrefsTab::Appearance,
-            font_input,
+            available_fonts,
+            font_picker_open: false,
+            font_search_input,
+            font_search_query: String::new(),
             startup_cmd_input,
         }
     }
 
-    fn on_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, _cx: &mut Context<Self>) {
+    fn on_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         if event.keystroke.key == "escape" {
+            if self.font_picker_open {
+                self.font_picker_open = false;
+                cx.notify();
+                return;
+            }
             window.remove_window();
         }
     }
@@ -152,6 +188,12 @@ impl PreferencesWindow {
                         },
                     ))
                     .when(!settings.use_system_font, |d| {
+                        let current_font = settings.font_family.clone();
+                        let display_font: SharedString = if current_font.trim().is_empty() {
+                            crate::config::default_monospace_family().into()
+                        } else {
+                            current_font.clone().into()
+                        };
                         d.child(div().h(px(1.0)).bg(border))
                             .child(
                                 div()
@@ -162,7 +204,55 @@ impl PreferencesWindow {
                                     .justify_between()
                                     .gap_4()
                                     .child(div().text_sm().child(tr("Font")))
-                                    .child(div().w(px(220.0)).child(self.font_input.clone())),
+                                    .child(
+                                        div()
+                                            .id("font-dropdown-btn")
+                                            .w(px(240.0))
+                                            .h(px(30.0))
+                                            .px_2p5()
+                                            .rounded_md()
+                                            .bg(fg.opacity(0.08))
+                                            .hover(|s| s.bg(fg.opacity(0.14)))
+                                            .border_1()
+                                            .border_color(if self.font_picker_open {
+                                                accent
+                                            } else {
+                                                border
+                                            })
+                                            .cursor_pointer()
+                                            .flex()
+                                            .items_center()
+                                            .justify_between()
+                                            .gap_2()
+                                            .child(
+                                                div()
+                                                    .text_sm()
+                                                    .font(font(display_font.clone()))
+                                                    .truncate()
+                                                    .child(display_font),
+                                            )
+                                            .child(
+                                                svg()
+                                                    .path("icons/down.svg")
+                                                    .size(px(12.0))
+                                                    .text_color(muted),
+                                            )
+                                            .on_click(cx.listener(|this, _, window, cx| {
+                                                this.font_picker_open = !this.font_picker_open;
+                                                if this.font_picker_open {
+                                                    this.font_search_query.clear();
+                                                    this.font_search_input
+                                                        .update(cx, |inp, cx| inp.set_text("", cx));
+                                                    let focus = this
+                                                        .font_search_input
+                                                        .read(cx)
+                                                        .focus_handle
+                                                        .clone();
+                                                    focus.focus(window, cx);
+                                                }
+                                                cx.notify();
+                                            })),
+                                    ),
                             )
                             .child(div().h(px(1.0)).bg(border))
                             .child(stepper_row(
@@ -676,11 +766,21 @@ impl Render for PreferencesWindow {
         div()
             .id("preferences-window")
             .size_full()
+            .relative()
             .flex()
             .bg(content_bg)
             .text_color(fg)
             .track_focus(&self.focus_handle)
             .on_key_down(cx.listener(Self::on_key_down))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, _, cx| {
+                    if this.font_picker_open {
+                        this.font_picker_open = false;
+                        cx.notify();
+                    }
+                }),
+            )
             .child(
                 div()
                     .w(px(190.0))
@@ -771,7 +871,132 @@ impl Render for PreferencesWindow {
                             }),
                     ),
             )
+            .when(self.font_picker_open, |d| {
+                d.child(self.render_font_picker(is_dark, cx))
+            })
     }
+}
+
+impl PreferencesWindow {
+    fn render_font_picker(&self, is_dark: bool, cx: &mut Context<Self>) -> impl IntoElement {
+        let (card_bg, fg, muted, border, accent) = card_theme(is_dark);
+        let current = cx.global::<AppState>().settings.font_family.clone();
+        let query = self.font_search_query.trim().to_ascii_lowercase();
+        let filtered: Vec<&String> = self
+            .available_fonts
+            .iter()
+            .filter(|name| query.is_empty() || name.to_ascii_lowercase().contains(&query))
+            .take(150)
+            .collect();
+
+        div()
+            .id("font-picker-popover")
+            .absolute()
+            .right(px(24.0))
+            .bottom(px(56.0))
+            .w(px(300.0))
+            .h(px(320.0))
+            .p_2p5()
+            .rounded_xl()
+            .bg(card_bg)
+            .border_1()
+            .border_color(border)
+            .shadow_lg()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(self.font_search_input.clone())
+            .child(
+                div()
+                    .id("font-picker-list")
+                    .flex_1()
+                    .overflow_y_scroll()
+                    .flex()
+                    .flex_col()
+                    .gap_0p5()
+                    .children(filtered.into_iter().enumerate().map(|(idx, family)| {
+                        let selected = *family == current;
+                        let family_owned = family.clone();
+                        let label: SharedString = family.clone().into();
+                        let is_mono = looks_monospace(family);
+                        div()
+                            .id(("font-opt", idx))
+                            .px_2p5()
+                            .py_1p5()
+                            .rounded_md()
+                            .cursor_pointer()
+                            .flex()
+                            .items_center()
+                            .justify_between()
+                            .gap_2()
+                            .bg(if selected {
+                                accent.opacity(0.22)
+                            } else {
+                                gpui::transparent_black()
+                            })
+                            .hover(|s| s.bg(fg.opacity(0.08)))
+                            .child(
+                                div()
+                                    .text_sm()
+                                    .font(font(label.clone()))
+                                    .text_color(fg)
+                                    .truncate()
+                                    .child(label),
+                            )
+                            .when(is_mono, |d| {
+                                d.child(
+                                    div()
+                                        .px_1p5()
+                                        .py_0p5()
+                                        .rounded_sm()
+                                        .bg(fg.opacity(0.08))
+                                        .text_xs()
+                                        .text_color(muted)
+                                        .child("mono"),
+                                )
+                            })
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                cx.global_mut::<AppState>().settings.font_family =
+                                    family_owned.clone();
+                                this.font_picker_open = false;
+                                this.focus_handle.focus(window, cx);
+                                notify_all_windows_settings(cx);
+                                cx.notify();
+                            }))
+                    })),
+            )
+    }
+}
+
+fn looks_monospace(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    const HINTS: &[&str] = &[
+        "mono",
+        "code",
+        "console",
+        "courier",
+        "menlo",
+        "monaco",
+        "hack",
+        "iosevka",
+        "fira",
+        "jetbrains",
+        "meslo",
+        "consolas",
+        "cascadia",
+        "inconsolata",
+        "fantasque",
+        "andale",
+        "terminus",
+        "fixed",
+        "victor",
+        "geist",
+        "berkeley",
+        "ibm plex",
+        "recursive",
+    ];
+    HINTS.iter().any(|h| lower.contains(h))
 }
 
 fn card_theme(is_dark: bool) -> (gpui::Rgba, Hsla, Hsla, Hsla, Hsla) {
