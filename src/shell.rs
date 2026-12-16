@@ -128,6 +128,9 @@ fn inspect_unix_process(pid: libc::pid_t) -> UnixProcInfo {
             name.into_owned()
         };
         (comm, Some(bsd.pbi_uid))
+    } else if let Some((comm, uid)) = macos_kinfo_proc(pid) {
+        // proc_pidinfo fails for root/setuid processes (e.g. sudo); sysctl KERN_PROC_PID still works.
+        (comm, Some(uid))
     } else {
         (String::new(), None)
     };
@@ -138,6 +141,40 @@ fn inspect_unix_process(pid: libc::pid_t) -> UnixProcInfo {
         command_line,
         euid,
     }
+}
+
+#[cfg(target_os = "macos")]
+fn macos_kinfo_proc(pid: libc::pid_t) -> Option<(String, u32)> {
+    const KINFO_PROC_SIZE: usize = 648;
+    const P_COMM_OFFSET: usize = 243;
+    const P_COMM_LEN: usize = 17;
+    const CR_UID_OFFSET: usize = 420;
+
+    let mut mib = [libc::CTL_KERN, libc::KERN_PROC, libc::KERN_PROC_PID, pid];
+    let mut buf = [0u8; KINFO_PROC_SIZE];
+    let mut size: libc::size_t = buf.len();
+    let res = unsafe {
+        libc::sysctl(
+            mib.as_mut_ptr(),
+            mib.len() as libc::c_uint,
+            buf.as_mut_ptr().cast(),
+            &raw mut size,
+            std::ptr::null_mut(),
+            0,
+        )
+    };
+    if res != 0 || size < KINFO_PROC_SIZE {
+        return None;
+    }
+
+    let comm_slice = &buf[P_COMM_OFFSET..P_COMM_OFFSET + P_COMM_LEN];
+    let comm_end = comm_slice
+        .iter()
+        .position(|&b| b == 0)
+        .unwrap_or(comm_slice.len());
+    let comm = String::from_utf8_lossy(&comm_slice[..comm_end]).into_owned();
+    let euid = u32::from_ne_bytes(buf[CR_UID_OFFSET..CR_UID_OFFSET + 4].try_into().ok()?);
+    Some((comm, euid))
 }
 
 #[cfg(target_os = "macos")]
@@ -472,5 +509,18 @@ mod tests {
             quote_shell_path(Path::new("/tmp/it's here")),
             "'/tmp/it'\\''s here'"
         );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_inspects_self_and_root_process() {
+        let self_pid = std::process::id() as libc::pid_t;
+        let (self_comm, self_uid) = macos_kinfo_proc(self_pid).expect("self kinfo_proc");
+        assert!(!self_comm.is_empty());
+        assert_eq!(self_uid, unsafe { libc::getuid() });
+
+        let root_info = inspect_unix_process(1);
+        assert_eq!(root_info.euid, Some(0));
+        assert!(!root_info.comm.is_empty());
     }
 }

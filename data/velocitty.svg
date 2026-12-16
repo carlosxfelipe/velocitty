@@ -6,8 +6,8 @@
       <stop offset="1" stop-color="#1b1d29"/>
     </linearGradient>
     <linearGradient id="prompt" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7fe58f"/>
-      <stop offset="1" stop-color="#2fb457"/>
+      <stop offset="0" stop-color="#f78c38"/>
+      <stop offset="1" stop-color="#c94316"/>
     </linearGradient>
     <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
       <feGaussianBlur stdDeviation="2.5"/>
