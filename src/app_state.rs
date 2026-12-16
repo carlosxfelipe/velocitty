@@ -181,11 +181,32 @@ pub fn notify_all_windows_custom_tabs(cx: &mut App) {
     });
 }
 
+pub fn activate_and_deminiaturize(window: &mut gpui::Window) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::NSView;
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+
+        if let Ok(handle) = window.window_handle()
+            && let RawWindowHandle::AppKit(appkit) = handle.as_raw()
+        {
+            // SAFETY: GPUI's AppKitWindowHandle.ns_view points to a valid NSView on the main thread.
+            let ns_view = unsafe { appkit.ns_view.cast::<NSView>().as_ref() };
+            if let Some(ns_window) = ns_view.window()
+                && ns_window.isMiniaturized()
+            {
+                ns_window.deminiaturize(None);
+            }
+        }
+    }
+    window.activate_window();
+}
+
 pub fn open_preferences_window(cx: &mut App) {
     if let Some(handle) = cx.global::<AppState>().preferences_window.clone()
         && handle
             .update(cx, |_, window, _| {
-                window.activate_window();
+                activate_and_deminiaturize(window);
             })
             .is_ok()
     {
@@ -226,7 +247,7 @@ pub fn open_shortcuts_window(cx: &mut App) {
     if let Some(handle) = cx.global::<AppState>().shortcuts_window.clone()
         && handle
             .update(cx, |_, window, _| {
-                window.activate_window();
+                activate_and_deminiaturize(window);
             })
             .is_ok()
     {
@@ -259,7 +280,7 @@ pub fn open_about_window(cx: &mut App) {
     if let Some(handle) = cx.global::<AppState>().about_window.clone()
         && handle
             .update(cx, |_, window, _| {
-                window.activate_window();
+                activate_and_deminiaturize(window);
             })
             .is_ok()
     {

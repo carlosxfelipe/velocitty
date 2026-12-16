@@ -175,7 +175,21 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let cli = parse_cli(&args);
 
-    application().with_assets(VelocittyAssets).run(move |cx: &mut App| {
+    let app = application().with_assets(VelocittyAssets);
+    app.on_reopen(|cx| {
+        let windows = cx.windows();
+        if windows.is_empty() {
+            spawn_new_window(None, None, None, cx);
+        } else {
+            for handle in windows {
+                let _ = handle.update(cx, |_, window, _| {
+                    app_state::activate_and_deminiaturize(window);
+                });
+            }
+        }
+        cx.activate(true);
+    });
+    app.run(move |cx: &mut App| {
         cx.set_app_identity(APP_ID, "Velocitty");
         cx.set_global(AppState::new());
         apply_app_appearance(cx);
