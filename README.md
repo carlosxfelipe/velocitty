@@ -81,6 +81,21 @@ cargo build --release
 cargo install --path .
 ```
 
+### Packaging (macOS)
+
+Build a standalone `Velocitty.app` bundle and `.dmg` disk image (with generated `app.icns` from `data/velocitty.svg` and ad-hoc `codesign`):
+
+```bash
+./build_mac.sh
+```
+
+Optional flags:
+
+```bash
+./build_mac.sh --no-dmg       # Only build Velocitty.app
+./build_mac.sh --universal    # Build universal binary (arm64 + x86_64)
+```
+
 ### CLI Options
 
 Pass options directly to the compiled binary or via `cargo run -- ...`:
