@@ -743,14 +743,26 @@ impl Render for PreferencesWindow {
         let sidebar_bg = theme.sidebar_bg;
         let content_bg = theme.content_bg;
         let fg = theme.fg;
+        let muted = theme.muted;
         let border = theme.border;
-        let accent = theme.accent;
 
         let nav_items = [
-            (PrefsTab::Appearance, tr("Appearance")),
-            (PrefsTab::Windows, tr("Windows and Tabs")),
-            (PrefsTab::Scrolling, tr("Scrolling")),
-            (PrefsTab::Shell, tr("Shell")),
+            (
+                PrefsTab::Appearance,
+                "icons/prefs-appearance.svg",
+                tr("Appearance"),
+            ),
+            (
+                PrefsTab::Windows,
+                "icons/prefs-windows.svg",
+                tr("Windows and Tabs"),
+            ),
+            (
+                PrefsTab::Scrolling,
+                "icons/prefs-scrolling.svg",
+                tr("Scrolling"),
+            ),
+            (PrefsTab::Shell, "icons/prefs-shell.svg", tr("Shell")),
         ];
 
         let title = match self.active_tab {
@@ -760,12 +772,14 @@ impl Render for PreferencesWindow {
             PrefsTab::Shell => tr("Shell"),
         };
 
+        let active_bg = fg.opacity(if is_dark { 0.12 } else { 0.07 });
+        let hover_bg = fg.opacity(if is_dark { 0.06 } else { 0.04 });
+
         div()
             .id("preferences-window")
             .size_full()
             .relative()
             .flex()
-            .bg(content_bg)
             .text_color(fg)
             .track_focus(&self.focus_handle)
             .on_key_down(cx.listener(Self::on_key_down))
@@ -780,48 +794,77 @@ impl Render for PreferencesWindow {
             )
             .child(
                 div()
-                    .w(px(190.0))
+                    .w(px(210.0))
                     .h_full()
                     .bg(sidebar_bg)
                     .border_r_1()
                     .border_color(border)
                     .flex()
                     .flex_col()
-                    .child(
-                        div()
-                            .px_4()
-                            .py_3p5()
-                            .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .text_base()
-                            .child(tr("Preferences")),
-                    )
+                    .when(cfg!(target_os = "macos"), |d| {
+                        d.child(div().h(px(46.0)).w_full()).child(
+                            div()
+                                .px_3p5()
+                                .pb_1p5()
+                                .text_xs()
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .text_color(muted)
+                                .child(tr("Preferences")),
+                        )
+                    })
+                    .when(!cfg!(target_os = "macos"), |d| {
+                        d.child(
+                            div()
+                                .px_4()
+                                .py_3p5()
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .text_base()
+                                .child(tr("Preferences")),
+                        )
+                    })
                     .child(
                         div()
                             .px_2p5()
                             .flex()
                             .flex_col()
-                            .gap_1()
-                            .children(nav_items.into_iter().map(|(tab, label)| {
+                            .gap_0p5()
+                            .children(nav_items.into_iter().map(|(tab, icon, label)| {
                                 let active = self.active_tab == tab;
                                 div()
                                     .id(("prefs-nav", tab as usize))
-                                    .px_3()
-                                    .py_2()
-                                    .rounded_md()
+                                    .px_2p5()
+                                    .h(px(30.0))
+                                    .rounded(px(7.0))
                                     .cursor_pointer()
+                                    .flex()
+                                    .items_center()
+                                    .gap_2p5()
                                     .text_sm()
                                     .bg(if active {
-                                        accent.opacity(0.22)
+                                        active_bg
                                     } else {
                                         gpui::transparent_black()
                                     })
-                                    .hover(|s| s.bg(fg.opacity(0.08)))
-                                    .text_color(if active { fg } else { fg.opacity(0.8) })
+                                    .hover(move |s| {
+                                        if active {
+                                            s.bg(active_bg)
+                                        } else {
+                                            s.bg(hover_bg)
+                                        }
+                                    })
+                                    .text_color(if active { fg } else { fg.opacity(0.78) })
                                     .font_weight(if active {
-                                        gpui::FontWeight::SEMIBOLD
+                                        gpui::FontWeight::MEDIUM
                                     } else {
                                         gpui::FontWeight::NORMAL
                                     })
+                                    .child(
+                                        svg()
+                                            .path(icon)
+                                            .size(px(15.0))
+                                            .flex_shrink_0()
+                                            .text_color(if active { fg } else { muted }),
+                                    )
                                     .child(label)
                                     .on_click(cx.listener(move |this, _, _, cx| {
                                         this.active_tab = tab;
@@ -834,12 +877,15 @@ impl Render for PreferencesWindow {
                 div()
                     .flex_1()
                     .h_full()
+                    .bg(content_bg)
                     .flex()
                     .flex_col()
                     .child(
                         div()
+                            .h(px(if cfg!(target_os = "macos") { 46.0 } else { 48.0 }))
                             .px_6()
-                            .py_3p5()
+                            .flex()
+                            .items_center()
                             .border_b_1()
                             .border_color(border)
                             .font_weight(gpui::FontWeight::SEMIBOLD)
@@ -997,7 +1043,7 @@ fn looks_monospace(name: &str) -> bool {
 }
 
 pub(crate) struct UiTheme {
-    pub sidebar_bg: gpui::Rgba,
+    pub sidebar_bg: Hsla,
     pub content_bg: gpui::Rgba,
     pub card_bg: gpui::Rgba,
     pub input_bg: Hsla,
@@ -1016,7 +1062,7 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
         };
         let (sidebar_bg, content_bg, card_bg, input_bg, accent) = if is_dark {
             (
-                rgb(0x262626),
+                Hsla::from(rgb(0x262626)).opacity(0.68),
                 rgb(0x1e1e1e),
                 rgb(0x2c2c2e),
                 rgb(0x1c1c1e).into(),
@@ -1024,7 +1070,7 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
             )
         } else {
             (
-                rgb(0xececef),
+                Hsla::from(rgb(0xececef)).opacity(0.68),
                 rgb(0xf5f5f7),
                 rgb(0xffffff),
                 rgb(0xefeff1).into(),
@@ -1050,14 +1096,14 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
     };
     let (sidebar_bg, content_bg, card_bg, input_bg) = if is_dark {
         (
-            rgb(0x232328),
+            rgb(0x232328).into(),
             rgb(0x1b1b1f),
             rgb(0x27272d),
             rgb(0x1b1b1f).into(),
         )
     } else {
         (
-            rgb(0xebebef),
+            rgb(0xebebef).into(),
             rgb(0xf6f6f8),
             rgb(0xffffff),
             rgb(0xf0f0f3).into(),

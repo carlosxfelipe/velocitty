@@ -184,6 +184,14 @@ pub fn open_preferences_window(cx: &mut App) {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             window_min_size: Some(size(px(860.0), px(520.0))),
             kind: WindowKind::Normal,
+            #[cfg(target_os = "macos")]
+            titlebar: Some(gpui::TitlebarOptions {
+                title: None,
+                appears_transparent: true,
+                traffic_light_position: Some(gpui::point(px(16.0), px(16.0))),
+            }),
+            #[cfg(target_os = "macos")]
+            window_background: gpui::WindowBackgroundAppearance::Blurred,
             ..Default::default()
         },
         |window, cx| {

@@ -55,6 +55,22 @@ const ICONS: &[(&str, &[u8])] = &[
         "icons/dark-style.svg",
         br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M6.2 2.1a6 6 0 1 0 7.7 7.7 5.2 5.2 0 0 1-7.7-7.7z"/></svg>"#,
     ),
+    (
+        "icons/prefs-appearance.svg",
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.5a6.5 6.5 0 1 0 0 13 1.75 1.75 0 0 0 1.65-2.33 1.25 1.25 0 0 1 1.18-1.67H12a2.5 2.5 0 0 0 2.5-2.5A6.5 6.5 0 0 0 8 1.5zm-3.25 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2-2.75a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm3.25 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2 2.75a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>"#,
+    ),
+    (
+        "icons/prefs-windows.svg",
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M2.5 2A1.5 1.5 0 0 0 1 3.5v9A1.5 1.5 0 0 0 2.5 14h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 13.5 2h-11zm0 1.5h11v2h-11v-2zm0 3.5h11v5.5h-11V7z"/></svg>"#,
+    ),
+    (
+        "icons/prefs-scrolling.svg",
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.5l3 3H5l3-3zm0 13l-3-3h6l-3 3zM3 7.25h7.5v1.5H3v-1.5zm10-1.75a1 1 0 0 1 1 1v3a1 1 0 0 1-2 0v-3a1 1 0 0 1 1-1z"/></svg>"#,
+    ),
+    (
+        "icons/prefs-shell.svg",
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M2.5 2A1.5 1.5 0 0 0 1 3.5v9A1.5 1.5 0 0 0 2.5 14h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 13.5 2h-11zm0 1.5h11v9h-11v-9zm1.72 2.22a.75.75 0 0 1 1.06 0l2 2a.75.75 0 0 1 0 1.06l-2 2a.75.75 0 1 1-1.06-1.06L5.69 8.25 4.22 6.78a.75.75 0 0 1 0-1.06zM8.25 10h3.5a.75.75 0 0 1 0 1.5h-3.5a.75.75 0 0 1 0-1.5z"/></svg>"#,
+    ),
 ];
 
 impl AssetSource for VelocittyAssets {
