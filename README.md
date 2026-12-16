@@ -1,129 +1,113 @@
-# Terminal Velocitty 🖥️🚲🏙️
+# Terminal Velocitty (Rust + GPUI Fork) 🖥️🚲🏙️
 
-Terminal emulator for Linux desktops.
+> **Note:** This repository ([github.com/carlosxfelipe/velocitty](https://github.com/carlosxfelipe/velocitty)) is a **fork rewritten from scratch in Rust** using **[GPUI](https://gpui.rs)** (`gpui.rs`), `alacritty_terminal`, and `portable-pty`, based on [Linux Mint's Velocitty](https://github.com/xapp-project/velocitty) (originally written in Python + GTK4/Libadwaita/VTE).
 
-<img width="621" height="571" alt="image" src="https://github.com/user-attachments/assets/27595118-4033-4168-b1f0-c15fb9478d43" />
-
+Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11), and **Windows** (Direct3D / ConPTY).
 
 ## Philosophy
 
-- Intuitive
-- Just enough configuration to feel at home
-- Simple and easy to use
-- Lets you quickly identify/organize/restore your important tabs
+- **Intuitive** — clean, distraction-free terminal surface with just the chrome you need
+- **Just enough configuration to feel at home** — palettes, fonts, cursor, scrolling, and shell behavior
+- **Simple and easy to use**
+- **Built around organizing your tabs** — name, color, assign startup commands, and restore important tabs effortlessly
 
-Velocitty was inspired by two fantastic projects:
+## Features
 
-- Ghostty
-- Ptyxis
+- **GPU-Accelerated Rendering**: Powered by GPUI (`gpui` + `gpui_platform`), `alacritty_terminal`, and `portable-pty`
+- **15 Built-in Palettes** (`.palette` INI format with Light / Dark / System variants & WCAG AA contrast):
+  - `Espresso`, `Mint`, `Nord`, `Solarized`, `Catppuccin Mocha`, `Monokai`, `Afterglow`, `Morada`, `Elio`, and `01-*` themes
+  - Custom `.palette` files supported from your user data directory (`velocitty/palettes/`)
+- **Tab Organization & Restoration (`F2` / `F3`)**:
+  - Press `F2` (or right-click a tab) to give a tab a custom name, color swatch, startup command, or mark it as a **Startup Tab**
+  - Press `F3` to view, reorder, remove, and reopen saved Custom Tabs (`tabs.json`)
+- **Tab Overview (`F4`)**: Live grid preview of all open tabs
+- **Session & Activity Highlighting**:
+  - Tints the tab and headerbar during **SSH/remote** sessions and **root/admin** sessions
+  - Subtle wash over active tabs while a command is running
+  - Visual bell flash & background tab attention indicator
+- **Terminal Extras**:
+  - Regex / case-sensitive / whole-word / wrap-around **Find** bar (`Cmd+F` on macOS, `Ctrl+Shift+F` on Linux/Windows)
+  - **Copy Last Output** from the context menu
+  - Clickable links (`Cmd+Click` on macOS, `Ctrl+Click` on Linux/Windows) for OSC 8 hyperlinks and URLs
+  - Drag-and-drop files/folders onto the terminal (quotes paths automatically and prepends `cd ` for a folder on an empty prompt)
+  - Resize & zoom HUD indicator
+- **Internationalization (`po/*.po`)**:
+  - Embeds all 46 upstream translation files from `po/` and automatically detects the system locale
 
-Before writing Velocitty from scratch, the team started improving Ptyxis. That work is available at
-https://github.com/linuxmint/ptyxis-minted. When Ptyxis gets active again, we're hoping it can pick
-and choose what it likes from that. As the number of changes became more and more important we
-wanted to be able to drop features we didn't care about (profiles, containers, etc.), to not be tied
-to a particular desktop, and to work in a language we were more comfortable with. So we made Velocitty.
+## Building and Running with Rust
 
-## Palettes
+### Prerequisites
 
-Palettes are read from `~/.local/share/velocitty/palettes/` and `/usr/share/velocitty/palettes/`.
+- **Rust toolchain** (`rustup` / `cargo`, Rust edition 2024 — tested with `rustc 1.100+`, minimum `1.85+`)
+- **macOS**: Xcode Command Line Tools (`xcode-select --install`)
+- **Linux**: `libxkbcommon-dev`, `libwayland-dev` / `libx11-dev`, `libfontconfig-dev`, `libssl-dev`, Vulkan/Mesa drivers
+- **Windows**: Visual Studio MSVC Build Tools
 
-## Building from source
-
-### For Mint with mint-dev-tools
-
-```bash
-# Install mint-dev-tools
-apt install mint-dev-tools
-# Remove any previous versions
-apt remove 'velocitty*'
-# Build and install from github
-mint-build -i -g https://github.com/xapp-project/velocitty.git
-```
-
-### For Debian distributions (Mint, Ubuntu, etc.) with dpkg-buildpackage
-
-```bash
-# Get the source code..
-git clone https://github.com/xapp-project/velocitty.git
-# Go in..
-cd velocitty
-# Install the build dependencies..
-sudo apt build-dep --mark-auto .
-# Remove any previously built packages
-rm -f ../velocitty*.deb
-# Build
-dpkg-buildpackage
-# Install
-sudo apt install ../velocitty*.deb
-```
-
-### For other distributions with meson
+### Clone
 
 ```bash
-# Get the source code..
-git clone https://github.com/xapp-project/velocitty.git
-# Go in..
+git clone https://github.com/carlosxfelipe/velocitty.git
 cd velocitty
 ```
 
-Install the build and runtime dependencies for your distribution. For example:
+### Cargo Commands
 
 ```bash
-# Fedora: sudo dnf install meson ninja-build python3 gettext
-# Arch: sudo pacman -S meson ninja python gettext
-# openSUSE: sudo zypper install meson ninja python3 gettext-tools
+# Type-check the project
+cargo check
+
+# Run unit and PTY integration tests
+cargo test
+
+# Run in debug mode
+cargo run
+
+# Run in release mode (recommended for daily use)
+cargo run --release
+
+# Build an optimized release binary (target/release/velocitty)
+cargo build --release
+
+# Install locally into ~/.cargo/bin/velocitty
+cargo install --path .
 ```
 
-The dependencies are listed below (using debian pkg names, names may be different in your distribution). Install all of them.
+### CLI Options
 
-#### Dependencies
-
-```text
-gir1.2-adw-1
-gir1.2-gtk-4.0
-gir1.2-vte-3.91
-python3-gi
-python3-setproctitle
-python3-xapp
-```
-
-#### Dependencies for building
-
-```text
-gettext
-libglib2.0-dev or libgio-2.0-dev
-meson
-pkg-config
-```
-
-#### Dependencies for runtime
-
-```text
-xapp-symbolic-icons
-```
-
-#### Build and install
+Pass options directly to the compiled binary or via `cargo run -- ...`:
 
 ```bash
-meson setup build --prefix=/usr/local
-meson compile -C build
-sudo meson install -C build
+cargo run --release -- --working-directory ~/Projects --title "Dev"
+cargo run --release -- -e htop
 ```
 
-#### Uninstall
-
-To remove a Meson installation while retaining the build directory:
-
-```bash
-sudo ninja -C build uninstall
+```text
+velocitty [OPTIONS] [-- COMMAND...]
+  -d, --working-directory DIR   Start in DIR
+  -T, --title TITLE             Give the initial tab a custom title
+  -e, --command COMMAND         Run COMMAND instead of the shell
+      --new-window              Open a new window
+      --tab                     Open in a tab
 ```
 
-## Translations
+## Keyboard Shortcuts
 
-Please use Launchpad to translate this project: https://translations.launchpad.net/linuxmint/latest/.
-
-The PO files in this project are imported from there.
+| Action | macOS | Linux / Windows |
+| --- | --- | --- |
+| New Tab | `Cmd+T` | `Ctrl+Shift+T` |
+| New Window | `Cmd+N` | `Ctrl+Shift+N` |
+| Close Tab | `Cmd+W` | `Ctrl+Shift+W` |
+| Customize Tab | `F2` | `F2` |
+| View Custom Tabs | `F3` | `F3` |
+| View All Tabs (Overview) | `F4` | `F4` |
+| Main Menu | `F10` | `F10` |
+| Full Screen | `Ctrl+Cmd+F` / `F11` | `F11` |
+| Preferences | `Cmd+,` | `Ctrl+,` |
+| Keyboard Shortcuts | `Cmd+/` | `Ctrl+Shift+?` |
+| Copy / Paste | `Cmd+C` / `Cmd+V` | `Ctrl+Shift+C` / `Ctrl+Shift+V` |
+| Find | `Cmd+F` | `Ctrl+Shift+F` |
+| Zoom In / Out / Reset | `Cmd++` / `Cmd+-` / `Cmd+0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
 
 ## License
 
-Code: GPLv3+
+Code: GPL-3.0-or-later (see [LICENSES/](LICENSES/)).

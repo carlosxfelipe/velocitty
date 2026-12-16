@@ -1,0 +1,1861 @@
+use std::path::PathBuf;
+use std::time::{Duration, Instant};
+
+use alacritty_terminal::grid::Dimensions;
+use alacritty_terminal::index::{Column, Line, Point as TermPoint, Side};
+use alacritty_terminal::selection::SelectionType;
+use alacritty_terminal::term::cell::Flags;
+use alacritty_terminal::term::{TermMode, point_to_viewport, viewport_to_point};
+use alacritty_terminal::vte::ansi::{Color as AnsiColor, CursorShape as AnsiCursorShape, NamedColor};
+use gpui::{
+    Bounds, ClipboardItem, Context, CursorStyle, Entity, EventEmitter, ExternalPaths, FocusHandle,
+    Focusable, Font, FontStyle, FontWeight, Hsla, KeyDownEvent, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, ScrollDelta, ScrollEvent, SharedString,
+    StrikethroughStyle, TextAlign, TextRun, UnderlineStyle, Window, canvas, div, fill, font,
+    outline, prelude::*, px, svg,
+};
+use regex::Regex;
+
+use crate::config::{CursorBlink, CursorShape, ScrollbarVisibility, Settings};
+use crate::custom_tabs::{CustomTabEntry, CustomTabSnapshot};
+use crate::i18n::tr;
+use crate::palette::{CustomColor, PaletteScheme, RgbColor};
+use crate::shell::{
+    SessionKind, SessionState, classify_pty, existing_directory, format_with_tilde,
+    quote_shell_path, shorten_path, strip_local_host, untrim_path,
+};
+use crate::terminal_backend::{BackendEvent, TerminalBackend};
+use crate::text_input::TextInput;
+
+const TERMINAL_MARGIN: f32 = 6.0;
+const SETTLE_MS: u64 = 700;
+const FIRST_PROMPT_WAIT_MS: u64 = 2000;
+const MAX_LAST_OUTPUT_ROWS: i32 = 10_000;
+
+#[derive(Debug, Clone)]
+pub enum TermTabEvent {
+    TitleChanged,
+    StateChanged,
+    Bell,
+    Closed,
+    NewTab,
+    NewWindow,
+    ZoomStep(i32),
+}
+
+#[derive(Clone)]
+struct CellSpan {
+    col_start: usize,
+    col_end: usize,
+    text: String,
+    fg: Hsla,
+    bold: bool,
+    italic: bool,
+    underline: bool,
+    strikeout: bool,
+}
+
+#[derive(Clone)]
+struct BgQuad {
+    col_start: usize,
+    col_end: usize,
+    color: Hsla,
+}
+
+#[derive(Clone)]
+struct RowRenderData {
+    row_idx: usize,
+    bg_quads: Vec<BgQuad>,
+    spans: Vec<CellSpan>,
+}
+
+struct RenderFrame {
+    rows: usize,
+    cell_width: Pixels,
+    line_height: Pixels,
+    font_size: Pixels,
+    font_family: SharedString,
+    bg_color: Hsla,
+    fg_color: Hsla,
+    rows_data: Vec<RowRenderData>,
+    cursor: Option<(usize, usize, CursorShape, bool)>,
+    display_offset: usize,
+    history_size: usize,
+    scrollbars: ScrollbarVisibility,
+}
+
+#[derive(Clone)]
+struct ContextMenuState {
+    position: Point<Pixels>,
+    link: Option<String>,
+    has_selection: bool,
+}
+
+pub struct TermTab {
+    pub id: u64,
+    pub backend: TerminalBackend,
+    pub focus_handle: FocusHandle,
+    pub custom_entry_id: Option<u64>,
+    pub custom_title: Option<String>,
+    pub custom_color: Option<CustomColor>,
+    pub run_command: Option<String>,
+    pub startup: bool,
+    pub last_cwd: String,
+    pub auto_title: String,
+    pub title: String,
+    pub window_title: String,
+    pub osc_title: Option<String>,
+    pub session_state: SessionState,
+    pub needs_attention: bool,
+    pub used: bool,
+    pub shell_exited: bool,
+    pub closing: bool,
+    pub last_output: Option<String>,
+    command_started_line: Option<i32>,
+    pending_command: Option<String>,
+    settings: Settings,
+    scheme: PaletteScheme,
+    created_at: Instant,
+    last_size: (u16, u16),
+    hud_text: Option<String>,
+    hud_generation: u64,
+    cursor_blink_on: bool,
+    is_selecting: bool,
+    last_bounds: Option<Bounds<Pixels>>,
+    last_cell_size: (Pixels, Pixels),
+    search_open: bool,
+    search_input: Entity<TextInput>,
+    search_error: bool,
+    last_searched: String,
+    hovered_link: Option<String>,
+    link_regex: Regex,
+    context_menu: Option<ContextMenuState>,
+}
+
+impl EventEmitter<TermTabEvent> for TermTab {}
+
+impl TermTab {
+    pub fn new(
+        id: u64,
+        settings: Settings,
+        scheme: PaletteScheme,
+        command: Option<&[String]>,
+        cwd: Option<&str>,
+        restore: Option<&CustomTabEntry>,
+        cx: &mut Context<Self>,
+    ) -> Result<Self, String> {
+        let started_with_command = command.is_some();
+        let runs_startup = !started_with_command && restore.is_none();
+        let effective_cwd = restore
+            .map(|r| r.cwd.as_str())
+            .or(cwd)
+            .map(|p| existing_directory(Some(p)));
+        let cwd_str = effective_cwd
+            .as_ref()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_else(|| existing_directory(None).to_string_lossy().into_owned());
+
+        let backend = TerminalBackend::spawn(&settings, command, Some(&cwd_str))?;
+
+        let custom_title = restore.and_then(|r| r.title.clone());
+        let custom_color = restore.and_then(|r| r.custom_color());
+        let run_command = restore.and_then(|r| r.run.clone());
+        let startup = restore.is_some_and(|r| r.startup);
+        let custom_entry_id = restore.map(|r| r.id);
+
+        let pending_command = if let Some(run) = run_command.as_deref().filter(|s| !s.is_empty()) {
+            Some(run.to_string())
+        } else if runs_startup && !settings.startup_command.trim().is_empty() {
+            Some(settings.startup_command.trim().to_string())
+        } else {
+            None
+        };
+
+        let weak = cx.weak_entity();
+        let search_input = cx.new(|cx| {
+            let mut input = TextInput::new(tr("Search"), cx);
+            input.apply_colors(
+                scheme.titlebar_text.to_hsla(),
+                scheme.background.to_hsla(),
+                scheme.titlebar_text.to_rgba(0.22),
+                scheme.remote.to_hsla(),
+            );
+            input
+                .on_change({
+                    let weak = weak.clone();
+                    move |text, _, cx| {
+                        let _ = weak.update(cx, |this, cx| {
+                            this.search_error = false;
+                            if text.is_empty() {
+                                this.last_searched.clear();
+                                this.backend.clear_selection();
+                            }
+                            cx.notify();
+                        });
+                    }
+                })
+                .on_submit({
+                    let weak = weak.clone();
+                    move |text, shift, _, cx| {
+                        let text = text.to_string();
+                        let _ = weak.update(cx, |this, cx| {
+                            this.perform_search(&text, !shift, cx);
+                        });
+                    }
+                })
+                .on_escape({
+                    let weak = weak.clone();
+                    move |window, cx| {
+                        let _ = weak.update(cx, |this, cx| {
+                            this.close_search(window, cx);
+                        });
+                    }
+                })
+        });
+
+        let link_regex = Regex::new(
+            r#"(?i)(?:(?:https?|ftp)://|www\.|mailto:)[^\s<>"'`{}|\\^\[\]]+[^\s<>"'`{}|\\^\[\].,;:!?)]"#,
+        )
+        .expect("valid link regex");
+
+        let default_title = format_with_tilde(std::path::Path::new(&cwd_str));
+        let mut tab = Self {
+            id,
+            backend,
+            focus_handle: cx.focus_handle(),
+            custom_entry_id,
+            custom_title,
+            custom_color,
+            run_command,
+            startup,
+            last_cwd: cwd_str,
+            auto_title: default_title.clone(),
+            title: default_title.clone(),
+            window_title: default_title,
+            osc_title: None,
+            session_state: SessionState::default(),
+            needs_attention: false,
+            used: false,
+            shell_exited: false,
+            closing: false,
+            last_output: None,
+            command_started_line: None,
+            pending_command,
+            last_size: (settings.default_columns, settings.default_rows),
+            settings,
+            scheme,
+            created_at: Instant::now(),
+            hud_text: None,
+            hud_generation: 0,
+            cursor_blink_on: true,
+            is_selecting: false,
+            last_bounds: None,
+            last_cell_size: (px(8.0), px(18.0)),
+            search_open: false,
+            search_input,
+            search_error: false,
+            last_searched: String::new(),
+            hovered_link: None,
+            link_regex,
+            context_menu: None,
+        };
+        tab.recompute_titles(cx);
+        tab.start_background_tasks(cx);
+        Ok(tab)
+    }
+
+    fn start_background_tasks(&mut self, cx: &mut Context<Self>) {
+        let rx = self.backend.event_rx.clone();
+        cx.spawn(async move |weak, cx| {
+            while let Ok(first) = rx.recv().await {
+                let mut events = vec![first];
+                while let Ok(more) = rx.try_recv() {
+                    events.push(more);
+                }
+                let ok = weak.update(cx, |this, cx| {
+                    this.handle_backend_events(events, cx);
+                });
+                if ok.is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
+
+        // Poll foreground process state (idle / running / remote / admin) & cursor blink
+        cx.spawn(async move |weak, cx| {
+            let mut tick_count: u64 = 0;
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(500))
+                    .await;
+                tick_count += 1;
+                let keep_going = weak.update(cx, |this, cx| {
+                    if this.closing {
+                        return false;
+                    }
+                    this.poll_process_state(cx);
+                    if tick_count % 1 == 0 {
+                        this.toggle_cursor_blink(cx);
+                    }
+                    true
+                });
+                if !matches!(keep_going, Ok(true)) {
+                    break;
+                }
+            }
+        })
+        .detach();
+
+        if let Some(cmd) = self.pending_command.take() {
+            cx.spawn(async move |weak, cx| {
+                cx.background_executor()
+                    .timer(Duration::from_millis(FIRST_PROMPT_WAIT_MS))
+                    .await;
+                let _ = weak.update(cx, |this, _| {
+                    if !this.closing && !this.shell_exited {
+                        let line = format!("{cmd}\n");
+                        this.backend.write_bytes(line.as_bytes());
+                    }
+                });
+            })
+            .detach();
+        }
+    }
+
+    fn toggle_cursor_blink(&mut self, cx: &mut Context<Self>) {
+        let should_blink = match self.settings.cursor_blink {
+            CursorBlink::Off => false,
+            CursorBlink::On | CursorBlink::System => true,
+        };
+        if should_blink {
+            self.cursor_blink_on = !self.cursor_blink_on;
+            cx.notify();
+        } else if !self.cursor_blink_on {
+            self.cursor_blink_on = true;
+            cx.notify();
+        }
+    }
+
+    fn handle_backend_events(&mut self, events: Vec<BackendEvent>, cx: &mut Context<Self>) {
+        let mut redraw = false;
+        let mut title_changed = false;
+        for ev in events {
+            match ev {
+                BackendEvent::Wakeup => {
+                    redraw = true;
+                }
+                BackendEvent::Bell => {
+                    if self.settings.visual_bell {
+                        cx.emit(TermTabEvent::Bell);
+                    }
+                }
+                BackendEvent::Title(title) => {
+                    self.osc_title = title;
+                    title_changed = true;
+                }
+                BackendEvent::ClipboardStore(text) => {
+                    cx.write_to_clipboard(ClipboardItem::new_string(text));
+                }
+                BackendEvent::ChildExited => {
+                    self.shell_exited = true;
+                    cx.emit(TermTabEvent::Closed);
+                    return;
+                }
+            }
+        }
+        if title_changed {
+            self.recompute_titles(cx);
+        }
+        if redraw {
+            if self.settings.scroll_on_output {
+                self.backend.scroll_to_bottom();
+            }
+            self.cursor_blink_on = true;
+            cx.notify();
+        }
+    }
+
+    fn poll_process_state(&mut self, cx: &mut Context<Self>) {
+        if self.session_state.kind != SessionKind::Remote
+            && let Some(cwd) = self.backend.current_cwd()
+        {
+            let s = cwd.to_string_lossy().into_owned();
+            if s != self.last_cwd {
+                self.last_cwd = s;
+                self.recompute_titles(cx);
+            }
+        }
+        let next_state = classify_pty(self.backend.pty_fd, self.backend.shell_pid);
+        if next_state != self.session_state {
+            let prev_kind = self.session_state.kind;
+            self.session_state = next_state;
+            if prev_kind != SessionKind::Idle && self.session_state.kind == SessionKind::Idle {
+                self.capture_last_output();
+            }
+            self.recompute_titles(cx);
+            cx.emit(TermTabEvent::StateChanged);
+            cx.notify();
+        }
+    }
+
+    fn capture_last_output(&mut self) {
+        let Some(start) = self.command_started_line.take() else {
+            return;
+        };
+        let end = self.backend.cursor_grid_point().line.0 - 1;
+        if end >= start {
+            let clamped_start = start.max(end - MAX_LAST_OUTPUT_ROWS);
+            let text = self
+                .backend
+                .rows_text(Line(clamped_start), Line(end));
+            if !text.trim().is_empty() {
+                self.last_output = Some(text);
+            }
+        }
+    }
+
+    pub fn apply_settings(&mut self, settings: Settings, cx: &mut Context<Self>) {
+        self.settings = settings;
+        self.backend.apply_settings(&self.settings);
+        self.recompute_titles(cx);
+        cx.notify();
+    }
+
+    pub fn apply_scheme(&mut self, scheme: PaletteScheme, cx: &mut Context<Self>) {
+        self.scheme = scheme;
+        self.search_input.update(cx, |input, cx| {
+            input.apply_colors(
+                self.scheme.titlebar_text.to_hsla(),
+                self.scheme.background.to_hsla(),
+                self.scheme.titlebar_text.to_rgba(0.22),
+                self.scheme.remote.to_hsla(),
+            );
+            cx.notify();
+        });
+        cx.notify();
+    }
+
+    pub fn recompute_titles(&mut self, cx: &mut Context<Self>) {
+        let base = if let Some(osc) = self.osc_title.as_deref().filter(|t| !t.trim().is_empty()) {
+            let stripped = strip_local_host(osc);
+            if matches!(self.session_state.kind, SessionKind::Idle | SessionKind::Active) {
+                untrim_path(&stripped, self.backend.shell_pid)
+            } else {
+                stripped
+            }
+        } else {
+            format_with_tilde(std::path::Path::new(&self.last_cwd))
+        };
+
+        let suffix = if self.session_state.kind == SessionKind::Active
+            && !self.session_state.command_line.is_empty()
+        {
+            format!(" — {}", self.session_state.command_line)
+        } else {
+            String::new()
+        };
+
+        self.auto_title = format!("{base}{suffix}");
+        self.title = match &self.custom_title {
+            Some(custom) => custom.clone(),
+            None => format!("{}{}", shorten_path(&base, self.settings.tab_folders), suffix),
+        };
+        self.window_title = match &self.custom_title {
+            Some(custom) => custom.clone(),
+            None => format!(
+                "{}{}",
+                shorten_path(&base, self.settings.window_folders),
+                suffix
+            ),
+        };
+        cx.emit(TermTabEvent::TitleChanged);
+    }
+
+    pub fn accent_color(&self) -> Option<(RgbColor, RgbColor)> {
+        if let Some(custom) = self.custom_color {
+            return Some(self.scheme.custom_color(custom));
+        }
+        if self.settings.highlight_sessions {
+            match self.session_state.kind {
+                SessionKind::Remote => return Some((self.scheme.remote, self.scheme.remote_text)),
+                SessionKind::Admin => return Some((self.scheme.admin, self.scheme.admin_text)),
+                _ => {}
+            }
+        }
+        None
+    }
+
+    pub fn is_running_highlighted(&self) -> bool {
+        self.session_state.kind == SessionKind::Active && self.settings.highlight_running
+    }
+
+    pub fn current_directory(&self) -> PathBuf {
+        if self.session_state.kind != SessionKind::Remote
+            && let Some(cwd) = self.backend.current_cwd()
+        {
+            return cwd;
+        }
+        PathBuf::from(&self.last_cwd)
+    }
+
+    pub fn snapshot(&mut self) -> CustomTabSnapshot {
+        let dir = self.current_directory();
+        self.last_cwd = dir.to_string_lossy().into_owned();
+        CustomTabSnapshot {
+            cwd: self.last_cwd.clone(),
+            title: self.custom_title.clone(),
+            color: self.custom_color.map(|c| c.as_str().to_string()),
+            run: self.run_command.clone(),
+            startup: self.startup,
+        }
+    }
+
+    pub fn show_hud(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
+        self.hud_text = Some(text.into());
+        self.hud_generation += 1;
+        let generation = self.hud_generation;
+        cx.notify();
+        cx.spawn(async move |weak, cx| {
+            cx.background_executor()
+                .timer(Duration::from_millis(1000))
+                .await;
+            let _ = weak.update(cx, |this, cx| {
+                if this.hud_generation == generation {
+                    this.hud_text = None;
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    pub fn copy_selection(&self, cx: &mut Context<Self>) {
+        if let Some(text) = self.backend.selection_text()
+            && !text.is_empty()
+        {
+            cx.write_to_clipboard(ClipboardItem::new_string(text));
+        }
+    }
+
+    pub fn copy_last_output(&self, cx: &mut Context<Self>) {
+        if let Some(text) = &self.last_output {
+            cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
+        }
+    }
+
+    pub fn paste_clipboard(&mut self, cx: &mut Context<Self>) {
+        if let Some(item) = cx.read_from_clipboard()
+            && let Some(text) = item.text()
+        {
+            self.paste_text(&text);
+            if self.settings.scroll_on_keystroke {
+                self.backend.scroll_to_bottom();
+            }
+            cx.notify();
+        }
+    }
+
+    pub fn paste_text(&self, text: &str) {
+        let mode = self.backend.mode();
+        if mode.contains(TermMode::BRACKETED_PASTE) {
+            self.backend.write_bytes(b"\x1b[200~");
+            self.backend.write_bytes(text.as_bytes());
+            self.backend.write_bytes(b"\x1b[201~");
+        } else {
+            self.backend.write_bytes(text.as_bytes());
+        }
+    }
+
+    pub fn select_all(&mut self, cx: &mut Context<Self>) {
+        self.backend.select_all();
+        cx.notify();
+    }
+
+    pub fn open_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(sel) = self.backend.selection_text() {
+            let trimmed = sel.trim();
+            if !trimmed.is_empty() && !trimmed.contains('\n') {
+                let text = trimmed.to_string();
+                self.search_input.update(cx, |input, cx| {
+                    input.set_text(text, cx);
+                });
+            }
+        }
+        self.search_open = true;
+        self.search_error = false;
+        let focus = self.search_input.read(cx).focus_handle.clone();
+        focus.focus(window, cx);
+        self.search_input.update(cx, |input, cx| input.select_all(cx));
+        cx.notify();
+    }
+
+    pub fn close_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.search_open = false;
+        self.search_error = false;
+        self.last_searched.clear();
+        self.backend.clear_selection();
+        self.focus_handle.focus(window, cx);
+        cx.notify();
+    }
+
+    pub fn perform_search(&mut self, query: &str, backwards: bool, cx: &mut Context<Self>) {
+        if query.is_empty() {
+            return;
+        }
+        let mut pattern = if self.settings.search_regex {
+            query.to_string()
+        } else {
+            regex::escape(query)
+        };
+        if self.settings.search_whole_words {
+            pattern = format!(r"\b(?:{pattern})\b");
+        }
+        if !self.settings.search_match_case {
+            pattern = format!("(?i){pattern}");
+        }
+
+        let from = if self.last_searched == query {
+            let term = self.backend.term.lock();
+            term.selection.as_ref().and_then(|s| s.to_range(&*term)).map(|r| {
+                if backwards {
+                    r.start
+                } else {
+                    TermPoint::new(r.end.line, r.end.column + 1)
+                }
+            })
+        } else {
+            None
+        };
+        self.last_searched = query.to_string();
+
+        let found = self
+            .backend
+            .search(&pattern, backwards, self.settings.search_wrap, from);
+        self.search_error = found.is_none();
+        self.search_input.update(cx, |input, cx| {
+            input.error = self.search_error;
+            cx.notify();
+        });
+        cx.notify();
+    }
+
+    fn grid_point_from_mouse(&self, pos: Point<Pixels>) -> Option<(TermPoint, Side, usize, usize)> {
+        let bounds = self.last_bounds?;
+        let (cell_w, line_h) = self.last_cell_size;
+        if cell_w <= px(0.0) || line_h <= px(0.0) {
+            return None;
+        }
+        let rel_x = (pos.x - bounds.left()).max(px(0.0));
+        let rel_y = (pos.y - bounds.top()).max(px(0.0));
+        let col = ((rel_x / cell_w).floor() as usize).min(self.backend.cols.saturating_sub(1) as usize);
+        let row = ((rel_y / line_h).floor() as usize).min(self.backend.rows.saturating_sub(1) as usize);
+        let side = if (rel_x - cell_w * col as f32) < cell_w * 0.5 {
+            Side::Left
+        } else {
+            Side::Right
+        };
+        let display_offset = self.backend.term.lock().grid().display_offset();
+        let term_point = viewport_to_point(
+            display_offset,
+            TermPoint::new(row, Column(col)),
+        );
+        Some((term_point, side, col, row))
+    }
+
+    fn link_at_point(&self, term_point: TermPoint) -> Option<String> {
+        let term = self.backend.term.lock();
+        let grid = term.grid();
+        if term_point.line < term.topmost_line() || term_point.line > term.bottommost_line() {
+            return None;
+        }
+        let line = &grid[term_point.line];
+        if let Some(link) = line[term_point.column].hyperlink() {
+            let uri = link.uri().to_string();
+            if is_allowed_uri(&uri) {
+                return Some(uri);
+            }
+        }
+        let cols = term.columns();
+        let mut row_str = String::with_capacity(cols);
+        let mut byte_offsets = Vec::with_capacity(cols);
+        for c in 0..cols {
+            let ch = line[Column(c)].c;
+            byte_offsets.push(row_str.len());
+            row_str.push(ch);
+        }
+        let target_byte = byte_offsets.get(term_point.column.0).copied()?;
+        for mat in self.link_regex.find_iter(&row_str) {
+            if target_byte >= mat.start() && target_byte < mat.end() {
+                let raw = mat.as_str();
+                let uri = if raw.to_ascii_lowercase().starts_with("www.") {
+                    format!("http://{raw}")
+                } else {
+                    raw.to_string()
+                };
+                if is_allowed_uri(&uri) {
+                    return Some(uri);
+                }
+            }
+        }
+        None
+    }
+
+    fn open_link(&self, uri: &str) {
+        if is_allowed_uri(uri) {
+            let _ = open::that_detached(uri);
+        }
+    }
+
+    fn on_key_down(&mut self, event: &KeyDownEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.context_menu.is_some() {
+            if event.keystroke.key == "escape" {
+                self.context_menu = None;
+                cx.notify();
+            }
+            return;
+        }
+
+        let ks = &event.keystroke;
+        // Platform command shortcuts on macOS (Cmd+*) are handled by GPUI actions, not PTY
+        if cfg!(target_os = "macos") && ks.modifiers.platform {
+            return;
+        }
+
+        let mode = self.backend.mode();
+        if let Some(bytes) = encode_keystroke(ks, mode) {
+            if ks.key == "enter" {
+                self.used = true;
+                let line_num = self.backend.cursor_grid_point().line.0;
+                self.command_started_line = Some(line_num);
+            }
+            if self.settings.scroll_on_keystroke {
+                self.backend.scroll_to_bottom();
+            }
+            self.cursor_blink_on = true;
+            self.backend.write_bytes(&bytes);
+            cx.stop_propagation();
+            cx.notify();
+        }
+    }
+
+    fn on_mouse_down_left(
+        &mut self,
+        event: &MouseDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.context_menu = None;
+        self.focus_handle.focus(window, cx);
+        let Some((term_point, side, col, row)) = self.grid_point_from_mouse(event.position) else {
+            return;
+        };
+
+        let link_mod = if cfg!(target_os = "macos") {
+            event.modifiers.platform
+        } else {
+            event.modifiers.control
+        };
+        if link_mod && let Some(uri) = self.link_at_point(term_point) {
+            self.open_link(&uri);
+            return;
+        }
+
+        let mode = self.backend.mode();
+        if mode.intersects(TermMode::MOUSE_MODE) && !event.modifiers.shift {
+            self.send_mouse_report(0, col, row, true, mode);
+            return;
+        }
+
+        let sel_ty = match event.click_count {
+            2 => SelectionType::Semantic,
+            3 => SelectionType::Lines,
+            _ => SelectionType::Simple,
+        };
+        self.is_selecting = true;
+        self.backend.start_selection(term_point, side, sel_ty);
+        cx.notify();
+    }
+
+    fn on_mouse_down_right(
+        &mut self,
+        event: &MouseDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.focus_handle.focus(window, cx);
+        let link = self
+            .grid_point_from_mouse(event.position)
+            .and_then(|(pt, _, _, _)| self.link_at_point(pt));
+        let has_selection = self
+            .backend
+            .selection_text()
+            .is_some_and(|s| !s.is_empty());
+        let rel_pos = if let Some(bounds) = self.last_bounds {
+            Point::new(
+                (event.position.x - bounds.left()).max(px(4.0)),
+                (event.position.y - bounds.top()).max(px(4.0)),
+            )
+        } else {
+            event.position
+        };
+        self.context_menu = Some(ContextMenuState {
+            position: rel_pos,
+            link,
+            has_selection,
+        });
+        cx.notify();
+    }
+
+    fn on_mouse_move(
+        &mut self,
+        event: &MouseMoveEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some((term_point, side, col, row)) = self.grid_point_from_mouse(event.position) else {
+            return;
+        };
+        if self.is_selecting {
+            self.backend.update_selection(term_point, side);
+            cx.notify();
+            return;
+        }
+
+        let mode = self.backend.mode();
+        if mode.contains(TermMode::MOUSE_MOTION) && !event.modifiers.shift {
+            self.send_mouse_report(35, col, row, true, mode);
+        }
+
+        let link_mod = if cfg!(target_os = "macos") {
+            event.modifiers.platform
+        } else {
+            event.modifiers.control
+        };
+        let next_link = if link_mod {
+            self.link_at_point(term_point)
+        } else {
+            None
+        };
+        if next_link != self.hovered_link {
+            self.hovered_link = next_link;
+            cx.notify();
+        }
+    }
+
+    fn on_mouse_up_left(
+        &mut self,
+        event: &MouseUpEvent,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) {
+        if self.is_selecting {
+            self.is_selecting = false;
+            return;
+        }
+        let mode = self.backend.mode();
+        if mode.intersects(TermMode::MOUSE_MODE)
+            && !event.modifiers.shift
+            && let Some((_, _, col, row)) = self.grid_point_from_mouse(event.position)
+        {
+            self.send_mouse_report(0, col, row, false, mode);
+        }
+    }
+
+    fn on_scroll_wheel(
+        &mut self,
+        event: &ScrollEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let dy = match event.delta {
+            ScrollDelta::Lines(delta) => delta.y,
+            ScrollDelta::Pixels(delta) => {
+                let lh = f32::from(self.last_cell_size.1).max(16.0);
+                f32::from(delta.y) / lh
+            }
+        };
+        if dy.abs() < 0.01 {
+            return;
+        }
+        let zoom_mod = if cfg!(target_os = "macos") {
+            event.modifiers.platform
+        } else {
+            event.modifiers.control
+        };
+        if zoom_mod {
+            cx.emit(TermTabEvent::ZoomStep(if dy > 0.0 { 1 } else { -1 }));
+            return;
+        }
+
+        let mode = self.backend.mode();
+        if mode.intersects(TermMode::MOUSE_MODE)
+            && let Some((_, _, col, row)) = self.grid_point_from_mouse(event.position)
+        {
+            let btn = if dy > 0.0 { 64 } else { 65 };
+            self.send_mouse_report(btn, col, row, true, mode);
+            return;
+        }
+        if mode.contains(TermMode::ALT_SCREEN) && mode.contains(TermMode::ALTERNATE_SCROLL) {
+            let lines = dy.abs().round().max(1.0) as usize;
+            let seq = if dy > 0.0 {
+                if mode.contains(TermMode::APP_CURSOR) {
+                    b"\x1bOA"
+                } else {
+                    b"\x1b[A"
+                }
+            } else if mode.contains(TermMode::APP_CURSOR) {
+                b"\x1bOB"
+            } else {
+                b"\x1b[B"
+            };
+            for _ in 0..lines {
+                self.backend.write_bytes(seq);
+            }
+            return;
+        }
+
+        let lines = (dy * 3.0).round() as i32;
+        if lines != 0 {
+            self.backend.scroll_display(lines);
+            cx.notify();
+        }
+    }
+
+    fn send_mouse_report(&self, button: u8, col: usize, row: usize, pressed: bool, mode: TermMode) {
+        let c = col + 1;
+        let r = row + 1;
+        if mode.contains(TermMode::SGR_MOUSE) {
+            let suffix = if pressed { 'M' } else { 'm' };
+            let seq = format!("\x1b[<{button};{c};{r}{suffix}");
+            self.backend.write_bytes(seq.as_bytes());
+        } else if pressed && c < 223 && r < 223 {
+            let seq = [27u8, b'[', b'M', button + 32, (c as u8) + 32, (r as u8) + 32];
+            self.backend.write_bytes(&seq);
+        }
+    }
+
+    fn on_drop_paths(
+        &mut self,
+        paths: &ExternalPaths,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if paths.0.is_empty() {
+            return;
+        }
+        let quoted: Vec<String> = paths.0.iter().map(|p| quote_shell_path(p)).collect();
+        let mut text = quoted.join(" ");
+        if paths.0.len() == 1 && paths.0[0].is_dir() && self.prompt_looks_empty() {
+            text = format!("cd {text}");
+        }
+        self.paste_text(&text);
+        self.focus_handle.focus(window, cx);
+        cx.notify();
+    }
+
+    fn prompt_looks_empty(&self) -> bool {
+        if self.session_state.kind != SessionKind::Idle {
+            return false;
+        }
+        let term = self.backend.term.lock();
+        let cursor = term.grid().cursor.point;
+        let line = &term.grid()[cursor.line];
+        for col in cursor.column.0..term.columns() {
+            if line[Column(col)].c != ' ' {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// Snapshot first few lines of terminal text for the F4 Tab Overview card.
+    pub fn preview_lines(&self, max_lines: usize) -> Vec<String> {
+        let term = self.backend.term.lock();
+        let rows = term.screen_lines().min(max_lines);
+        let last_col = term.last_column();
+        let mut out = Vec::with_capacity(rows);
+        for r in 0..rows {
+            let line = term
+                .bounds_to_string(
+                    TermPoint::new(Line(r as i32), Column(0)),
+                    TermPoint::new(Line(r as i32), last_col),
+                )
+                .trim_end()
+                .to_string();
+            if !line.is_empty() || !out.is_empty() {
+                out.push(line);
+            }
+        }
+        out
+    }
+
+    fn snapshot_frame(
+        &mut self,
+        bounds: Bounds<Pixels>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> RenderFrame {
+        let font_family: SharedString = self.settings.effective_font_family().to_string().into();
+        let font_size = px(self.settings.effective_font_size());
+        let regular_font = font(font_family.clone());
+        let text_system = window.text_system().clone();
+        let font_id = text_system.resolve_font(&regular_font);
+
+        let raw_width = text_system
+            .advance(font_id, font_size, 'M')
+            .map(|s| s.width)
+            .unwrap_or_else(|_| font_size * 0.6);
+        let cell_width = (raw_width * self.settings.column_spacing).max(px(4.0));
+        let line_height = (font_size * 1.35 * self.settings.line_spacing)
+            .ceil()
+            .max(px(10.0));
+
+        let cols = ((bounds.size.width / cell_width).floor() as i32).clamp(2, 400) as u16;
+        let rows = ((bounds.size.height / line_height).floor() as i32).clamp(1, 200) as u16;
+
+        self.last_bounds = Some(bounds);
+        self.last_cell_size = (cell_width, line_height);
+
+        if (cols, rows) != self.last_size {
+            self.last_size = (cols, rows);
+            self.backend.resize(
+                cols,
+                rows,
+                f32::from(cell_width).round() as u16,
+                f32::from(line_height).round() as u16,
+            );
+            if self.created_at.elapsed() >= Duration::from_millis(SETTLE_MS) {
+                self.show_hud(format!("{cols} × {rows}"), cx);
+            }
+        }
+
+        let term = self.backend.term.lock();
+        let content = term.renderable_content();
+        let display_offset = content.display_offset;
+        let history_size = term.history_size();
+        let screen_lines = term.screen_lines();
+        let num_cols = term.columns();
+
+        let mut rows_cells: Vec<Vec<(AnsiColor, AnsiColor, Flags, char, bool)>> =
+            vec![Vec::with_capacity(num_cols); screen_lines];
+
+        for indexed in content.display_iter {
+            let Some(vp) = point_to_viewport(display_offset, indexed.point) else {
+                continue;
+            };
+            if vp.line >= screen_lines || vp.column.0 >= num_cols {
+                continue;
+            }
+            let selected = content.selection.is_some_and(|sel| {
+                sel.contains_cell(&indexed, content.cursor.point, content.cursor.shape)
+            });
+            let cell = indexed.cell;
+            if rows_cells[vp.line].len() <= vp.column.0 {
+                rows_cells[vp.line].resize(
+                    vp.column.0 + 1,
+                    (
+                        AnsiColor::Named(NamedColor::Foreground),
+                        AnsiColor::Named(NamedColor::Background),
+                        Flags::empty(),
+                        ' ',
+                        false,
+                    ),
+                );
+            }
+            rows_cells[vp.line][vp.column.0] = (cell.fg, cell.bg, cell.flags, cell.c, selected);
+        }
+
+        let cursor_vp = if content.cursor.shape != AnsiCursorShape::Hidden {
+            point_to_viewport(display_offset, content.cursor.point).and_then(|vp| {
+                if vp.line < screen_lines && vp.column.0 < num_cols {
+                    Some((
+                        vp.column.0,
+                        vp.line,
+                        self.settings.cursor_shape,
+                        self.cursor_blink_on || !window.is_window_active(),
+                    ))
+                } else {
+                    None
+                }
+            })
+        } else {
+            None
+        };
+        drop(term);
+
+        let default_bg = self.scheme.background.to_hsla();
+        let default_fg = self.scheme.foreground.to_hsla();
+        let sel_bg = self.scheme.remote.to_rgba(0.35);
+        let bold_is_bright = self.settings.bold_is_bright;
+
+        let mut rows_data = Vec::with_capacity(screen_lines);
+        for (row_idx, row_cells) in rows_cells.into_iter().enumerate() {
+            let mut bg_quads: Vec<BgQuad> = Vec::new();
+            let mut spans: Vec<CellSpan> = Vec::new();
+
+            for (col_idx, (raw_fg, raw_bg, flags, ch, selected)) in
+                row_cells.into_iter().enumerate()
+            {
+                if flags.contains(Flags::WIDE_CHAR_SPACER)
+                    || flags.contains(Flags::LEADING_WIDE_CHAR_SPACER)
+                {
+                    continue;
+                }
+                let bold = flags.contains(Flags::BOLD);
+                let italic = flags.contains(Flags::ITALIC);
+                let underline = flags.intersects(Flags::UNDERLINE | Flags::DOUBLE_UNDERLINE);
+                let strikeout = flags.contains(Flags::STRIKEOUT);
+
+                let mut fg = resolve_ansi_color(raw_fg, &self.scheme, bold && bold_is_bright);
+                let mut bg = resolve_ansi_color(raw_bg, &self.scheme, false);
+
+                if flags.contains(Flags::INVERSE) {
+                    std::mem::swap(&mut fg, &mut bg);
+                }
+                if flags.contains(Flags::DIM) {
+                    fg = fg.opacity(0.66);
+                }
+                if flags.contains(Flags::HIDDEN) {
+                    fg = bg;
+                }
+                if selected {
+                    bg = sel_bg;
+                }
+
+                if bg != default_bg {
+                    if let Some(last) = bg_quads.last_mut()
+                        && last.color == bg
+                        && last.col_end == col_idx
+                    {
+                        last.col_end = col_idx + 1;
+                    } else {
+                        bg_quads.push(BgQuad {
+                            col_start: col_idx,
+                            col_end: col_idx + 1,
+                            color: bg,
+                        });
+                    }
+                }
+
+                let display_ch = if ch == '\0' { ' ' } else { ch };
+                let is_space = display_ch == ' ' && !underline && !strikeout;
+                if is_space {
+                    continue;
+                }
+
+                if let Some(last) = spans.last_mut()
+                    && last.col_end == col_idx
+                    && last.fg == fg
+                    && last.bold == bold
+                    && last.italic == italic
+                    && last.underline == underline
+                    && last.strikeout == strikeout
+                {
+                    last.text.push(display_ch);
+                    last.col_end = col_idx + 1;
+                } else {
+                    let mut text = String::with_capacity(8);
+                    text.push(display_ch);
+                    spans.push(CellSpan {
+                        col_start: col_idx,
+                        col_end: col_idx + 1,
+                        text,
+                        fg,
+                        bold,
+                        italic,
+                        underline,
+                        strikeout,
+                    });
+                }
+            }
+
+            rows_data.push(RowRenderData {
+                row_idx,
+                bg_quads,
+                spans,
+            });
+        }
+
+        RenderFrame {
+            rows: screen_lines,
+            cell_width,
+            line_height,
+            font_size,
+            font_family,
+            bg_color: default_bg,
+            fg_color: default_fg,
+            rows_data,
+            cursor: cursor_vp,
+            display_offset,
+            history_size,
+            scrollbars: self.settings.scrollbars,
+        }
+    }
+
+    fn render_search_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let tb = self.scheme.titlebar.to_hsla();
+        let tf = self.scheme.titlebar_text.to_hsla();
+        let border = self.scheme.titlebar_text.to_rgba(0.14);
+        let active_bg = self.scheme.remote.to_rgba(0.28);
+        let idle_bg = self.scheme.titlebar_text.to_rgba(0.08);
+
+        let toggle_chip = |id: &'static str, label: &'static str, active: bool| {
+            div()
+                .id(id)
+                .px_2()
+                .py_1()
+                .rounded_sm()
+                .text_xs()
+                .cursor_pointer()
+                .bg(if active { active_bg } else { idle_bg })
+                .text_color(if active { tf } else { tf.opacity(0.7) })
+                .child(label)
+        };
+
+        div()
+            .w_full()
+            .px_2p5()
+            .py_1p5()
+            .bg(tb)
+            .border_t_1()
+            .border_color(border)
+            .flex()
+            .items_center()
+            .gap_2()
+            .child(div().flex_1().child(self.search_input.clone()))
+            .child(
+                div()
+                    .id("search-prev")
+                    .w(px(26.0))
+                    .h(px(26.0))
+                    .rounded_sm()
+                    .bg(idle_bg)
+                    .hover(|s| s.bg(active_bg))
+                    .cursor_pointer()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(svg().path("icons/up.svg").size(px(13.0)).text_color(tf))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        let q = this.search_input.read(cx).text.clone();
+                        this.perform_search(&q, true, cx);
+                    })),
+            )
+            .child(
+                div()
+                    .id("search-next")
+                    .w(px(26.0))
+                    .h(px(26.0))
+                    .rounded_sm()
+                    .bg(idle_bg)
+                    .hover(|s| s.bg(active_bg))
+                    .cursor_pointer()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(svg().path("icons/down.svg").size(px(13.0)).text_color(tf))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        let q = this.search_input.read(cx).text.clone();
+                        this.perform_search(&q, false, cx);
+                    })),
+            )
+            .child(
+                toggle_chip("search-case", "Aa", self.settings.search_match_case).on_click(
+                    cx.listener(|this, _, _, cx| {
+                        this.settings.search_match_case = !this.settings.search_match_case;
+                        this.settings.save();
+                        let q = this.search_input.read(cx).text.clone();
+                        if !q.is_empty() {
+                            this.perform_search(&q, true, cx);
+                        } else {
+                            cx.notify();
+                        }
+                    }),
+                ),
+            )
+            .child(
+                toggle_chip("search-word", "\\b", self.settings.search_whole_words).on_click(
+                    cx.listener(|this, _, _, cx| {
+                        this.settings.search_whole_words = !this.settings.search_whole_words;
+                        this.settings.save();
+                        let q = this.search_input.read(cx).text.clone();
+                        if !q.is_empty() {
+                            this.perform_search(&q, true, cx);
+                        } else {
+                            cx.notify();
+                        }
+                    }),
+                ),
+            )
+            .child(
+                toggle_chip("search-regex", ".*", self.settings.search_regex).on_click(
+                    cx.listener(|this, _, _, cx| {
+                        this.settings.search_regex = !this.settings.search_regex;
+                        this.settings.save();
+                        let q = this.search_input.read(cx).text.clone();
+                        if !q.is_empty() {
+                            this.perform_search(&q, true, cx);
+                        } else {
+                            cx.notify();
+                        }
+                    }),
+                ),
+            )
+            .child(
+                toggle_chip("search-wrap", "↻", self.settings.search_wrap).on_click(
+                    cx.listener(|this, _, _, cx| {
+                        this.settings.search_wrap = !this.settings.search_wrap;
+                        this.settings.save();
+                        cx.notify();
+                    }),
+                ),
+            )
+            .child(
+                div()
+                    .id("search-close")
+                    .w(px(24.0))
+                    .h(px(24.0))
+                    .rounded_full()
+                    .hover(|s| s.bg(idle_bg))
+                    .cursor_pointer()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(svg().path("icons/close.svg").size(px(12.0)).text_color(tf))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.close_search(window, cx);
+                    })),
+            )
+    }
+
+    fn render_context_menu(
+        &self,
+        menu: &ContextMenuState,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let bg = self.scheme.titlebar.to_hsla();
+        let fg = self.scheme.titlebar_text.to_hsla();
+        let border = self.scheme.titlebar_text.to_rgba(0.18);
+        let hover_bg = self.scheme.titlebar_text.to_rgba(0.10);
+
+        let item = |id: &'static str, label: &'static str, enabled: bool| {
+            div()
+                .id(id)
+                .px_3()
+                .py_1p5()
+                .rounded_sm()
+                .text_xs()
+                .text_color(if enabled { fg } else { fg.opacity(0.38) })
+                .when(enabled, |d| d.cursor_pointer().hover(move |s| s.bg(hover_bg)))
+                .child(label)
+        };
+
+        let has_last = self.last_output.is_some();
+        let has_selection = menu.has_selection;
+        let link = menu.link.clone();
+
+        div()
+            .absolute()
+            .left(menu.position.x)
+            .top(menu.position.y)
+            .w(px(195.0))
+            .p_1()
+            .rounded_md()
+            .bg(bg)
+            .border_1()
+            .border_color(border)
+            .shadow_lg()
+            .flex()
+            .flex_col()
+            .when_some(link, |d, uri| {
+                d.child(item("ctx-open-link", tr("Open Link"), true).on_click(cx.listener(
+                    move |this, _, _, cx| {
+                        this.open_link(&uri);
+                        this.context_menu = None;
+                        cx.notify();
+                    },
+                )))
+                .child(div().h(px(1.0)).my_1().bg(border))
+            })
+            .child(item("ctx-new-tab", tr("New Tab"), true).on_click(cx.listener(
+                |this, _, _, cx| {
+                    this.context_menu = None;
+                    cx.emit(TermTabEvent::NewTab);
+                },
+            )))
+            .child(item("ctx-new-win", tr("New Window"), true).on_click(cx.listener(
+                |this, _, _, cx| {
+                    this.context_menu = None;
+                    cx.emit(TermTabEvent::NewWindow);
+                },
+            )))
+            .child(div().h(px(1.0)).my_1().bg(border))
+            .child(item("ctx-copy", tr("Copy"), has_selection).on_click(cx.listener(
+                move |this, _, window, cx| {
+                    if has_selection {
+                        this.copy_selection(cx);
+                    }
+                    this.context_menu = None;
+                    this.focus_handle.focus(window, cx);
+                    cx.notify();
+                },
+            )))
+            .child(
+                item("ctx-copy-last", tr("Copy Last Output"), has_last).on_click(cx.listener(
+                    move |this, _, window, cx| {
+                        if has_last {
+                            this.copy_last_output(cx);
+                        }
+                        this.context_menu = None;
+                        this.focus_handle.focus(window, cx);
+                        cx.notify();
+                    },
+                )),
+            )
+            .child(item("ctx-paste", tr("Paste"), true).on_click(cx.listener(
+                |this, _, window, cx| {
+                    this.paste_clipboard(cx);
+                    this.context_menu = None;
+                    this.focus_handle.focus(window, cx);
+                    cx.notify();
+                },
+            )))
+            .child(div().h(px(1.0)).my_1().bg(border))
+            .child(item("ctx-select-all", tr("Select All"), true).on_click(cx.listener(
+                |this, _, window, cx| {
+                    this.select_all(cx);
+                    this.context_menu = None;
+                    this.focus_handle.focus(window, cx);
+                },
+            )))
+            .child(item("ctx-find", tr("Find…"), true).on_click(cx.listener(
+                |this, _, window, cx| {
+                    this.context_menu = None;
+                    this.open_search(window, cx);
+                },
+            )))
+    }
+}
+
+impl Focusable for TermTab {
+    fn focus_handle(&self, _cx: &gpui::App) -> FocusHandle {
+        self.focus_handle.clone()
+    }
+}
+
+impl Render for TermTab {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let entity = cx.entity().clone();
+        let bg = self.scheme.background.to_hsla();
+        let fg = self.scheme.foreground.to_hsla();
+        let cursor_style = if self.hovered_link.is_some() {
+            CursorStyle::PointingHand
+        } else {
+            CursorStyle::IBeam
+        };
+        let focused = self.focus_handle.is_focused(window);
+
+        div()
+            .id(("term-tab", self.id))
+            .size_full()
+            .flex()
+            .flex_col()
+            .bg(bg)
+            .relative()
+            .child(
+                div()
+                    .id("terminal-surface")
+                    .flex_1()
+                    .w_full()
+                    .min_h_0()
+                    .relative()
+                    .p(px(TERMINAL_MARGIN))
+                    .track_focus(&self.focus_handle)
+                    .cursor(cursor_style)
+                    .on_key_down(cx.listener(Self::on_key_down))
+                    .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down_left))
+                    .on_mouse_down(MouseButton::Right, cx.listener(Self::on_mouse_down_right))
+                    .on_mouse_move(cx.listener(Self::on_mouse_move))
+                    .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up_left))
+                    .on_scroll(cx.listener(Self::on_scroll_wheel))
+                    .on_drop(cx.listener(Self::on_drop_paths))
+                    .child(
+                        canvas(
+                            move |bounds, window, cx| {
+                                entity.update(cx, |this, cx| this.snapshot_frame(bounds, window, cx))
+                            },
+                            move |bounds, frame, window, cx| {
+                                paint_terminal_frame(bounds, &frame, focused, window, cx);
+                            },
+                        )
+                        .size_full(),
+                    )
+                    .when_some(self.hud_text.clone(), |d, hud| {
+                        d.child(
+                            div()
+                                .absolute()
+                                .right(px(24.0))
+                                .bottom(px(18.0))
+                                .px_2p5()
+                                .py_1()
+                                .rounded_lg()
+                                .bg(self.scheme.background.to_rgba(0.88))
+                                .border_1()
+                                .border_color(fg.opacity(0.15))
+                                .text_xs()
+                                .text_color(fg)
+                                .child(hud),
+                        )
+                    })
+                    .when_some(self.context_menu.clone(), |d, menu| {
+                        d.child(self.render_context_menu(&menu, cx))
+                    }),
+            )
+            .when(self.search_open, |d| d.child(self.render_search_bar(cx)))
+    }
+}
+
+fn paint_terminal_frame(
+    bounds: Bounds<Pixels>,
+    frame: &RenderFrame,
+    focused: bool,
+    window: &mut Window,
+    cx: &mut gpui::App,
+) {
+    window.paint_quad(fill(bounds, frame.bg_color));
+
+    for row in &frame.rows_data {
+        let y = bounds.top() + frame.line_height * row.row_idx as f32;
+        for quad in &row.bg_quads {
+            let x = bounds.left() + frame.cell_width * quad.col_start as f32;
+            let w = frame.cell_width * (quad.col_end - quad.col_start) as f32;
+            window.paint_quad(fill(
+                Bounds::new(Point::new(x, y), gpui::size(w, frame.line_height)),
+                quad.color,
+            ));
+        }
+
+        for span in &row.spans {
+            let mut f = Font {
+                family: frame.font_family.clone(),
+                weight: if span.bold {
+                    FontWeight::BOLD
+                } else {
+                    FontWeight::NORMAL
+                },
+                style: if span.italic {
+                    FontStyle::Italic
+                } else {
+                    FontStyle::Normal
+                },
+                ..font(frame.font_family.clone())
+            };
+            if span.bold {
+                f = f.bold();
+            }
+            if span.italic {
+                f = f.italic();
+            }
+            let run = TextRun {
+                len: span.text.len(),
+                font: f,
+                color: span.fg,
+                background_color: None,
+                underline: span.underline.then_some(UnderlineStyle {
+                    thickness: px(1.0),
+                    color: Some(span.fg),
+                    wavy: false,
+                }),
+                strikethrough: span.strikeout.then_some(StrikethroughStyle {
+                    thickness: px(1.0),
+                    color: Some(span.fg),
+                }),
+            };
+            let origin = Point::new(bounds.left() + frame.cell_width * span.col_start as f32, y);
+            let shaped = window.text_system().shape_line(
+                SharedString::from(span.text.clone()),
+                frame.font_size,
+                &[run],
+                Some(frame.cell_width),
+            );
+            let _ = shaped.paint(origin, frame.line_height, TextAlign::Left, None, window, cx);
+        }
+    }
+
+    if let Some((col, row, shape, visible)) = frame.cursor
+        && visible
+    {
+        let cx_pos = bounds.left() + frame.cell_width * col as f32;
+        let cy_pos = bounds.top() + frame.line_height * row as f32;
+        let cursor_rect = Bounds::new(
+            Point::new(cx_pos, cy_pos),
+            gpui::size(frame.cell_width, frame.line_height),
+        );
+        match shape {
+            CursorShape::Block => {
+                if focused {
+                    window.paint_quad(fill(cursor_rect, frame.fg_color.opacity(0.65)));
+                } else {
+                    window.paint_quad(outline(
+                        cursor_rect,
+                        frame.fg_color.opacity(0.65),
+                        Default::default(),
+                    ));
+                }
+            }
+            CursorShape::IBeam => {
+                let beam = Bounds::new(
+                    Point::new(cx_pos, cy_pos),
+                    gpui::size(px(2.0), frame.line_height),
+                );
+                window.paint_quad(fill(beam, frame.fg_color));
+            }
+            CursorShape::Underline => {
+                let bar = Bounds::new(
+                    Point::new(cx_pos, cy_pos + frame.line_height - px(2.0)),
+                    gpui::size(frame.cell_width, px(2.0)),
+                );
+                window.paint_quad(fill(bar, frame.fg_color));
+            }
+        }
+    }
+
+    let show_sb = match frame.scrollbars {
+        ScrollbarVisibility::Never => false,
+        ScrollbarVisibility::Always => frame.history_size > 0,
+        ScrollbarVisibility::System => frame.display_offset > 0,
+    };
+    if show_sb && frame.history_size > 0 {
+        let total = (frame.history_size + frame.rows) as f32;
+        let view_frac = (frame.rows as f32 / total).clamp(0.05, 1.0);
+        let top_frac = ((frame.history_size - frame.display_offset) as f32 / total).clamp(0.0, 1.0);
+        let track_h = bounds.size.height;
+        let thumb_h = (track_h * view_frac).max(px(20.0));
+        let thumb_y = bounds.top() + (track_h - thumb_h) * (top_frac / (1.0 - view_frac).max(0.01));
+        let sb_rect = Bounds::new(
+            Point::new(bounds.right() - px(6.0), thumb_y),
+            gpui::size(px(4.0), thumb_h),
+        );
+        window.paint_quad(fill(sb_rect, frame.fg_color.opacity(0.32)));
+    }
+}
+
+fn resolve_ansi_color(color: AnsiColor, scheme: &PaletteScheme, bold_bright: bool) -> Hsla {
+    match color {
+        AnsiColor::Named(named) => {
+            let idx = match named {
+                NamedColor::Foreground | NamedColor::BrightForeground => {
+                    return scheme.foreground.to_hsla();
+                }
+                NamedColor::DimForeground => return scheme.foreground.to_rgba(0.66),
+                NamedColor::Background => return scheme.background.to_hsla(),
+                NamedColor::Cursor => return scheme.foreground.to_hsla(),
+                NamedColor::Black => 0,
+                NamedColor::Red => 1,
+                NamedColor::Green => 2,
+                NamedColor::Yellow => 3,
+                NamedColor::Blue => 4,
+                NamedColor::Magenta => 5,
+                NamedColor::Cyan => 6,
+                NamedColor::White => 7,
+                NamedColor::BrightBlack => 8,
+                NamedColor::BrightRed => 9,
+                NamedColor::BrightGreen => 10,
+                NamedColor::BrightYellow => 11,
+                NamedColor::BrightBlue => 12,
+                NamedColor::BrightMagenta => 13,
+                NamedColor::BrightCyan => 14,
+                NamedColor::BrightWhite => 15,
+                NamedColor::DimBlack => return scheme.ansi[0].to_rgba(0.66),
+                NamedColor::DimRed => return scheme.ansi[1].to_rgba(0.66),
+                NamedColor::DimGreen => return scheme.ansi[2].to_rgba(0.66),
+                NamedColor::DimYellow => return scheme.ansi[3].to_rgba(0.66),
+                NamedColor::DimBlue => return scheme.ansi[4].to_rgba(0.66),
+                NamedColor::DimMagenta => return scheme.ansi[5].to_rgba(0.66),
+                NamedColor::DimCyan => return scheme.ansi[6].to_rgba(0.66),
+                NamedColor::DimWhite => return scheme.ansi[7].to_rgba(0.66),
+            };
+            let adjusted = if bold_bright && idx < 8 { idx + 8 } else { idx };
+            scheme.ansi[adjusted].to_hsla()
+        }
+        AnsiColor::Indexed(idx) => indexed_color(idx, scheme, bold_bright),
+        AnsiColor::Spec(rgb) => RgbColor::new(rgb.r, rgb.g, rgb.b).to_hsla(),
+    }
+}
+
+fn indexed_color(idx: u8, scheme: &PaletteScheme, bold_bright: bool) -> Hsla {
+    if idx < 16 {
+        let adjusted = if bold_bright && idx < 8 {
+            idx + 8
+        } else {
+            idx
+        };
+        return scheme.ansi[adjusted as usize].to_hsla();
+    }
+    if idx < 232 {
+        let n = idx - 16;
+        let r = n / 36;
+        let g = (n % 36) / 6;
+        let b = n % 6;
+        let to_u8 = |v: u8| if v == 0 { 0 } else { 55 + v * 40 };
+        return RgbColor::new(to_u8(r), to_u8(g), to_u8(b)).to_hsla();
+    }
+    let gray = 8 + (idx - 232) * 10;
+    RgbColor::new(gray, gray, gray).to_hsla()
+}
+
+fn is_allowed_uri(uri: &str) -> bool {
+    let lower = uri.to_ascii_lowercase();
+    lower.starts_with("http://")
+        || lower.starts_with("https://")
+        || lower.starts_with("ftp://")
+        || lower.starts_with("mailto:")
+}
+
+fn encode_keystroke(ks: &gpui::Keystroke, mode: TermMode) -> Option<Vec<u8>> {
+    let app_cursor = mode.contains(TermMode::APP_CURSOR);
+    let mods = &ks.modifiers;
+    let mod_param =
+        1 + (mods.shift as u8) + ((mods.alt as u8) * 2) + ((mods.control as u8) * 4);
+
+    let key = ks.key.as_str();
+
+    if mods.control && !mods.platform {
+        if key.len() == 1 {
+            let b = key.as_bytes()[0];
+            let ctrl_byte = match b {
+                b'a'..=b'z' => Some(b - b'a' + 1),
+                b'A'..=b'Z' => Some(b - b'A' + 1),
+                b'@' | b' ' => Some(0),
+                b'[' => Some(27),
+                b'\\' => Some(28),
+                b']' => Some(29),
+                b'^' | b'6' => Some(30),
+                b'_' | b'-' => Some(31),
+                _ => None,
+            };
+            if let Some(byte) = ctrl_byte {
+                return if mods.alt {
+                    Some(vec![0x1b, byte])
+                } else {
+                    Some(vec![byte])
+                };
+            }
+        }
+    }
+
+    let csi_dir = |letter: u8| -> Vec<u8> {
+        if mod_param > 1 {
+            format!("\x1b[1;{mod_param}{}", letter as char).into_bytes()
+        } else if app_cursor {
+            vec![0x1b, b'O', letter]
+        } else {
+            vec![0x1b, b'[', letter]
+        }
+    };
+
+    let csi_tilde = |code: u8| -> Vec<u8> {
+        if mod_param > 1 {
+            format!("\x1b[{code};{mod_param}~").into_bytes()
+        } else {
+            format!("\x1b[{code}~").into_bytes()
+        }
+    };
+
+    let fkey = |prefix: &str, code: u8| -> Vec<u8> {
+        if mod_param > 1 {
+            format!("\x1b[{code};{mod_param}~").into_bytes()
+        } else {
+            prefix.as_bytes().to_vec()
+        }
+    };
+
+    let seq = match key {
+        "enter" => {
+            if mods.alt {
+                vec![0x1b, b'\r']
+            } else {
+                vec![b'\r']
+            }
+        }
+        "backspace" => {
+            let del = if mods.control { 0x08 } else { 0x7f };
+            if mods.alt { vec![0x1b, del] } else { vec![del] }
+        }
+        "tab" => {
+            if mods.shift {
+                b"\x1b[Z".to_vec()
+            } else {
+                vec![b'\t']
+            }
+        }
+        "escape" => vec![0x1b],
+        "up" => csi_dir(b'A'),
+        "down" => csi_dir(b'B'),
+        "right" => csi_dir(b'C'),
+        "left" => csi_dir(b'D'),
+        "home" => csi_dir(b'H'),
+        "end" => csi_dir(b'F'),
+        "insert" => csi_tilde(2),
+        "delete" => csi_tilde(3),
+        "pageup" => csi_tilde(5),
+        "pagedown" => csi_tilde(6),
+        "f1" => {
+            if mod_param > 1 {
+                format!("\x1b[1;{mod_param}P").into_bytes()
+            } else {
+                b"\x1bOP".to_vec()
+            }
+        }
+        "f2" => {
+            if mod_param > 1 {
+                format!("\x1b[1;{mod_param}Q").into_bytes()
+            } else {
+                b"\x1bOQ".to_vec()
+            }
+        }
+        "f3" => {
+            if mod_param > 1 {
+                format!("\x1b[1;{mod_param}R").into_bytes()
+            } else {
+                b"\x1bOR".to_vec()
+            }
+        }
+        "f4" => {
+            if mod_param > 1 {
+                format!("\x1b[1;{mod_param}S").into_bytes()
+            } else {
+                b"\x1bOS".to_vec()
+            }
+        }
+        "f5" => fkey("\x1b[15~", 15),
+        "f6" => fkey("\x1b[17~", 17),
+        "f7" => fkey("\x1b[18~", 18),
+        "f8" => fkey("\x1b[19~", 19),
+        "f9" => fkey("\x1b[20~", 20),
+        "f10" => fkey("\x1b[21~", 21),
+        "f11" => fkey("\x1b[23~", 23),
+        "f12" => fkey("\x1b[24~", 24),
+        _ => {
+            if let Some(ch) = ks.key_char.as_deref()
+                && !ch.is_empty()
+            {
+                if mods.alt && !cfg!(target_os = "macos") {
+                    let mut out = vec![0x1b];
+                    out.extend_from_slice(ch.as_bytes());
+                    return Some(out);
+                }
+                return Some(ch.as_bytes().to_vec());
+            }
+            if mods.alt && key.len() == 1 {
+                let mut out = vec![0x1b];
+                out.extend_from_slice(key.as_bytes());
+                return Some(out);
+            }
+            return None;
+        }
+    };
+
+    Some(seq)
+}

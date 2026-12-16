@@ -1,9 +1,2 @@
-__pycache__/
-*.py[cod]
-obj-*/
-build/
-debian/tmp
-debian/files
-debian/*.substvars
-debian/*debhelper*
-debian/velocitty/
+/target/
+.DS_Store

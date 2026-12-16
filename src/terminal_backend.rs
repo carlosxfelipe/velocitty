@@ -1,0 +1,425 @@
+use std::io::{Read, Write};
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::thread;
+
+use alacritty_terminal::event::{Event as AlacEvent, EventListener};
+use alacritty_terminal::grid::{Dimensions, Scroll};
+use alacritty_terminal::index::{Boundary, Column, Direction, Line, Point, Side};
+use alacritty_terminal::selection::{Selection, SelectionType};
+use alacritty_terminal::term::search::RegexSearch;
+use alacritty_terminal::term::{Config as TermConfig, Term, TermMode, test::TermSize};
+use alacritty_terminal::vte::ansi::Processor;
+use async_channel::{Receiver, Sender};
+use parking_lot::Mutex;
+use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system};
+
+use crate::config::Settings;
+use crate::shell::{default_shell, existing_directory, process_cwd};
+
+#[derive(Debug, Clone)]
+pub enum BackendEvent {
+    Wakeup,
+    Bell,
+    Title(Option<String>),
+    ClipboardStore(String),
+    ChildExited,
+}
+
+#[derive(Clone)]
+pub struct Proxy {
+    tx: Sender<BackendEvent>,
+    writer: Arc<Mutex<Option<Box<dyn Write + Send>>>>,
+}
+
+impl EventListener for Proxy {
+    fn send_event(&self, event: AlacEvent) {
+        match event {
+            AlacEvent::Wakeup => {
+                let _ = self.tx.try_send(BackendEvent::Wakeup);
+            }
+            AlacEvent::Bell => {
+                let _ = self.tx.try_send(BackendEvent::Bell);
+            }
+            AlacEvent::Title(title) => {
+                let _ = self.tx.try_send(BackendEvent::Title(Some(title)));
+            }
+            AlacEvent::ResetTitle => {
+                let _ = self.tx.try_send(BackendEvent::Title(None));
+            }
+            AlacEvent::ClipboardStore(_, text) => {
+                let _ = self.tx.try_send(BackendEvent::ClipboardStore(text));
+            }
+            AlacEvent::PtyWrite(text) => {
+                if let Some(writer) = self.writer.lock().as_mut() {
+                    let _ = writer.write_all(text.as_bytes());
+                    let _ = writer.flush();
+                }
+            }
+            AlacEvent::Exit | AlacEvent::ChildExit(_) => {
+                let _ = self.tx.try_send(BackendEvent::ChildExited);
+            }
+            AlacEvent::MouseCursorDirty
+            | AlacEvent::CursorBlinkingChange
+            | AlacEvent::ClipboardLoad(_, _)
+            | AlacEvent::ColorRequest(_, _)
+            | AlacEvent::TextAreaSizeRequest(_) => {}
+        }
+    }
+}
+
+pub struct TerminalBackend {
+    pub term: Arc<Mutex<Term<Proxy>>>,
+    master: Arc<Mutex<Box<dyn MasterPty + Send>>>,
+    writer: Arc<Mutex<Option<Box<dyn Write + Send>>>>,
+    child: Arc<Mutex<Box<dyn Child + Send + Sync>>>,
+    pub event_rx: Receiver<BackendEvent>,
+    pub shell_pid: Option<u32>,
+    pub pty_fd: Option<i32>,
+    pub cols: u16,
+    pub rows: u16,
+}
+
+impl TerminalBackend {
+    pub fn spawn(
+        settings: &Settings,
+        command: Option<&[String]>,
+        cwd: Option<&str>,
+    ) -> Result<Self, String> {
+        let cols = settings.default_columns;
+        let rows = settings.default_rows;
+
+        let pty_system = native_pty_system();
+        let pair = pty_system
+            .openpty(PtySize {
+                rows,
+                cols,
+                pixel_width: 0,
+                pixel_height: 0,
+            })
+            .map_err(|e| format!("openpty failed: {e}"))?;
+
+        let (program, args) = build_command(settings, command);
+        let mut cmd = CommandBuilder::new(&program);
+        for arg in args {
+            cmd.arg(arg);
+        }
+        let start_dir = existing_directory(cwd);
+        cmd.cwd(start_dir);
+        cmd.env("TERM", "xterm-256color");
+        cmd.env("COLORTERM", "truecolor");
+        cmd.env("PROMPT_DIRTRIM", settings.prompt_folders.to_string());
+        #[cfg(target_os = "macos")]
+        cmd.env("TERM_PROGRAM", "Velocitty");
+
+        let child = pair
+            .slave
+            .spawn_command(cmd)
+            .map_err(|e| format!("failed to spawn {program}: {e}"))?;
+        drop(pair.slave);
+
+        let shell_pid = child.process_id();
+        #[cfg(unix)]
+        let pty_fd = pair.master.as_raw_fd();
+        #[cfg(not(unix))]
+        let pty_fd = None;
+
+        let mut reader = pair
+            .master
+            .try_clone_reader()
+            .map_err(|e| format!("failed to clone pty reader: {e}"))?;
+        let writer = pair
+            .master
+            .take_writer()
+            .map_err(|e| format!("failed to take pty writer: {e}"))?;
+
+        let writer = Arc::new(Mutex::new(Some(writer)));
+        let (event_tx, event_rx) = async_channel::unbounded();
+        let proxy = Proxy {
+            tx: event_tx.clone(),
+            writer: writer.clone(),
+        };
+
+        let term_config = TermConfig {
+            scrolling_history: if settings.limit_scrollback {
+                settings.scrollback_lines
+            } else {
+                100_000
+            },
+            ..TermConfig::default()
+        };
+        let size = TermSize::new(cols as usize, rows as usize);
+        let term = Arc::new(Mutex::new(Term::new(term_config, &size, proxy)));
+
+        let term_for_thread = term.clone();
+        let tx_for_thread = event_tx;
+        thread::Builder::new()
+            .name("velocitty-pty-reader".into())
+            .spawn(move || {
+                let mut parser: Processor = Processor::new();
+                let mut buf = [0u8; 32 * 1024];
+                loop {
+                    match reader.read(&mut buf) {
+                        Ok(0) => break,
+                        Ok(n) => {
+                            let mut guard = term_for_thread.lock();
+                            parser.advance(&mut *guard, &buf[..n]);
+                            drop(guard);
+                            let _ = tx_for_thread.try_send(BackendEvent::Wakeup);
+                        }
+                        Err(_) => break,
+                    }
+                }
+                let _ = tx_for_thread.try_send(BackendEvent::ChildExited);
+            })
+            .map_err(|e| format!("failed to spawn pty reader thread: {e}"))?;
+
+        Ok(Self {
+            term,
+            master: Arc::new(Mutex::new(pair.master)),
+            writer,
+            child: Arc::new(Mutex::new(child)),
+            event_rx,
+            shell_pid,
+            pty_fd,
+            cols,
+            rows,
+        })
+    }
+
+    pub fn write_bytes(&self, bytes: &[u8]) {
+        if let Some(writer) = self.writer.lock().as_mut() {
+            let _ = writer.write_all(bytes);
+            let _ = writer.flush();
+        }
+    }
+
+    pub fn resize(&mut self, cols: u16, rows: u16, cell_width: u16, cell_height: u16) {
+        let cols = cols.max(2);
+        let rows = rows.max(1);
+        if cols == self.cols && rows == self.rows {
+            return;
+        }
+        self.cols = cols;
+        self.rows = rows;
+        let _ = self.master.lock().resize(PtySize {
+            rows,
+            cols,
+            pixel_width: cols.saturating_mul(cell_width),
+            pixel_height: rows.saturating_mul(cell_height),
+        });
+        let size = TermSize::new(cols as usize, rows as usize);
+        self.term.lock().resize(size);
+    }
+
+    pub fn apply_settings(&self, settings: &Settings) {
+        let mut term = self.term.lock();
+        let config = TermConfig {
+            scrolling_history: if settings.limit_scrollback {
+                settings.scrollback_lines
+            } else {
+                100_000
+            },
+            ..TermConfig::default()
+        };
+        term.set_options(config);
+    }
+
+    pub fn scroll_display(&self, delta_lines: i32) {
+        if delta_lines == 0 {
+            return;
+        }
+        self.term.lock().scroll_display(Scroll::Delta(delta_lines));
+    }
+
+    pub fn scroll_to_bottom(&self) {
+        self.term.lock().scroll_display(Scroll::Bottom);
+    }
+
+    pub fn selection_text(&self) -> Option<String> {
+        self.term.lock().selection_to_string()
+    }
+
+    pub fn clear_selection(&self) {
+        self.term.lock().selection = None;
+    }
+
+    pub fn select_all(&self) {
+        let mut term = self.term.lock();
+        let top = term.topmost_line();
+        let bottom = term.bottommost_line();
+        let last_col = term.last_column();
+        let mut sel = Selection::new(SelectionType::Simple, Point::new(top, Column(0)), Side::Left);
+        sel.update(Point::new(bottom, last_col), Side::Right);
+        term.selection = Some(sel);
+    }
+
+    pub fn start_selection(&self, point: Point, side: Side, ty: SelectionType) {
+        let mut term = self.term.lock();
+        term.selection = Some(Selection::new(ty, point, side));
+    }
+
+    pub fn update_selection(&self, point: Point, side: Side) {
+        let mut term = self.term.lock();
+        if let Some(sel) = term.selection.as_mut() {
+            sel.update(point, side);
+        }
+    }
+
+    pub fn current_cwd(&self) -> Option<PathBuf> {
+        self.shell_pid.and_then(process_cwd)
+    }
+
+    pub fn cursor_grid_point(&self) -> Point {
+        self.term.lock().grid().cursor.point
+    }
+
+    pub fn rows_text(&self, start_line: Line, end_line: Line) -> String {
+        let term = self.term.lock();
+        let start_clamped = start_line.grid_clamp(&*term, Boundary::Grid);
+        let end_clamped = end_line.grid_clamp(&*term, Boundary::Grid);
+        if start_clamped > end_clamped {
+            return String::new();
+        }
+        let last_col = term.last_column();
+        term.bounds_to_string(
+            Point::new(start_clamped, Column(0)),
+            Point::new(end_clamped, last_col),
+        )
+        .trim_end()
+        .to_string()
+    }
+
+    pub fn search(
+        &self,
+        pattern: &str,
+        backwards: bool,
+        wrap: bool,
+        from: Option<Point>,
+    ) -> Option<(Point, Point)> {
+        let mut regex = RegexSearch::new(pattern).ok()?;
+        let mut term = self.term.lock();
+        let direction = if backwards {
+            Direction::Left
+        } else {
+            Direction::Right
+        };
+        let origin = from.unwrap_or_else(|| {
+            if backwards {
+                Point::new(term.bottommost_line(), term.last_column())
+            } else {
+                Point::new(term.topmost_line(), Column(0))
+            }
+        });
+        let found = term.search_next(&mut regex, origin, direction, Side::Left, None)?;
+        let start = *found.start();
+        let end = *found.end();
+        if !wrap {
+            if backwards && start > origin {
+                return None;
+            }
+            if !backwards && start < origin {
+                return None;
+            }
+        }
+        term.scroll_to_point(start);
+        let mut sel = Selection::new(SelectionType::Simple, start, Side::Left);
+        sel.update(end, Side::Right);
+        term.selection = Some(sel);
+        Some((start, end))
+    }
+
+    pub fn mode(&self) -> TermMode {
+        *self.term.lock().mode()
+    }
+
+    pub fn hangup(&self) {
+        *self.writer.lock() = None;
+        #[cfg(unix)]
+        {
+            if let Some(fd) = self.pty_fd {
+                let pgid = unsafe { libc::tcgetpgrp(fd) };
+                if pgid > 0 {
+                    unsafe { libc::killpg(pgid, libc::SIGHUP) };
+                }
+            }
+            if let Some(pid) = self.shell_pid {
+                unsafe { libc::kill(pid as libc::pid_t, libc::SIGHUP) };
+            }
+        }
+        let _ = self.child.lock().kill();
+    }
+}
+
+impl Drop for TerminalBackend {
+    fn drop(&mut self) {
+        self.hangup();
+    }
+}
+
+fn build_command(settings: &Settings, command: Option<&[String]>) -> (String, Vec<String>) {
+    if let Some(cmd) = command
+        && let Some((program, rest)) = cmd.split_first()
+    {
+        return (program.clone(), rest.to_vec());
+    }
+    let configured = settings.shell.trim();
+    let shell = if !configured.is_empty() && PathBuf::from(configured).exists() {
+        configured.to_string()
+    } else {
+        default_shell()
+    };
+    #[cfg(target_os = "macos")]
+    {
+        // Login shell on macOS so Homebrew/PATH in .zprofile/.bash_profile are initialized
+        let base = PathBuf::from(&shell)
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_string();
+        if matches!(base.as_str(), "zsh" | "bash" | "fish") {
+            return (shell, vec!["-l".to_string()]);
+        }
+    }
+    (shell, Vec::new())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn pty_spawns_and_captures_output() {
+        let settings = Settings::default();
+        #[cfg(unix)]
+        let cmd = vec![
+            "/bin/sh".to_string(),
+            "-c".to_string(),
+            "printf 'VELOCITTY_OK\\n'".to_string(),
+        ];
+        #[cfg(windows)]
+        let cmd = vec![
+            "cmd.exe".to_string(),
+            "/C".to_string(),
+            "echo VELOCITTY_OK".to_string(),
+        ];
+
+        let backend = TerminalBackend::spawn(&settings, Some(&cmd), None)
+            .expect("PTY spawn should succeed");
+
+        let deadline = Instant::now() + Duration::from_secs(3);
+        let mut saw_output = false;
+        while Instant::now() < deadline {
+            if backend.event_rx.try_recv().is_ok() {
+                let text = backend.rows_text(Line(0), Line(5));
+                if text.contains("VELOCITTY_OK") {
+                    saw_output = true;
+                    break;
+                }
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(saw_output, "expected VELOCITTY_OK in terminal grid");
+    }
+}
