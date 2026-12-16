@@ -1391,6 +1391,8 @@ impl TermTab {
             .shadow_lg()
             .flex()
             .flex_col()
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
             .when_some(link, |d, uri| {
                 d.child(item("ctx-open-link", tr("Open Link"), true).on_click(cx.listener(
                     move |this, _, _, cx| {
