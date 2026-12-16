@@ -157,7 +157,7 @@ impl TermTab {
             .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_else(|| existing_directory(None).to_string_lossy().into_owned());
 
-        let backend = TerminalBackend::spawn(&settings, command, Some(&cwd_str))?;
+        let backend = TerminalBackend::spawn(&settings, &scheme, command, Some(&cwd_str))?;
 
         let custom_title = restore.and_then(|r| r.title.clone());
         let custom_color = restore.and_then(|r| r.custom_color());
@@ -449,7 +449,8 @@ impl TermTab {
     }
 
     pub fn apply_scheme(&mut self, scheme: PaletteScheme, cx: &mut Context<Self>) {
-        self.scheme = scheme;
+        self.scheme = scheme.clone();
+        self.backend.set_scheme(scheme);
         self.search_input.update(cx, |input, cx| {
             input.apply_colors(
                 self.scheme.titlebar_text.to_hsla(),
@@ -1718,24 +1719,12 @@ fn resolve_ansi_color(color: AnsiColor, scheme: &PaletteScheme, bold_bright: boo
 }
 
 fn indexed_color(idx: u8, scheme: &PaletteScheme, bold_bright: bool) -> Hsla {
-    if idx < 16 {
-        let adjusted = if bold_bright && idx < 8 {
-            idx + 8
-        } else {
-            idx
-        };
-        return scheme.ansi[adjusted as usize].to_hsla();
-    }
-    if idx < 232 {
-        let n = idx - 16;
-        let r = n / 36;
-        let g = (n % 36) / 6;
-        let b = n % 6;
-        let to_u8 = |v: u8| if v == 0 { 0 } else { 55 + v * 40 };
-        return RgbColor::new(to_u8(r), to_u8(g), to_u8(b)).to_hsla();
-    }
-    let gray = 8 + (idx - 232) * 10;
-    RgbColor::new(gray, gray, gray).to_hsla()
+    let adjusted = if bold_bright && idx < 8 {
+        idx + 8
+    } else {
+        idx
+    };
+    scheme.indexed_rgb(adjusted).to_hsla()
 }
 
 fn is_allowed_uri(uri: &str) -> bool {

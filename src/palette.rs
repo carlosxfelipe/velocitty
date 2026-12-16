@@ -114,6 +114,14 @@ impl RgbColor {
         }
     }
 
+    pub fn dimmed(self) -> Self {
+        Self {
+            r: (self.r as f32 * 0.66).round() as u8,
+            g: (self.g as f32 * 0.66).round() as u8,
+            b: (self.b as f32 * 0.66).round() as u8,
+        }
+    }
+
     pub fn parse_hex(s: &str) -> Option<Self> {
         let hex = s.trim().strip_prefix('#')?;
         if hex.len() != 6 {
@@ -157,6 +165,35 @@ impl PaletteScheme {
             RgbColor::new(255, 255, 255).to_rgba(0.16)
         } else {
             RgbColor::new(0, 0, 0).to_rgba(0.10)
+        }
+    }
+
+    /// Resolves an xterm 256-color palette index (`0..=255`) to RGB.
+    pub fn indexed_rgb(&self, idx: u8) -> RgbColor {
+        if idx < 16 {
+            return self.ansi[idx as usize];
+        }
+        if idx < 232 {
+            let n = idx - 16;
+            let r = n / 36;
+            let g = (n % 36) / 6;
+            let b = n % 6;
+            let to_u8 = |v: u8| if v == 0 { 0 } else { 55 + v * 40 };
+            return RgbColor::new(to_u8(r), to_u8(g), to_u8(b));
+        }
+        let gray = 8 + (idx - 232) * 10;
+        RgbColor::new(gray, gray, gray)
+    }
+
+    /// Resolves an `alacritty_terminal` color table index for OSC 4/10/11/12 queries.
+    pub fn color_for_index(&self, index: usize) -> Option<RgbColor> {
+        match index {
+            0..=255 => Some(self.indexed_rgb(index as u8)),
+            256 | 258 | 267 => Some(self.foreground),
+            257 => Some(self.background),
+            259..=266 => Some(self.ansi[index - 259].dimmed()),
+            268 => Some(self.background.dimmed()),
+            _ => None,
         }
     }
 }

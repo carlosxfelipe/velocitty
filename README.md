@@ -4,14 +4,21 @@
 
 Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11), and **Windows** (Direct3D / ConPTY).
 
+## Screenshots
+
+### macOS
+
 <p align="center">
-  <img src="preview/dark.png" alt="Velocitty Dark Theme" width="49%">
-  <img src="preview/overview.png" alt="Velocitty Tab Overview (Light)" width="49%">
+  <img src="preview/dark.png" alt="Velocitty Dark Theme (macOS)" width="49%">
+  <img src="preview/overview.png" alt="Velocitty Tab Overview Light (macOS)" width="49%">
 </p>
 <p align="center">
-  <img src="preview/blue.png" alt="Velocitty Blue Palette" width="49%">
-  <img src="preview/green.png" alt="Velocitty Green Palette" width="49%">
+  <img src="preview/blue.png" alt="Velocitty Blue Palette (macOS)" width="49%">
+  <img src="preview/green.png" alt="Velocitty Green Palette (macOS)" width="49%">
 </p>
+
+### Linux
+
 <p align="center">
   <img src="preview/linux-light.png" alt="Velocitty on Linux Mint (Light)" width="49%">
   <img src="preview/linux-dark.png" alt="Velocitty on Linux Mint (Dark)" width="49%">
