@@ -12,6 +12,10 @@ Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11)
   <img src="preview/blue.png" alt="Velocitty Blue Palette" width="49%">
   <img src="preview/green.png" alt="Velocitty Green Palette" width="49%">
 </p>
+<p align="center">
+  <img src="preview/linux-light.png" alt="Velocitty on Linux Mint (Light)" width="49%">
+  <img src="preview/linux-dark.png" alt="Velocitty on Linux Mint (Dark)" width="49%">
+</p>
 
 ## Philosophy
 
@@ -100,6 +104,22 @@ Optional flags:
 ```bash
 ./build_mac.sh --no-dmg       # Only build Velocitty.app
 ./build_mac.sh --universal    # Build universal binary (arm64 + x86_64)
+```
+
+### Packaging (Linux)
+
+Build a portable `.tar.gz` bundle (with `install.sh`, `.desktop` entry, and icon) and a `.deb` package in `dist/`:
+
+```bash
+./build_linux.sh
+```
+
+Optional flags:
+
+```bash
+./build_linux.sh --no-deb     # Skip .deb package creation
+./build_linux.sh --no-tar     # Skip .tar.gz archive creation
+./build_linux.sh --install    # Install locally into ~/.local
 ```
 
 ### CLI Options

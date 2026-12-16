@@ -1,4 +1,5 @@
 /target/
+/dist/
 *.app/
 *.dmg
 *.iconset/
