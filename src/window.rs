@@ -8,8 +8,7 @@ use gpui::{
 
 use crate::app_state::{
     AppState, CloseTab, CopyAction, CustomizeTab, FindAction, LastActiveTab, MoveTabLeft,
-    MoveTabRight, NewTab, NewWindow, NextTab, OpenAbout, OpenPreferences, OpenShortcuts,
-    PasteAction, PrevTab, QuitApp, SelectAllAction, SwitchTab1, SwitchTab2, SwitchTab3,
+    MoveTabRight, NewTab, NewWindow, NextTab, OpenAbout, OpenPreferences, OpenShortcuts, PasteAction, PrevTab, SelectAllAction, SwitchTab1, SwitchTab2, SwitchTab3,
     SwitchTab4, SwitchTab5, SwitchTab6, SwitchTab7, SwitchTab8, SwitchTab9, SwitchTab10,
     ToggleCustomTabs, ToggleFullscreen, ToggleMainMenu, ToggleOverview, ZoomIn, ZoomOut, ZoomReset,
     notify_all_windows_custom_tabs, notify_all_windows_settings, open_about_window,
@@ -363,6 +362,15 @@ impl TermWindow {
             self.active_index = self.active_index.saturating_sub(1);
         }
         self.select_tab(self.active_index, window, cx);
+    }
+
+    pub fn hangup_all_tabs(&mut self, cx: &mut Context<Self>) {
+        for tab in &self.tabs {
+            tab.update(cx, |t, _| {
+                t.closing = true;
+                t.backend.hangup();
+            });
+        }
     }
 
     pub fn record_all_tabs(&mut self, cx: &mut Context<Self>) {
@@ -2024,18 +2032,6 @@ impl Render for TermWindow {
             }))
             .on_action(cx.listener(|_, _: &OpenAbout, _, cx| {
                 open_about_window(cx);
-            }))
-            .on_action(cx.listener(|_, _: &QuitApp, _, cx| {
-                let weak_windows = cx.global::<AppState>().windows.clone();
-                for weak in weak_windows {
-                    let _ = weak.update(cx, |win, cx| {
-                        win.record_all_tabs(cx);
-                        for tab in &win.tabs {
-                            tab.update(cx, |t, _| t.backend.hangup());
-                        }
-                    });
-                }
-                cx.quit();
             }))
             .on_action(cx.listener(|this, _: &CopyAction, _, cx| {
                 if let Some(tab) = this.current_tab().cloned() {

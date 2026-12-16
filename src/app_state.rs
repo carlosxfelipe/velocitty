@@ -133,30 +133,34 @@ pub fn apply_app_appearance(cx: &mut App) {
 
 pub fn notify_all_windows_settings(cx: &mut App) {
     apply_app_appearance(cx);
-    let weak_windows = {
-        let state = cx.global_mut::<AppState>();
-        state.prune_windows();
-        state.settings.save();
-        state.windows.clone()
-    };
-    for weak in weak_windows {
-        let _ = weak.update(cx, |win, cx| {
-            win.on_settings_updated(cx);
-        });
-    }
+    cx.global_mut::<AppState>().settings.save();
+    cx.defer(|cx| {
+        let weak_windows = {
+            let state = cx.global_mut::<AppState>();
+            state.prune_windows();
+            state.windows.clone()
+        };
+        for weak in weak_windows {
+            let _ = weak.update(cx, |win, cx| {
+                win.on_settings_updated(cx);
+            });
+        }
+    });
 }
 
 pub fn notify_all_windows_custom_tabs(cx: &mut App) {
-    let weak_windows = {
-        let state = cx.global_mut::<AppState>();
-        state.prune_windows();
-        state.windows.clone()
-    };
-    for weak in weak_windows {
-        let _ = weak.update(cx, |win, cx| {
-            win.on_custom_tabs_updated(cx);
-        });
-    }
+    cx.defer(|cx| {
+        let weak_windows = {
+            let state = cx.global_mut::<AppState>();
+            state.prune_windows();
+            state.windows.clone()
+        };
+        for weak in weak_windows {
+            let _ = weak.update(cx, |win, cx| {
+                win.on_custom_tabs_updated(cx);
+            });
+        }
+    });
 }
 
 pub fn open_preferences_window(cx: &mut App) {
@@ -169,10 +173,11 @@ pub fn open_preferences_window(cx: &mut App) {
     {
         return;
     }
-    let bounds = Bounds::centered(None, size(px(900.0), px(620.0)), cx);
+    let bounds = Bounds::centered(None, size(px(920.0), px(650.0)), cx);
     let task = cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            window_min_size: Some(size(px(860.0), px(520.0))),
             kind: WindowKind::Normal,
             ..Default::default()
         },
@@ -205,6 +210,7 @@ pub fn open_shortcuts_window(cx: &mut App) {
     let task = cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            window_min_size: Some(size(px(440.0), px(480.0))),
             kind: WindowKind::Normal,
             ..Default::default()
         },
@@ -277,6 +283,7 @@ pub fn spawn_new_window(
     cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            window_min_size: Some(size(px(420.0), px(260.0))),
             titlebar: Some(gpui::TitlebarOptions {
                 title: Some("Velocitty".into()),
                 appears_transparent: true,

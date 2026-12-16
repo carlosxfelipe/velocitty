@@ -199,6 +199,7 @@ fn main() {
             for weak in weak_windows {
                 let _ = weak.update(cx, |win, cx| {
                     win.record_all_tabs(cx);
+                    win.hangup_all_tabs(cx);
                 });
             }
             cx.quit();

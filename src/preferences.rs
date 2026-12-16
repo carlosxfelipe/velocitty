@@ -117,7 +117,7 @@ impl PreferencesWindow {
                     ))
                     .child(div().h(px(1.0)).bg(border))
                     .child({
-                        let mut grid = div().flex().flex_wrap().gap_3();
+                        let mut grid = div().w_full().grid().grid_cols(3).gap_3();
                         for palette in palettes {
                             let selected = palette.id == settings.palette;
                             let scheme = palette.variant(settings.color_scheme, system_dark);
@@ -683,7 +683,7 @@ impl Render for PreferencesWindow {
             .on_key_down(cx.listener(Self::on_key_down))
             .child(
                 div()
-                    .w(px(210.0))
+                    .w(px(190.0))
                     .h_full()
                     .bg(sidebar_bg)
                     .border_r_1()
@@ -754,7 +754,7 @@ impl Render for PreferencesWindow {
                             .id("prefs-content-scroll")
                             .flex_1()
                             .overflow_y_scroll()
-                            .p_6()
+                            .p_5()
                             .child(match self.active_tab {
                                 PrefsTab::Appearance => {
                                     self.render_appearance(is_dark, cx).into_any_element()
@@ -1005,8 +1005,8 @@ fn render_palette_card(
         }))
         .child(
             div()
-                .w(px(196.0))
-                .h(px(108.0))
+                .w_full()
+                .h(px(112.0))
                 .p_2()
                 .rounded_md()
                 .bg(bg)

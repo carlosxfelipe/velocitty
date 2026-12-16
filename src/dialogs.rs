@@ -1,6 +1,6 @@
 use gpui::{
-    Context, FocusHandle, Focusable, Hsla, KeyDownEvent, Window, WindowAppearance, div,
-    prelude::*, px, rgb, svg,
+    Context, FocusHandle, Focusable, Hsla, KeyDownEvent, Window, WindowAppearance, div, img,
+    prelude::*, px, rgb,
 };
 
 use crate::i18n::tr;
@@ -237,9 +237,8 @@ impl Render for AboutWindow {
             .justify_center()
             .gap_3()
             .child(
-                svg()
-                    .path("icons/velocitty.svg")
-                    .size(px(64.0)),
+                img("icons/velocitty.svg")
+                    .size(px(72.0)),
             )
             .child(
                 div()
