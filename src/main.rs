@@ -22,7 +22,7 @@ use gpui_platform::application;
 
 use crate::app_state::{
     AppState, CloseTab, NewTab, NewWindow, OpenAbout, OpenPreferences, OpenShortcuts, QuitApp,
-    register_keybindings, spawn_new_window,
+    apply_app_appearance, register_keybindings, spawn_new_window,
 };
 use crate::assets::VelocittyAssets;
 use crate::config::home_dir;
@@ -190,6 +190,7 @@ fn main() {
 
     application().with_assets(VelocittyAssets).run(move |cx: &mut App| {
         cx.set_global(AppState::new());
+        apply_app_appearance(cx);
         register_keybindings(cx);
         setup_app_menus(cx);
 

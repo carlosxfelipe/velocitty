@@ -29,6 +29,8 @@ impl PreferencesWindow {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
+        cx.observe_window_appearance(window, |_, _, cx| cx.notify())
+            .detach();
 
         let (font_family, startup_command) = {
             let s = &cx.global::<AppState>().settings;

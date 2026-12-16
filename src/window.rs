@@ -75,8 +75,7 @@ impl TermWindow {
         let focus_handle = cx.focus_handle();
 
         cx.observe_window_appearance(window, |this, window, cx| {
-            this.on_settings_updated(cx);
-            let _ = window;
+            this.apply_appearance(window.appearance(), cx);
         })
         .detach();
 
@@ -405,19 +404,19 @@ impl TermWindow {
         false
     }
 
+    pub fn apply_appearance(&mut self, appearance: gpui::WindowAppearance, cx: &mut Context<Self>) {
+        let scheme = cx.global::<AppState>().scheme_for(appearance);
+        self.scheme = scheme.clone();
+        for tab in &self.tabs {
+            tab.update(cx, |t, cx| t.apply_scheme(scheme.clone(), cx));
+        }
+        cx.notify();
+    }
+
     pub fn on_settings_updated(&mut self, cx: &mut Context<Self>) {
-        // Recompute scheme using current window appearance on next render or default dark
         let (settings, scheme) = {
             let state = cx.global::<AppState>();
-            let dark = match state.settings.color_scheme {
-                ColorScheme::Light => false,
-                ColorScheme::Dark | ColorScheme::System => true,
-            };
-            let pal = state.active_palette();
-            (
-                state.settings.clone(),
-                if dark { pal.dark.clone() } else { pal.light.clone() },
-            )
+            (state.settings.clone(), state.scheme_for_app(cx))
         };
         self.scheme = scheme.clone();
         for tab in &self.tabs {

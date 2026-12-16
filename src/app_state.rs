@@ -106,6 +106,10 @@ impl AppState {
             .clone()
     }
 
+    pub fn scheme_for_app(&self, cx: &App) -> PaletteScheme {
+        self.scheme_for(cx.window_appearance())
+    }
+
     pub fn is_entry_open(&self, entry_id: u64, cx: &App) -> bool {
         self.windows.iter().any(|weak| {
             weak.upgrade()
@@ -118,7 +122,17 @@ impl AppState {
     }
 }
 
+pub fn apply_app_appearance(cx: &mut App) {
+    let target = match cx.global::<AppState>().settings.color_scheme {
+        crate::config::ColorScheme::System => None,
+        crate::config::ColorScheme::Light => Some(WindowAppearance::Light),
+        crate::config::ColorScheme::Dark => Some(WindowAppearance::Dark),
+    };
+    cx.set_window_appearance(target);
+}
+
 pub fn notify_all_windows_settings(cx: &mut App) {
+    apply_app_appearance(cx);
     let weak_windows = {
         let state = cx.global_mut::<AppState>();
         state.prune_windows();
