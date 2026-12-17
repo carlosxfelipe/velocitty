@@ -765,15 +765,15 @@ impl TermWindow {
             div()
                 .id(id)
                 .occlude()
-                .h(px(30.0))
-                .w(px(30.0))
+                .h(px(28.0))
+                .w(px(28.0))
                 .rounded_md()
                 .cursor_pointer()
                 .flex()
                 .items_center()
                 .justify_center()
                 .hover(|s| s.bg(header_fg.opacity(0.14)))
-                .child(svg().path(icon_path).size(px(16.0)).text_color(header_fg))
+                .child(svg().path(icon_path).size(px(15.0)).text_color(header_fg))
         };
         let mut out = Vec::new();
 
@@ -987,6 +987,9 @@ impl TermWindow {
         };
 
         let has_custom_tabs = !cx.global::<AppState>().custom_tabs.entries.is_empty();
+        let is_mac = cfg!(target_os = "macos");
+        let hdr_btn_size = px(if is_mac { 32.0 } else { 30.0 });
+        let hdr_icon_size = px(if is_mac { 20.0 } else { 18.0 });
         let tab_count = self.tabs.len();
         let tab_count_label = if tab_count >= 100 {
             "99+".to_string()
@@ -994,12 +997,13 @@ impl TermWindow {
             format!("{tab_count}")
         };
         let tab_count_font_size = if tab_count >= 100 {
-            px(8.5)
+            px(if is_mac { 8.5 } else { 7.5 })
         } else if tab_count >= 10 {
-            px(9.5)
+            px(if is_mac { 9.5 } else { 8.5 })
         } else {
-            px(11.5)
+            px(if is_mac { 11.5 } else { 10.5 })
         };
+        let tab_count_line_height = px(if is_mac { 12.0 } else { 11.0 });
         let is_fullscreen = window.is_fullscreen();
         let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
         let button_layout = if is_client_decorated && !is_fullscreen {
@@ -1015,7 +1019,7 @@ impl TermWindow {
             .as_ref()
             .map(|l| self.render_window_control_buttons(&l.right, header_fg, window, cx))
             .unwrap_or_default();
-        let left_pad = if cfg!(target_os = "macos") && !is_fullscreen {
+        let left_pad = if is_mac && !is_fullscreen {
             px(78.0)
         } else {
             px(10.0)
@@ -1025,15 +1029,20 @@ impl TermWindow {
             div()
                 .id(id)
                 .occlude()
-                .h(px(32.0))
-                .w(px(32.0))
+                .h(hdr_btn_size)
+                .w(hdr_btn_size)
                 .rounded_md()
                 .cursor_pointer()
                 .flex()
                 .items_center()
                 .justify_center()
                 .hover(|s| s.bg(header_fg.opacity(0.14)))
-                .child(svg().path(icon_path).size(px(20.0)).text_color(header_fg))
+                .child(
+                    svg()
+                        .path(icon_path)
+                        .size(hdr_icon_size)
+                        .text_color(header_fg),
+                )
         };
 
         div()
@@ -1158,8 +1167,8 @@ impl TermWindow {
                         div()
                             .id("hdr-overview")
                             .occlude()
-                            .h(px(32.0))
-                            .w(px(32.0))
+                            .h(hdr_btn_size)
+                            .w(hdr_btn_size)
                             .rounded_md()
                             .cursor_pointer()
                             .flex()
@@ -1172,14 +1181,14 @@ impl TermWindow {
                             .child(
                                 div()
                                     .relative()
-                                    .size(px(20.0))
+                                    .size(hdr_icon_size)
                                     .flex()
                                     .items_center()
                                     .justify_center()
                                     .child(
                                         svg()
                                             .path("icons/overview.svg")
-                                            .size(px(20.0))
+                                            .size(hdr_icon_size)
                                             .text_color(header_fg),
                                     )
                                     .child(
@@ -1191,7 +1200,7 @@ impl TermWindow {
                                             .justify_center()
                                             .text_size(tab_count_font_size)
                                             .font_weight(gpui::FontWeight::BOLD)
-                                            .line_height(px(12.0))
+                                            .line_height(tab_count_line_height)
                                             .text_color(header_fg)
                                             .child(tab_count_label),
                                     ),
