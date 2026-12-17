@@ -765,15 +765,15 @@ impl TermWindow {
             div()
                 .id(id)
                 .occlude()
-                .h(px(28.0))
-                .w(px(28.0))
+                .h(px(30.0))
+                .w(px(30.0))
                 .rounded_md()
                 .cursor_pointer()
                 .flex()
                 .items_center()
                 .justify_center()
                 .hover(|s| s.bg(header_fg.opacity(0.14)))
-                .child(svg().path(icon_path).size(px(14.0)).text_color(header_fg))
+                .child(svg().path(icon_path).size(px(16.0)).text_color(header_fg))
         };
         let mut out = Vec::new();
 
@@ -994,11 +994,11 @@ impl TermWindow {
             format!("{tab_count}")
         };
         let tab_count_font_size = if tab_count >= 100 {
-            px(7.5)
-        } else if tab_count >= 10 {
             px(8.5)
+        } else if tab_count >= 10 {
+            px(9.5)
         } else {
-            px(10.5)
+            px(11.5)
         };
         let is_fullscreen = window.is_fullscreen();
         let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
@@ -1025,15 +1025,15 @@ impl TermWindow {
             div()
                 .id(id)
                 .occlude()
-                .h(px(30.0))
-                .w(px(30.0))
+                .h(px(32.0))
+                .w(px(32.0))
                 .rounded_md()
                 .cursor_pointer()
                 .flex()
                 .items_center()
                 .justify_center()
                 .hover(|s| s.bg(header_fg.opacity(0.14)))
-                .child(svg().path(icon_path).size(px(18.0)).text_color(header_fg))
+                .child(svg().path(icon_path).size(px(20.0)).text_color(header_fg))
         };
 
         div()
@@ -1158,8 +1158,8 @@ impl TermWindow {
                         div()
                             .id("hdr-overview")
                             .occlude()
-                            .h(px(30.0))
-                            .w(px(30.0))
+                            .h(px(32.0))
+                            .w(px(32.0))
                             .rounded_md()
                             .cursor_pointer()
                             .flex()
@@ -1172,14 +1172,14 @@ impl TermWindow {
                             .child(
                                 div()
                                     .relative()
-                                    .size(px(18.0))
+                                    .size(px(20.0))
                                     .flex()
                                     .items_center()
                                     .justify_center()
                                     .child(
                                         svg()
                                             .path("icons/overview.svg")
-                                            .size(px(18.0))
+                                            .size(px(20.0))
                                             .text_color(header_fg),
                                     )
                                     .child(
@@ -1191,7 +1191,7 @@ impl TermWindow {
                                             .justify_center()
                                             .text_size(tab_count_font_size)
                                             .font_weight(gpui::FontWeight::BOLD)
-                                            .line_height(px(11.0))
+                                            .line_height(px(12.0))
                                             .text_color(header_fg)
                                             .child(tab_count_label),
                                     ),

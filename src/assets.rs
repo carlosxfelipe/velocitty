@@ -29,7 +29,7 @@ const ICONS: &[(&str, &[u8])] = &[
     ),
     (
         "icons/window-minimize.svg",
-        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M3.5 10.75h9v1.25h-9z"/></svg>"#,
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M3.5 11.25h9v1.25h-9z"/></svg>"#,
     ),
     (
         "icons/window-maximize.svg",
