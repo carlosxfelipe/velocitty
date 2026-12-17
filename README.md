@@ -9,8 +9,8 @@ Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11)
 ### macOS
 
 <p align="center">
-  <img src="preview/dark.png" alt="Velocitty Dark Theme (macOS)" width="49%">
-  <img src="preview/overview.png" alt="Velocitty Tab Overview Light (macOS)" width="49%">
+  <img src="preview/light.png" alt="Velocitty Light Theme (macOS)" width="49%">
+  <img src="preview/overview.png" alt="Velocitty Tab Overview Dark (macOS)" width="49%">
 </p>
 <p align="center">
   <img src="preview/blue.png" alt="Velocitty Blue Palette (macOS)" width="49%">
