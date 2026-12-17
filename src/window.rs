@@ -156,6 +156,15 @@ impl TermWindow {
             .any(|t| t.read(cx).custom_entry_id == Some(entry_id))
     }
 
+    fn is_custom_entry_open(&self, entry_id: u64, cx: &Context<Self>) -> bool {
+        self.has_custom_entry(entry_id, cx)
+            || cx.global::<AppState>().is_entry_open_excluding(
+                entry_id,
+                Some(cx.entity_id()),
+                cx,
+            )
+    }
+
     pub fn current_tab(&self) -> Option<&Entity<TermTab>> {
         self.tabs.get(self.active_index)
     }
@@ -656,18 +665,16 @@ impl TermWindow {
     }
 
     fn open_selected_custom_tabs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let entries: Vec<CustomTabEntry> = {
-            let state = cx.global::<AppState>();
-            state
-                .custom_tabs
-                .entries
-                .iter()
-                .filter(|e| {
-                    self.selected_custom_ids.contains(&e.id) && !state.is_entry_open(e.id, cx)
-                })
-                .cloned()
-                .collect()
-        };
+        let entries: Vec<CustomTabEntry> = cx
+            .global::<AppState>()
+            .custom_tabs
+            .entries
+            .clone()
+            .into_iter()
+            .filter(|e| {
+                self.selected_custom_ids.contains(&e.id) && !self.is_custom_entry_open(e.id, cx)
+            })
+            .collect();
         self.selected_custom_ids.clear();
         self.view_mode = ViewMode::Terminal;
         let first_idx = self.tabs.len();
@@ -981,6 +988,18 @@ impl TermWindow {
 
         let has_custom_tabs = !cx.global::<AppState>().custom_tabs.entries.is_empty();
         let tab_count = self.tabs.len();
+        let tab_count_label = if tab_count >= 100 {
+            "99+".to_string()
+        } else {
+            format!("{tab_count}")
+        };
+        let tab_count_font_size = if tab_count >= 100 {
+            px(7.5)
+        } else if tab_count >= 10 {
+            px(8.5)
+        } else {
+            px(10.5)
+        };
         let is_fullscreen = window.is_fullscreen();
         let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
         let button_layout = if is_client_decorated && !is_fullscreen {
@@ -1140,29 +1159,42 @@ impl TermWindow {
                             .id("hdr-overview")
                             .occlude()
                             .h(px(30.0))
-                            .px_2()
+                            .w(px(30.0))
                             .rounded_md()
                             .cursor_pointer()
                             .flex()
                             .items_center()
                             .justify_center()
-                            .gap_1p5()
                             .when(self.view_mode == ViewMode::Overview, |b| {
                                 b.bg(header_fg.opacity(0.18))
                             })
                             .hover(|s| s.bg(header_fg.opacity(0.14)))
                             .child(
-                                svg()
-                                    .path("icons/overview.svg")
-                                    .size(px(16.0))
-                                    .text_color(header_fg),
-                            )
-                            .child(
                                 div()
-                                    .text_size(px(13.0))
-                                    .font_weight(gpui::FontWeight::SEMIBOLD)
-                                    .text_color(header_fg)
-                                    .child(format!("{tab_count}")),
+                                    .relative()
+                                    .size(px(18.0))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .child(
+                                        svg()
+                                            .path("icons/overview.svg")
+                                            .size(px(18.0))
+                                            .text_color(header_fg),
+                                    )
+                                    .child(
+                                        div()
+                                            .absolute()
+                                            .inset_0()
+                                            .flex()
+                                            .items_center()
+                                            .justify_center()
+                                            .text_size(tab_count_font_size)
+                                            .font_weight(gpui::FontWeight::BOLD)
+                                            .line_height(px(11.0))
+                                            .text_color(header_fg)
+                                            .child(tab_count_label),
+                                    ),
                             )
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.toggle_overview(window, cx);
@@ -1766,16 +1798,12 @@ impl TermWindow {
         let border = fg.opacity(0.14);
         let accent = self.scheme.remote.to_hsla();
 
-        let (entries, open_ids): (Vec<CustomTabEntry>, HashSet<u64>) = {
-            let state = cx.global::<AppState>();
-            let entries = state.custom_tabs.entries.clone();
-            let open_ids = entries
-                .iter()
-                .filter(|e| state.is_entry_open(e.id, cx))
-                .map(|e| e.id)
-                .collect();
-            (entries, open_ids)
-        };
+        let entries = cx.global::<AppState>().custom_tabs.entries.clone();
+        let open_ids: HashSet<u64> = entries
+            .iter()
+            .filter(|e| self.is_custom_entry_open(e.id, cx))
+            .map(|e| e.id)
+            .collect();
 
         let closed_ids: Vec<u64> = entries
             .iter()

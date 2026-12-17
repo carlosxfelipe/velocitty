@@ -9,19 +9,19 @@ const ICONS: &[(&str, &[u8])] = &[
     ("icons/velocitty.svg", include_bytes!("../data/velocitty.svg")),
     (
         "icons/tab-new.svg",
-        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M3 2a2 2 0 0 0-2 2v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4a2 2 0 0 0-2-2H3zm0 1.5h10a.5.5 0 0 1 .5.5v7.5h-11V4a.5.5 0 0 1 .5-.5zM7.25 5v2.25H5v1.5h2.25V11h1.5V8.75H11v-1.5H8.75V5h-1.5z"/></svg>"#,
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M4 1.5h8A2.5 2.5 0 0 1 14.5 4v8a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 12V4A2.5 2.5 0 0 1 4 1.5zm0 1.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H4zm3.25 2h1.5v2.25H11v1.5H8.75V11h-1.5V8.75H5v-1.5h2.25V5z"/></svg>"#,
     ),
     (
         "icons/bookmarks.svg",
-        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.5l1.95 4 4.4.64-3.18 3.1.75 4.38L8 11.55l-3.92 2.07.75-4.38-3.18-3.1 4.4-.64L8 1.5z"/></svg>"#,
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M5 1.5h6A1.75 1.75 0 0 1 12.75 3.25v11.25L8 10.9 3.25 14.5V3.25A1.75 1.75 0 0 1 5 1.5zM5 3a.25.25 0 0 0-.25.25v8.23L8 9.02l3.25 2.46V3.25A.25.25 0 0 0 11 3H5z"/></svg>"#,
     ),
     (
         "icons/overview.svg",
-        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M2 2.5A1.5 1.5 0 0 1 3.5 1h3A1.5 1.5 0 0 1 8 2.5v3A1.5 1.5 0 0 1 6.5 7h-3A1.5 1.5 0 0 1 2 5.5v-3zm6 6A1.5 1.5 0 0 1 9.5 7h3A1.5 1.5 0 0 1 14 8.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 8 11.5v-3zm0-6A1.5 1.5 0 0 1 9.5 1h3A1.5 1.5 0 0 1 14 2.5v3A1.5 1.5 0 0 1 12.5 7h-3A1.5 1.5 0 0 1 8 5.5v-3zm-6 6A1.5 1.5 0 0 1 3.5 7h3A1.5 1.5 0 0 1 8 8.5v3A1.5 1.5 0 0 1 6.5 13h-3A1.5 1.5 0 0 1 2 11.5v-3z"/></svg>"#,
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M4 1.5h8A2.5 2.5 0 0 1 14.5 4v8a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 12V4A2.5 2.5 0 0 1 4 1.5zm0 1.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H4z"/></svg>"#,
     ),
     (
         "icons/menu.svg",
-        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M2 3.5h12v1.5H2V3.5zm0 3.75h12v1.5H2v-1.5zM2 11h12v1.5H2V11z"/></svg>"#,
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M2.5 3.75h11v1.5h-11v-1.5zm0 3.5h11v1.5h-11v-1.5zm0 3.5h11v1.5h-11v-1.5z"/></svg>"#,
     ),
     (
         "icons/close.svg",
@@ -29,15 +29,15 @@ const ICONS: &[(&str, &[u8])] = &[
     ),
     (
         "icons/window-minimize.svg",
-        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M3.5 7.25h9v1.5h-9z"/></svg>"#,
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M3.5 10.75h9v1.25h-9z"/></svg>"#,
     ),
     (
         "icons/window-maximize.svg",
-        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M3.5 3.5h9v9h-9v-9zm1.5 1.5v6h6V5H5z"/></svg>"#,
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M3.5 3.5h9v9h-9v-9zm1.25 1.25v6.5h6.5v-6.5h-6.5z"/></svg>"#,
     ),
     (
         "icons/window-restore.svg",
-        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M5.5 2.5h8v8H12V4H5.5V2.5zm-3 3h8v8h-8v-8zm1.5 1.5v5h5V7H4z"/></svg>"#,
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M5.5 2.5h8v8H12V3.75H5.5V2.5zm-3 3h8v8h-8v-8zm1.25 1.25v5.5h5.5v-5.5h-5.5z"/></svg>"#,
     ),
     (
         "icons/up.svg",

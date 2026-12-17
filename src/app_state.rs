@@ -119,10 +119,17 @@ impl AppState {
         self.scheme_for(cx.window_appearance())
     }
 
-    pub fn is_entry_open(&self, entry_id: u64, cx: &App) -> bool {
+    pub fn is_entry_open_excluding(
+        &self,
+        entry_id: u64,
+        exclude_window: Option<gpui::EntityId>,
+        cx: &App,
+    ) -> bool {
         self.windows.iter().any(|weak| {
-            weak.upgrade()
-                .is_some_and(|w| w.read(cx).has_custom_entry(entry_id, cx))
+            weak.upgrade().is_some_and(|w| {
+                exclude_window != Some(w.entity_id())
+                    && w.read(cx).has_custom_entry(entry_id, cx)
+            })
         })
     }
 
