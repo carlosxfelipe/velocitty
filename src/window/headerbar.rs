@@ -1,0 +1,666 @@
+use gpui::{
+    AnyElement, Context, CursorStyle, SharedString, Tiling, Window, WindowButton, Decorations,
+    MouseButton, ResizeEdge, div, prelude::*, px, svg,
+};
+
+use crate::app_state::AppState;
+use crate::i18n::tr;
+use crate::shell::SessionKind;
+
+use super::{TermWindow, ViewMode};
+
+#[derive(Clone)]
+struct DraggedTab {
+    index: usize,
+}
+
+struct DragTabPreview {
+    title: SharedString,
+    pos: gpui::Point<gpui::Pixels>,
+    _idx: usize,
+}
+
+impl Render for DragTabPreview {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .pl(self.pos.x - px(60.0))
+            .pt(self.pos.y - px(14.0))
+            .child(
+                div()
+                    .w(px(130.0))
+                    .h(px(28.0))
+                    .px_2p5()
+                    .rounded_md()
+                    .bg(gpui::black().opacity(0.75))
+                    .text_color(gpui::white())
+                    .text_xs()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .shadow_md()
+                    .child(self.title.clone()),
+            )
+    }
+}
+
+impl TermWindow {
+    fn render_window_control_buttons(
+        &self,
+        buttons: &[Option<WindowButton>],
+        header_fg: gpui::Hsla,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
+        let controls = window.window_controls();
+        let is_maximized = window.is_maximized();
+        let win_btn = |id: &'static str, icon_path: &'static str| {
+            div()
+                .id(id)
+                .occlude()
+                .h(px(28.0))
+                .w(px(28.0))
+                .rounded_md()
+                .cursor_pointer()
+                .flex()
+                .items_center()
+                .justify_center()
+                .hover(|s| s.bg(header_fg.opacity(0.14)))
+                .child(svg().path(icon_path).size(px(15.0)).text_color(header_fg))
+        };
+        let mut out = Vec::new();
+
+        for btn in buttons.iter().flatten() {
+            match btn {
+                WindowButton::Minimize => {
+                    if !controls.minimize || !window.is_minimizable() {
+                        continue;
+                    }
+                    out.push(
+                        win_btn("win-ctrl-minimize", "icons/window-minimize.svg")
+                            .on_click(cx.listener(|_, _, window, _| {
+                                window.minimize_window();
+                            }))
+                            .into_any_element(),
+                    );
+                }
+                WindowButton::Maximize => {
+                    if !controls.maximize || !window.is_resizable() {
+                        continue;
+                    }
+                    let icon = if is_maximized {
+                        "icons/window-restore.svg"
+                    } else {
+                        "icons/window-maximize.svg"
+                    };
+                    out.push(
+                        win_btn("win-ctrl-maximize", icon)
+                            .on_click(cx.listener(|_, _, window, _| {
+                                window.zoom_window();
+                            }))
+                            .into_any_element(),
+                    );
+                }
+                WindowButton::Close => {
+                    out.push(
+                        win_btn("win-ctrl-close", "icons/close.svg")
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                if this.handle_window_close_request(window, cx) {
+                                    window.remove_window();
+                                }
+                            }))
+                            .into_any_element(),
+                    );
+                }
+            }
+        }
+        out
+    }
+
+    pub(super) fn render_resize_handles(&self, tiling: Tiling) -> Vec<AnyElement> {
+        let edge_size = px(4.0);
+        let corner_size = px(8.0);
+
+        let make_handle = |id: &'static str, edge: ResizeEdge, cursor: CursorStyle| {
+            div()
+                .id(id)
+                .occlude()
+                .absolute()
+                .cursor(cursor)
+                .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                    cx.stop_propagation();
+                    window.start_window_resize(edge);
+                })
+        };
+
+        let mut handles = Vec::new();
+        if !tiling.top {
+            handles.push(
+                make_handle("win-resize-top", ResizeEdge::Top, CursorStyle::ResizeUpDown)
+                    .top_0()
+                    .left(corner_size)
+                    .right(corner_size)
+                    .h(edge_size)
+                    .into_any_element(),
+            );
+        }
+        if !tiling.bottom {
+            handles.push(
+                make_handle(
+                    "win-resize-bottom",
+                    ResizeEdge::Bottom,
+                    CursorStyle::ResizeUpDown,
+                )
+                .bottom_0()
+                .left(corner_size)
+                .right(corner_size)
+                .h(edge_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.left {
+            handles.push(
+                make_handle(
+                    "win-resize-left",
+                    ResizeEdge::Left,
+                    CursorStyle::ResizeLeftRight,
+                )
+                .left_0()
+                .top(corner_size)
+                .bottom(corner_size)
+                .w(edge_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.right {
+            handles.push(
+                make_handle(
+                    "win-resize-right",
+                    ResizeEdge::Right,
+                    CursorStyle::ResizeLeftRight,
+                )
+                .right_0()
+                .top(corner_size)
+                .bottom(corner_size)
+                .w(edge_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.top && !tiling.left {
+            handles.push(
+                make_handle(
+                    "win-resize-top-left",
+                    ResizeEdge::TopLeft,
+                    CursorStyle::ResizeUpLeftDownRight,
+                )
+                .top_0()
+                .left_0()
+                .w(corner_size)
+                .h(corner_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.top && !tiling.right {
+            handles.push(
+                make_handle(
+                    "win-resize-top-right",
+                    ResizeEdge::TopRight,
+                    CursorStyle::ResizeUpRightDownLeft,
+                )
+                .top_0()
+                .right_0()
+                .w(corner_size)
+                .h(corner_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.bottom && !tiling.left {
+            handles.push(
+                make_handle(
+                    "win-resize-bottom-left",
+                    ResizeEdge::BottomLeft,
+                    CursorStyle::ResizeUpRightDownLeft,
+                )
+                .bottom_0()
+                .left_0()
+                .w(corner_size)
+                .h(corner_size)
+                .into_any_element(),
+            );
+        }
+        if !tiling.bottom && !tiling.right {
+            handles.push(
+                make_handle(
+                    "win-resize-bottom-right",
+                    ResizeEdge::BottomRight,
+                    CursorStyle::ResizeUpLeftDownRight,
+                )
+                .bottom_0()
+                .right_0()
+                .w(corner_size)
+                .h(corner_size)
+                .into_any_element(),
+            );
+        }
+        handles
+    }
+
+    pub(super) fn render_headerbar(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let active_tab = self.current_tab().map(|t| t.read(cx));
+        let (base_bg, base_fg) = if self.view_mode == ViewMode::Terminal {
+            active_tab
+                .and_then(|t| t.accent_color())
+                .unwrap_or((self.scheme.titlebar, self.scheme.titlebar_text))
+        } else {
+            (self.scheme.overview_bg, self.scheme.foreground)
+        };
+        let header_bg = base_bg.to_hsla();
+        let header_fg = base_fg.to_hsla();
+        let is_running = self.view_mode == ViewMode::Terminal
+            && active_tab.is_some_and(|t| t.is_running_highlighted());
+        let wash = self.scheme.active_wash();
+
+        let title: SharedString = match self.view_mode {
+            ViewMode::Terminal => active_tab
+                .map(|t| t.window_title.clone())
+                .unwrap_or_else(|| tr("Terminal").into())
+                .into(),
+            ViewMode::Overview => tr("View All Tabs").into(),
+            ViewMode::CustomTabs => tr("Custom Tabs").into(),
+        };
+
+        let session_badge = if self.view_mode == ViewMode::Terminal {
+            active_tab.and_then(|t| match t.session_state.kind {
+                SessionKind::Remote => Some("SSH"),
+                SessionKind::Admin => Some("ROOT"),
+                _ => None,
+            })
+        } else {
+            None
+        };
+
+        let has_custom_tabs = !cx.global::<AppState>().custom_tabs.entries.is_empty();
+        let is_mac = cfg!(target_os = "macos");
+        let hdr_btn_size = px(if is_mac { 32.0 } else { 30.0 });
+        let hdr_icon_size = px(if is_mac { 20.0 } else { 18.0 });
+        let tab_count = self.tabs.len();
+        let tab_count_label = if tab_count >= 100 {
+            "99+".to_string()
+        } else {
+            format!("{tab_count}")
+        };
+        let tab_count_font_size = if tab_count >= 100 {
+            px(if is_mac { 8.5 } else { 7.5 })
+        } else if tab_count >= 10 {
+            px(if is_mac { 9.5 } else { 8.5 })
+        } else {
+            px(if is_mac { 11.5 } else { 10.5 })
+        };
+        let tab_count_line_height = px(if is_mac { 12.0 } else { 11.0 });
+        let is_fullscreen = window.is_fullscreen();
+        let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
+        let button_layout = if is_client_decorated && !is_fullscreen {
+            cx.button_layout()
+        } else {
+            None
+        };
+        let left_win_buttons = button_layout
+            .as_ref()
+            .map(|l| self.render_window_control_buttons(&l.left, header_fg, window, cx))
+            .unwrap_or_default();
+        let right_win_buttons = button_layout
+            .as_ref()
+            .map(|l| self.render_window_control_buttons(&l.right, header_fg, window, cx))
+            .unwrap_or_default();
+        let left_pad = if is_mac && !is_fullscreen {
+            px(78.0)
+        } else {
+            px(10.0)
+        };
+
+        let icon_btn = |id: &'static str, icon_path: &'static str| {
+            div()
+                .id(id)
+                .occlude()
+                .h(hdr_btn_size)
+                .w(hdr_btn_size)
+                .rounded_md()
+                .cursor_pointer()
+                .flex()
+                .items_center()
+                .justify_center()
+                .hover(|s| s.bg(header_fg.opacity(0.14)))
+                .child(
+                    svg()
+                        .path(icon_path)
+                        .size(hdr_icon_size)
+                        .text_color(header_fg),
+                )
+        };
+
+        div()
+            .id("headerbar")
+            .w_full()
+            .h(px(40.0))
+            .relative()
+            .bg(header_bg)
+            .border_b_1()
+            .border_color(header_fg.opacity(0.10))
+            .flex()
+            .items_center()
+            .justify_between()
+            .pl(left_pad)
+            .pr_2p5()
+            .when(is_running, |d| {
+                d.child(div().absolute().inset_0().bg(wash))
+            })
+            .when(self.bell_flash, |d| {
+                d.child(div().absolute().inset_0().bg(wash))
+                    .child(div().absolute().inset_0().bg(wash))
+            })
+            .when(is_client_decorated, |d| {
+                d.child(
+                    div()
+                        .id("hdr-drag-bg")
+                        .absolute()
+                        .inset_0()
+                        .on_mouse_down(MouseButton::Left, |event, window, _| {
+                            if event.click_count == 2 {
+                                window.zoom_window();
+                            } else {
+                                window.start_window_move();
+                            }
+                        })
+                        .on_mouse_down(MouseButton::Right, |event, window, _| {
+                            window.show_window_menu(event.position);
+                        }),
+                )
+            })
+            .child(
+                div()
+                    .relative()
+                    .flex()
+                    .items_center()
+                    .gap_1()
+                    .when(!left_win_buttons.is_empty(), |d| {
+                        d.child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_0p5()
+                                .mr_1()
+                                .children(left_win_buttons),
+                        )
+                    })
+                    .when(self.view_mode != ViewMode::Terminal, |d| {
+                        d.child(icon_btn("hdr-back", "icons/back.svg").on_click(cx.listener(
+                            |this, _, window, cx| {
+                                this.view_mode = ViewMode::Terminal;
+                                this.focus_active_terminal(window, cx);
+                                cx.notify();
+                            },
+                        )))
+                    })
+                    .child(icon_btn("hdr-new-tab", "icons/tab-new.svg").on_click(cx.listener(
+                        |this, _, window, cx| {
+                            this.new_tab(None, None, None, false, window, cx);
+                        },
+                    )))
+                    .when(has_custom_tabs, |d| {
+                        d.child(
+                            icon_btn("hdr-custom-tabs", "icons/bookmarks.svg")
+                                .when(self.view_mode == ViewMode::CustomTabs, |b| {
+                                    b.bg(header_fg.opacity(0.18))
+                                })
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.toggle_custom_tabs(window, cx);
+                                })),
+                        )
+                    }),
+            )
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .px_3()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .gap_2()
+                    .overflow_hidden()
+                    .child(
+                        div()
+                            .text_sm()
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .text_color(header_fg)
+                            .truncate()
+                            .child(title),
+                    )
+                    .when_some(session_badge, |d, badge| {
+                        d.child(
+                            div()
+                                .px_1p5()
+                                .py_0p5()
+                                .rounded_sm()
+                                .bg(header_fg.opacity(0.18))
+                                .text_xs()
+                                .font_weight(gpui::FontWeight::BOLD)
+                                .text_color(header_fg)
+                                .child(badge),
+                        )
+                    }),
+            )
+            .child(
+                div()
+                    .relative()
+                    .flex()
+                    .items_center()
+                    .gap_1()
+                    .child(
+                        div()
+                            .id("hdr-overview")
+                            .occlude()
+                            .h(hdr_btn_size)
+                            .w(hdr_btn_size)
+                            .rounded_md()
+                            .cursor_pointer()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .when(self.view_mode == ViewMode::Overview, |b| {
+                                b.bg(header_fg.opacity(0.18))
+                            })
+                            .hover(|s| s.bg(header_fg.opacity(0.14)))
+                            .child(
+                                div()
+                                    .relative()
+                                    .size(hdr_icon_size)
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .child(
+                                        svg()
+                                            .path("icons/overview.svg")
+                                            .size(hdr_icon_size)
+                                            .text_color(header_fg),
+                                    )
+                                    .child(
+                                        div()
+                                            .absolute()
+                                            .inset_0()
+                                            .flex()
+                                            .items_center()
+                                            .justify_center()
+                                            .text_size(tab_count_font_size)
+                                            .font_weight(gpui::FontWeight::BOLD)
+                                            .line_height(tab_count_line_height)
+                                            .text_color(header_fg)
+                                            .child(tab_count_label),
+                                    ),
+                            )
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.toggle_overview(window, cx);
+                            })),
+                    )
+                    .child(icon_btn("hdr-menu", "icons/menu.svg").on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.menu_open = !this.menu_open;
+                            this.customize = None;
+                            cx.notify();
+                        },
+                    )))
+                    .when(is_fullscreen, |d| {
+                        d.child(
+                            icon_btn("hdr-unfullscreen", "icons/fullscreen-exit.svg").on_click(
+                                cx.listener(|_, _, window, _| {
+                                    window.toggle_fullscreen();
+                                }),
+                            ),
+                        )
+                    })
+                    .when(!right_win_buttons.is_empty(), |d| {
+                        d.child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_0p5()
+                                .ml_1()
+                                .children(right_win_buttons),
+                        )
+                    }),
+            )
+    }
+
+    pub(super) fn render_tab_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let tb = self.scheme.titlebar.to_hsla();
+        let tf = self.scheme.titlebar_text.to_hsla();
+        let wash = self.scheme.active_wash();
+
+        div()
+            .id("tab-bar")
+            .w_full()
+            .h(px(32.0))
+            .bg(tb)
+            .border_b_1()
+            .border_color(tf.opacity(0.10))
+            .flex()
+            .items_stretch()
+            .overflow_hidden()
+            .children(self.tabs.iter().enumerate().map(|(idx, entity)| {
+                let tab = entity.read(cx);
+                let tab_id = tab.id;
+                let active = idx == self.active_index;
+                let title: SharedString = tab.title.clone().into();
+                let startup = tab.startup;
+                let attention = tab.needs_attention;
+                let accent = tab.accent_color().map(|(bg, _)| bg.to_hsla());
+                let running = tab.is_running_highlighted();
+                let drag_info = DraggedTab { index: idx };
+
+                div()
+                    .id(("tab-item", tab_id))
+                    .flex_1()
+                    .min_w(px(90.0))
+                    .relative()
+                    .px_2p5()
+                    .cursor_pointer()
+                    .bg(if active {
+                        self.scheme.background.to_hsla()
+                    } else {
+                        tb
+                    })
+                    .hover(|s| s.bg(tf.opacity(0.08)))
+                    .border_r_1()
+                    .border_color(tf.opacity(0.08))
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .gap_1p5()
+                    .when(running, |d| d.child(div().absolute().inset_0().bg(wash)))
+                    .when_some(accent, |d, col| {
+                        d.child(div().absolute().left_0().right_0().bottom_0().h(px(3.0)).bg(col))
+                    })
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.select_tab(idx, window, cx);
+                    }))
+                    .on_mouse_down(
+                        MouseButton::Middle,
+                        cx.listener(move |this, _, window, cx| {
+                            this.request_close_tab(idx, window, cx);
+                        }),
+                    )
+                    .on_mouse_down(
+                        MouseButton::Right,
+                        cx.listener(move |this, _, window, cx| {
+                            this.open_customize_for_tab(tab_id, window, cx);
+                        }),
+                    )
+                    .on_drag(drag_info, move |info, pos, _, cx| {
+                        let label = title.clone();
+                        cx.new(move |_| DragTabPreview {
+                            title: label,
+                            pos,
+                            _idx: info.index,
+                        })
+                    })
+                    .on_drop(cx.listener(move |this, dragged: &DraggedTab, _, cx| {
+                        this.move_tab(dragged.index, idx, cx);
+                    }))
+                    .child(
+                        div()
+                            .relative()
+                            .flex_1()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .gap_1p5()
+                            .overflow_hidden()
+                            .when(attention, |d| {
+                                d.child(
+                                    div()
+                                        .w(px(6.0))
+                                        .h(px(6.0))
+                                        .rounded_full()
+                                        .bg(self.scheme.remote.to_hsla()),
+                                )
+                            })
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(if active {
+                                        self.scheme.foreground.to_hsla()
+                                    } else {
+                                        tf.opacity(0.8)
+                                    })
+                                    .font_weight(if startup {
+                                        gpui::FontWeight::BOLD
+                                    } else {
+                                        gpui::FontWeight::NORMAL
+                                    })
+                                    .truncate()
+                                    .child(tab.title.clone()),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .id(("tab-close", tab_id))
+                            .relative()
+                            .w(px(18.0))
+                            .h(px(18.0))
+                            .rounded_full()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .hover(|s| s.bg(tf.opacity(0.18)))
+                            .child(svg().path("icons/close.svg").size(px(11.0)).text_color(tf))
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                cx.stop_propagation();
+                                this.request_close_tab(idx, window, cx);
+                            })),
+                    )
+            }))
+    }
+}

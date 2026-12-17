@@ -1,0 +1,705 @@
+mod close_confirm;
+mod custom_tabs_page;
+mod customize;
+mod headerbar;
+mod main_menu;
+mod overview;
+
+use std::collections::HashSet;
+use std::time::Duration;
+
+use gpui::{
+    Context, Decorations, Entity, FocusHandle, Focusable, KeyDownEvent, MouseButton, Subscription,
+    Window, div, prelude::*,
+};
+
+use crate::app_state::{
+    AppState, CloseTab, CopyAction, CustomizeTab, FindAction, LastActiveTab, MoveTabLeft,
+    MoveTabRight, NewTab, NewWindow, NextTab, OpenAbout, OpenPreferences, OpenShortcuts,
+    PasteAction, PrevTab, SelectAllAction, SwitchTab1, SwitchTab2, SwitchTab3, SwitchTab4,
+    SwitchTab5, SwitchTab6, SwitchTab7, SwitchTab8, SwitchTab9, SwitchTab10, ToggleCustomTabs,
+    ToggleFullscreen, ToggleMainMenu, ToggleOverview, ZoomIn, ZoomOut, ZoomReset,
+    notify_all_windows_custom_tabs, notify_all_windows_settings, open_about_window,
+    open_preferences_window, open_shortcuts_window, spawn_new_window,
+};
+use crate::custom_tabs::CustomTabEntry;
+use crate::palette::PaletteScheme;
+use crate::shell::SessionKind;
+use crate::terminal_view::{TermTab, TermTabEvent};
+
+use close_confirm::CloseConfirm;
+use customize::CustomizeState;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ViewMode {
+    Terminal,
+    Overview,
+    CustomTabs,
+}
+
+pub struct TermWindow {
+    pub id: u64,
+    focus_handle: FocusHandle,
+    tabs: Vec<Entity<TermTab>>,
+    active_index: usize,
+    previous_tab_id: Option<u64>,
+    tab_subscriptions: Vec<(u64, Subscription)>,
+    view_mode: ViewMode,
+    menu_open: bool,
+    customize: Option<CustomizeState>,
+    selected_custom_ids: HashSet<u64>,
+    close_confirm: Option<CloseConfirm>,
+    force_close: bool,
+    bell_flash: bool,
+    bell_generation: u64,
+    scheme: PaletteScheme,
+}
+
+impl TermWindow {
+    pub fn new(id: u64, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let scheme = cx.global::<AppState>().scheme_for(window.appearance());
+        let focus_handle = cx.focus_handle();
+
+        cx.observe_window_appearance(window, |this, window, cx| {
+            this.apply_appearance(window.appearance(), cx);
+        })
+        .detach();
+
+        cx.observe_button_layout_changed(window, |_, _, cx| cx.notify())
+            .detach();
+
+        let weak = cx.weak_entity();
+        window.on_window_should_close(cx, move |window, cx| {
+            let mut allow = true;
+            let _ = weak.update(cx, |this, cx| {
+                allow = this.handle_window_close_request(window, cx);
+            });
+            allow
+        });
+
+        Self {
+            id,
+            focus_handle,
+            tabs: Vec::new(),
+            active_index: 0,
+            previous_tab_id: None,
+            tab_subscriptions: Vec::new(),
+            view_mode: ViewMode::Terminal,
+            menu_open: false,
+            customize: None,
+            selected_custom_ids: HashSet::new(),
+            close_confirm: None,
+            force_close: false,
+            bell_flash: false,
+            bell_generation: 0,
+            scheme,
+        }
+    }
+
+    pub fn open_initial_tab(
+        &mut self,
+        command: Option<Vec<String>>,
+        cwd: Option<String>,
+        title: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.new_tab(
+            command.as_deref(),
+            cwd.as_deref(),
+            None,
+            true,
+            window,
+            cx,
+        );
+        if let Some(title) = title
+            && let Some(tab) = self.current_tab().cloned()
+        {
+            tab.update(cx, |t, cx| {
+                t.custom_title = Some(title);
+                t.recompute_titles(cx);
+            });
+        }
+    }
+
+    pub fn open_startup_entries(
+        &mut self,
+        entries: &[CustomTabEntry],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        for entry in entries {
+            self.new_tab(None, Some(&entry.cwd), Some(entry), true, window, cx);
+        }
+        if !self.tabs.is_empty() {
+            self.select_tab(0, window, cx);
+        }
+    }
+
+    pub fn has_custom_entry(&self, entry_id: u64, cx: &gpui::App) -> bool {
+        self.tabs
+            .iter()
+            .any(|t| t.read(cx).custom_entry_id == Some(entry_id))
+    }
+
+    pub(super) fn is_custom_entry_open(&self, entry_id: u64, cx: &Context<Self>) -> bool {
+        self.has_custom_entry(entry_id, cx)
+            || cx.global::<AppState>().is_entry_open_excluding(
+                entry_id,
+                Some(cx.entity_id()),
+                cx,
+            )
+    }
+
+    pub fn current_tab(&self) -> Option<&Entity<TermTab>> {
+        self.tabs.get(self.active_index)
+    }
+
+    pub fn new_tab(
+        &mut self,
+        command: Option<&[String]>,
+        cwd: Option<&str>,
+        restore: Option<&CustomTabEntry>,
+        at_end: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let inherited_cwd = cwd.map(str::to_string).or_else(|| {
+            self.current_tab()
+                .map(|t| t.read(cx).current_directory().to_string_lossy().into_owned())
+        });
+        let (tab_id, settings) = {
+            let state = cx.global_mut::<AppState>();
+            (state.alloc_tab_id(), state.settings.clone())
+        };
+        let scheme = self.scheme.clone();
+        let tab = cx.new(|cx| {
+            TermTab::new(
+                tab_id,
+                settings,
+                scheme,
+                command,
+                inherited_cwd.as_deref(),
+                restore,
+                cx,
+            )
+            .expect("failed to create terminal tab")
+        });
+
+        let sub = cx.subscribe_in(&tab, window, move |this, entity, event, window, cx| {
+            this.on_tab_event(entity, event, window, cx);
+        });
+        self.tab_subscriptions.push((tab_id, sub));
+
+        let insert_idx = if at_end || self.tabs.is_empty() {
+            self.tabs.len()
+        } else {
+            (self.active_index + 1).min(self.tabs.len())
+        };
+        self.tabs.insert(insert_idx, tab);
+        if self.view_mode != ViewMode::Overview {
+            self.select_tab(insert_idx, window, cx);
+        } else {
+            self.update_window_title(window, cx);
+        }
+        cx.notify();
+    }
+
+    fn on_tab_event(
+        &mut self,
+        entity: &Entity<TermTab>,
+        event: &TermTabEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let tab_id = entity.read(cx).id;
+        match event {
+            TermTabEvent::TitleChanged | TermTabEvent::StateChanged => {
+                if self.current_tab().is_some_and(|t| t.read(cx).id == tab_id) {
+                    self.update_window_title(window, cx);
+                }
+                cx.notify();
+            }
+            TermTabEvent::Bell => {
+                let is_active_tab = self.current_tab().is_some_and(|t| t.read(cx).id == tab_id);
+                if is_active_tab && window.is_window_active() {
+                    self.trigger_bell_flash(cx);
+                } else {
+                    entity.update(cx, |t, _| t.needs_attention = true);
+                    cx.notify();
+                }
+            }
+            TermTabEvent::Closed => {
+                if let Some(idx) = self.tabs.iter().position(|t| t.read(cx).id == tab_id) {
+                    self.finalize_close_tab(idx, window, cx);
+                }
+            }
+            TermTabEvent::NewTab => {
+                self.new_tab(None, None, None, false, window, cx);
+            }
+            TermTabEvent::NewWindow => {
+                let cwd = self
+                    .current_tab()
+                    .map(|t| t.read(cx).current_directory().to_string_lossy().into_owned());
+                spawn_new_window(None, cwd, None, cx);
+            }
+            TermTabEvent::ZoomStep(step) => {
+                self.zoom_step(*step, cx);
+            }
+        }
+    }
+
+    fn trigger_bell_flash(&mut self, cx: &mut Context<Self>) {
+        self.bell_flash = true;
+        self.bell_generation += 1;
+        let generation = self.bell_generation;
+        cx.notify();
+        cx.spawn(async move |weak, cx| {
+            cx.background_executor()
+                .timer(Duration::from_millis(120))
+                .await;
+            let _ = weak.update(cx, |this, cx| {
+                if this.bell_generation == generation {
+                    this.bell_flash = false;
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    pub fn select_tab(&mut self, idx: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if idx >= self.tabs.len() {
+            return;
+        }
+        if let Some(curr) = self.current_tab() {
+            let curr_id = curr.read(cx).id;
+            if curr_id != self.tabs[idx].read(cx).id {
+                self.previous_tab_id = Some(curr_id);
+            }
+        }
+        self.active_index = idx;
+        let tab = self.tabs[idx].clone();
+        tab.update(cx, |t, _| t.needs_attention = false);
+        self.focus_active_terminal(window, cx);
+        self.update_window_title(window, cx);
+        cx.notify();
+    }
+
+    pub(super) fn focus_active_terminal(&self, window: &mut Window, cx: &mut gpui::App) {
+        if self.view_mode == ViewMode::Terminal
+            && self.customize.is_none()
+            && self.close_confirm.is_none()
+            && let Some(tab) = self.current_tab()
+        {
+            let focus = tab.read(cx).focus_handle.clone();
+            focus.focus(window, cx);
+        }
+    }
+
+    fn update_window_title(&self, window: &mut Window, cx: &gpui::App) {
+        if let Some(tab) = self.current_tab() {
+            window.set_window_title(&tab.read(cx).window_title);
+        } else {
+            window.set_window_title("Velocitty");
+        }
+    }
+
+    pub(super) fn request_close_tab(
+        &mut self,
+        idx: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tab) = self.tabs.get(idx) else {
+            return;
+        };
+        let t = tab.read(cx);
+        if t.closing {
+            return;
+        }
+        if t.session_state.kind != SessionKind::Idle && !t.shell_exited {
+            self.close_confirm = Some(CloseConfirm::Tab(idx));
+            cx.notify();
+            return;
+        }
+        self.finalize_close_tab(idx, window, cx);
+    }
+
+    pub(super) fn finalize_close_tab(
+        &mut self,
+        idx: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if idx >= self.tabs.len() {
+            return;
+        }
+        let tab = self.tabs.remove(idx);
+        let tab_id = tab.read(cx).id;
+        self.tab_subscriptions.retain(|(id, _)| *id != tab_id);
+
+        let entry_id_and_snap = tab.update(cx, |t, _| {
+            t.closing = true;
+            let eid = t.custom_entry_id.take();
+            let snap = eid.map(|_| t.snapshot());
+            t.backend.hangup();
+            (eid, snap)
+        });
+        if let (Some(eid), Some(snap)) = entry_id_and_snap {
+            cx.global_mut::<AppState>()
+                .custom_tabs
+                .close(Some(eid), snap);
+            notify_all_windows_custom_tabs(cx);
+        }
+
+        if let Some(cust) = &self.customize
+            && cust.tab_id == tab_id
+        {
+            self.customize = None;
+        }
+
+        if self.tabs.is_empty() {
+            self.force_close = true;
+            window.remove_window();
+            return;
+        }
+
+        if self.active_index >= self.tabs.len() {
+            self.active_index = self.tabs.len() - 1;
+        } else if idx < self.active_index {
+            self.active_index = self.active_index.saturating_sub(1);
+        }
+        self.select_tab(self.active_index, window, cx);
+    }
+
+    pub fn hangup_all_tabs(&mut self, cx: &mut Context<Self>) {
+        for tab in &self.tabs {
+            tab.update(cx, |t, _| {
+                t.closing = true;
+                t.backend.hangup();
+            });
+        }
+    }
+
+    pub fn record_all_tabs(&mut self, cx: &mut Context<Self>) {
+        for tab in self.tabs.iter().rev() {
+            let (eid, snap) = tab.update(cx, |t, _| {
+                let eid = t.custom_entry_id.take();
+                let snap = eid.map(|_| t.snapshot());
+                (eid, snap)
+            });
+            if let (Some(eid), Some(snap)) = (eid, snap) {
+                cx.global_mut::<AppState>()
+                    .custom_tabs
+                    .close(Some(eid), snap);
+            }
+        }
+        notify_all_windows_custom_tabs(cx);
+    }
+
+    fn handle_window_close_request(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.force_close {
+            return true;
+        }
+        let has_busy = self
+            .tabs
+            .iter()
+            .any(|t| t.read(cx).session_state.kind != SessionKind::Idle);
+        if !has_busy {
+            self.record_all_tabs(cx);
+            for tab in &self.tabs {
+                tab.update(cx, |t, _| {
+                    t.closing = true;
+                    t.backend.hangup();
+                });
+            }
+            return true;
+        }
+        self.close_confirm = Some(CloseConfirm::Window);
+        cx.notify();
+        false
+    }
+
+    pub fn apply_appearance(&mut self, appearance: gpui::WindowAppearance, cx: &mut Context<Self>) {
+        let scheme = cx.global::<AppState>().scheme_for(appearance);
+        self.scheme = scheme.clone();
+        for tab in &self.tabs {
+            tab.update(cx, |t, cx| t.apply_scheme(scheme.clone(), cx));
+        }
+        cx.notify();
+    }
+
+    pub fn on_settings_updated(&mut self, cx: &mut Context<Self>) {
+        let (settings, scheme) = {
+            let state = cx.global::<AppState>();
+            (state.settings.clone(), state.scheme_for_app(cx))
+        };
+        self.scheme = scheme.clone();
+        for tab in &self.tabs {
+            tab.update(cx, |t, cx| {
+                t.apply_settings(settings.clone(), cx);
+                t.apply_scheme(scheme.clone(), cx);
+            });
+        }
+        cx.notify();
+    }
+
+    pub fn on_custom_tabs_updated(&mut self, cx: &mut Context<Self>) {
+        let entries_empty = cx.global::<AppState>().custom_tabs.entries.is_empty();
+        if entries_empty && self.view_mode == ViewMode::CustomTabs {
+            self.view_mode = ViewMode::Terminal;
+        }
+        cx.notify();
+    }
+
+    fn sync_scheme_with_window(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let next = cx.global::<AppState>().scheme_for(window.appearance());
+        if next.background != self.scheme.background
+            || next.titlebar != self.scheme.titlebar
+            || next.foreground != self.scheme.foreground
+        {
+            self.scheme = next.clone();
+            for tab in &self.tabs {
+                tab.update(cx, |t, cx| t.apply_scheme(next.clone(), cx));
+            }
+        }
+    }
+
+    pub(super) fn zoom_step(&mut self, step: i32, cx: &mut Context<Self>) {
+        let next_zoom = {
+            let state = cx.global_mut::<AppState>();
+            let z = state.settings.next_zoom(step);
+            state.settings.zoom = z;
+            z
+        };
+        notify_all_windows_settings(cx);
+        if let Some(tab) = self.current_tab().cloned() {
+            tab.update(cx, |t, cx| {
+                t.show_hud(format!("{}%", (next_zoom * 100.0).round() as i32), cx);
+            });
+        }
+    }
+
+    fn move_tab(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
+        if from >= self.tabs.len() || to >= self.tabs.len() || from == to {
+            return;
+        }
+        let active_id = self.current_tab().map(|t| t.read(cx).id);
+        let item = self.tabs.remove(from);
+        self.tabs.insert(to, item);
+        if let Some(aid) = active_id
+            && let Some(new_active) = self.tabs.iter().position(|t| t.read(cx).id == aid)
+        {
+            self.active_index = new_active;
+        }
+        cx.notify();
+    }
+
+    fn on_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if event.keystroke.key == "escape" {
+            if self.close_confirm.is_some() {
+                self.close_confirm = None;
+                self.focus_active_terminal(window, cx);
+                cx.notify();
+                return;
+            }
+            if self.customize.is_some() {
+                self.customize = None;
+                self.focus_active_terminal(window, cx);
+                cx.notify();
+                return;
+            }
+            if self.menu_open {
+                self.menu_open = false;
+                self.focus_active_terminal(window, cx);
+                cx.notify();
+                return;
+            }
+            if self.view_mode != ViewMode::Terminal {
+                self.view_mode = ViewMode::Terminal;
+                self.focus_active_terminal(window, cx);
+                cx.notify();
+            }
+        }
+    }
+}
+
+impl Focusable for TermWindow {
+    fn focus_handle(&self, _cx: &gpui::App) -> FocusHandle {
+        self.focus_handle.clone()
+    }
+}
+
+impl Render for TermWindow {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.sync_scheme_with_window(window, cx);
+        let show_tab_bar = self.view_mode == ViewMode::Terminal && self.tabs.len() > 1;
+        let bg = self.scheme.background.to_hsla();
+        let client_tiling = match window.window_decorations() {
+            Decorations::Client { tiling }
+                if !window.is_fullscreen() && !window.is_maximized() =>
+            {
+                Some(tiling)
+            }
+            _ => None,
+        };
+        let border_col = self.scheme.titlebar_text.to_rgba(0.14);
+
+        div()
+            .id(("term-window", self.id))
+            .size_full()
+            .relative()
+            .bg(bg)
+            .when_some(client_tiling, |d, tiling| {
+                d.border_color(border_col)
+                    .when(!tiling.top, |d| d.border_t_1())
+                    .when(!tiling.bottom, |d| d.border_b_1())
+                    .when(!tiling.left, |d| d.border_l_1())
+                    .when(!tiling.right, |d| d.border_r_1())
+            })
+            .flex()
+            .flex_col()
+            .track_focus(&self.focus_handle)
+            .on_key_down(cx.listener(Self::on_key_down))
+            .on_action(cx.listener(|this, _: &NewTab, window, cx| {
+                this.new_tab(None, None, None, false, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &NewWindow, _, cx| {
+                let cwd = this
+                    .current_tab()
+                    .map(|t| t.read(cx).current_directory().to_string_lossy().into_owned());
+                spawn_new_window(None, cwd, None, cx);
+            }))
+            .on_action(cx.listener(|this, _: &CloseTab, window, cx| {
+                this.request_close_tab(this.active_index, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &CustomizeTab, window, cx| {
+                if let Some(tab_id) = this.current_tab().map(|t| t.read(cx).id) {
+                    this.open_customize_for_tab(tab_id, window, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &ToggleCustomTabs, window, cx| {
+                this.toggle_custom_tabs(window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &ToggleOverview, window, cx| {
+                this.toggle_overview(window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &ToggleMainMenu, _, cx| {
+                this.menu_open = !this.menu_open;
+                this.customize = None;
+                cx.notify();
+            }))
+            .on_action(cx.listener(|_, _: &ToggleFullscreen, window, _| {
+                window.toggle_fullscreen();
+            }))
+            .on_action(cx.listener(|_, _: &OpenPreferences, _, cx| {
+                open_preferences_window(cx);
+            }))
+            .on_action(cx.listener(|_, _: &OpenShortcuts, _, cx| {
+                open_shortcuts_window(cx);
+            }))
+            .on_action(cx.listener(|_, _: &OpenAbout, _, cx| {
+                open_about_window(cx);
+            }))
+            .on_action(cx.listener(|this, _: &CopyAction, _, cx| {
+                if let Some(tab) = this.current_tab().cloned() {
+                    tab.update(cx, |t, cx| t.copy_selection(cx));
+                }
+            }))
+            .on_action(cx.listener(|this, _: &PasteAction, _, cx| {
+                if let Some(tab) = this.current_tab().cloned() {
+                    tab.update(cx, |t, cx| t.paste_clipboard(cx));
+                }
+            }))
+            .on_action(cx.listener(|this, _: &SelectAllAction, _, cx| {
+                if let Some(tab) = this.current_tab().cloned() {
+                    tab.update(cx, |t, cx| t.select_all(cx));
+                }
+            }))
+            .on_action(cx.listener(|this, _: &FindAction, window, cx| {
+                if let Some(tab) = this.current_tab().cloned() {
+                    tab.update(cx, |t, cx| t.open_search(window, cx));
+                }
+            }))
+            .on_action(cx.listener(|this, _: &ZoomIn, _, cx| this.zoom_step(1, cx)))
+            .on_action(cx.listener(|this, _: &ZoomOut, _, cx| this.zoom_step(-1, cx)))
+            .on_action(cx.listener(|this, _: &ZoomReset, _, cx| this.zoom_step(0, cx)))
+            .on_action(cx.listener(|this, _: &PrevTab, window, cx| {
+                if !this.tabs.is_empty() {
+                    let prev = if this.active_index == 0 {
+                        this.tabs.len() - 1
+                    } else {
+                        this.active_index - 1
+                    };
+                    this.select_tab(prev, window, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &NextTab, window, cx| {
+                if !this.tabs.is_empty() {
+                    let next = (this.active_index + 1) % this.tabs.len();
+                    this.select_tab(next, window, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &LastActiveTab, window, cx| {
+                if let Some(prev_id) = this.previous_tab_id
+                    && let Some(idx) = this.tabs.iter().position(|t| t.read(cx).id == prev_id)
+                {
+                    this.select_tab(idx, window, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &MoveTabLeft, _, cx| {
+                if this.active_index > 0 {
+                    this.move_tab(this.active_index, this.active_index - 1, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &MoveTabRight, _, cx| {
+                if this.active_index + 1 < this.tabs.len() {
+                    this.move_tab(this.active_index, this.active_index + 1, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &SwitchTab1, w, cx| this.select_tab(0, w, cx)))
+            .on_action(cx.listener(|this, _: &SwitchTab2, w, cx| this.select_tab(1, w, cx)))
+            .on_action(cx.listener(|this, _: &SwitchTab3, w, cx| this.select_tab(2, w, cx)))
+            .on_action(cx.listener(|this, _: &SwitchTab4, w, cx| this.select_tab(3, w, cx)))
+            .on_action(cx.listener(|this, _: &SwitchTab5, w, cx| this.select_tab(4, w, cx)))
+            .on_action(cx.listener(|this, _: &SwitchTab6, w, cx| this.select_tab(5, w, cx)))
+            .on_action(cx.listener(|this, _: &SwitchTab7, w, cx| this.select_tab(6, w, cx)))
+            .on_action(cx.listener(|this, _: &SwitchTab8, w, cx| this.select_tab(7, w, cx)))
+            .on_action(cx.listener(|this, _: &SwitchTab9, w, cx| this.select_tab(8, w, cx)))
+            .on_action(cx.listener(|this, _: &SwitchTab10, w, cx| this.select_tab(9, w, cx)))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, window, cx| {
+                    if this.menu_open || this.customize.is_some() {
+                        this.menu_open = false;
+                        this.customize = None;
+                        this.focus_active_terminal(window, cx);
+                        cx.notify();
+                    }
+                }),
+            )
+            .child(self.render_headerbar(window, cx))
+            .when(show_tab_bar, |d| d.child(self.render_tab_bar(cx)))
+            .child(match self.view_mode {
+                ViewMode::Terminal => div()
+                    .flex_1()
+                    .w_full()
+                    .min_h_0()
+                    .when_some(self.current_tab().cloned(), |d, tab| d.child(tab))
+                    .into_any_element(),
+                ViewMode::Overview => self.render_overview(cx).into_any_element(),
+                ViewMode::CustomTabs => self.render_custom_tabs_page(cx).into_any_element(),
+            })
+            .when(self.menu_open, |d| d.child(self.render_main_menu(cx)))
+            .when_some(self.customize.as_ref(), |d, cust| {
+                d.child(self.render_customize_popover(cust, cx))
+            })
+            .when_some(self.close_confirm.as_ref(), |d, confirm| {
+                d.child(self.render_close_confirm(confirm, cx))
+            })
+            .when_some(client_tiling, |d, tiling| {
+                d.children(self.render_resize_handles(tiling))
+            })
+    }
+}
