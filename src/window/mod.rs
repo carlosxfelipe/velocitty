@@ -311,6 +311,9 @@ impl TermWindow {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.close_confirm.is_some() {
+            return;
+        }
         let Some(tab) = self.tabs.get(idx) else {
             return;
         };
@@ -319,8 +322,8 @@ impl TermWindow {
             return;
         }
         if t.session_state.kind != SessionKind::Idle && !t.shell_exited {
-            self.close_confirm = Some(CloseConfirm::Tab(idx));
-            cx.notify();
+            let tab_id = t.id;
+            self.present_close_confirm(CloseConfirm::Tab(tab_id), window, cx);
             return;
         }
         self.finalize_close_tab(idx, window, cx);
@@ -398,9 +401,12 @@ impl TermWindow {
         notify_all_windows_custom_tabs(cx);
     }
 
-    fn handle_window_close_request(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> bool {
+    fn handle_window_close_request(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.force_close {
             return true;
+        }
+        if self.close_confirm.is_some() {
+            return false;
         }
         let has_busy = self
             .tabs
@@ -416,8 +422,7 @@ impl TermWindow {
             }
             return true;
         }
-        self.close_confirm = Some(CloseConfirm::Window);
-        cx.notify();
+        self.present_close_confirm(CloseConfirm::Window, window, cx);
         false
     }
 
@@ -498,10 +503,9 @@ impl TermWindow {
 
     fn on_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         if event.keystroke.key == "escape" {
+            #[cfg(not(target_os = "macos"))]
             if self.close_confirm.is_some() {
-                self.close_confirm = None;
-                self.focus_active_terminal(window, cx);
-                cx.notify();
+                self.finish_close_confirm(false, window, cx);
                 return;
             }
             if self.customize.is_some() {
@@ -710,15 +714,18 @@ impl Render for TermWindow {
         #[cfg(not(target_os = "macos"))]
         let root = root.when(self.menu_open, |d| d.child(self.render_main_menu(cx)));
 
-        root
+        let root = root
             .when_some(self.customize.as_ref(), |d, cust| {
                 d.child(self.render_customize_popover(cust, cx))
-            })
-            .when_some(self.close_confirm.as_ref(), |d, confirm| {
-                d.child(self.render_close_confirm(confirm, cx))
-            })
-            .when_some(client_tiling, |d, tiling| {
-                d.children(self.render_resize_handles(tiling))
-            })
+            });
+
+        #[cfg(not(target_os = "macos"))]
+        let root = root.when_some(self.close_confirm.as_ref(), |d, confirm| {
+            d.child(self.render_close_confirm(confirm, cx))
+        });
+
+        root.when_some(client_tiling, |d, tiling| {
+            d.children(self.render_resize_handles(tiling))
+        })
     }
 }

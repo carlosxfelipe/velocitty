@@ -1,16 +1,204 @@
-use gpui::{Context, MouseButton, div, prelude::*, px};
+#[cfg(not(target_os = "macos"))]
+use gpui::{MouseButton, div, prelude::*, px};
+use gpui::{Context, Window};
 
 use crate::i18n::tr;
 use crate::shell::SessionKind;
+use crate::terminal_view::TermTab;
 
 use super::TermWindow;
 
+#[derive(Clone)]
 pub(super) enum CloseConfirm {
-    Tab(usize),
+    Tab(u64),
     Window,
 }
 
+fn tab_process_label(tab: &TermTab) -> String {
+    if !tab.session_state.command_line.is_empty() {
+        tab.session_state.command_line.clone()
+    } else {
+        tab.title.clone()
+    }
+}
+
 impl TermWindow {
+    fn close_confirm_details(
+        &self,
+        confirm: &CloseConfirm,
+        cx: &gpui::App,
+    ) -> (&'static str, Vec<usize>) {
+        match confirm {
+            CloseConfirm::Tab(tab_id) => (
+                tr("Close Tab?"),
+                self.tabs
+                    .iter()
+                    .position(|t| t.read(cx).id == *tab_id)
+                    .into_iter()
+                    .collect(),
+            ),
+            CloseConfirm::Window => (
+                tr("Close Window?"),
+                self.tabs
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, t)| t.read(cx).session_state.kind != SessionKind::Idle)
+                    .map(|(i, _)| i)
+                    .collect(),
+            ),
+        }
+    }
+
+    pub(super) fn present_close_confirm(
+        &mut self,
+        confirm: CloseConfirm,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.close_confirm.is_some() {
+            return;
+        }
+        self.menu_open = false;
+        self.customize = None;
+
+        #[cfg(target_os = "macos")]
+        {
+            self.show_native_close_confirm(confirm, window, cx);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = window;
+            self.close_confirm = Some(confirm);
+            cx.notify();
+        }
+    }
+
+    pub(super) fn finish_close_confirm(
+        &mut self,
+        confirmed: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let action = self.close_confirm.take();
+        if !confirmed {
+            self.focus_active_terminal(window, cx);
+            cx.notify();
+            return;
+        }
+        match action {
+            Some(CloseConfirm::Tab(tab_id)) => {
+                if let Some(idx) = self.tabs.iter().position(|t| t.read(cx).id == tab_id) {
+                    self.finalize_close_tab(idx, window, cx);
+                }
+            }
+            Some(CloseConfirm::Window) => {
+                self.force_close = true;
+                self.record_all_tabs(cx);
+                self.hangup_all_tabs(cx);
+                window.remove_window();
+            }
+            None => {}
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn show_native_close_confirm(
+        &mut self,
+        confirm: CloseConfirm,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use block2::RcBlock;
+        use objc2::MainThreadMarker;
+        use objc2::rc::Retained;
+        use objc2_app_kit::{
+            NSAlert, NSAlertFirstButtonReturn, NSAlertStyle, NSModalResponse, NSView,
+        };
+        use objc2_foundation::NSString;
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+
+        let Some(mtm) = MainThreadMarker::new() else {
+            return;
+        };
+        let Ok(handle) = window.window_handle() else {
+            return;
+        };
+        let RawWindowHandle::AppKit(appkit) = handle.as_raw() else {
+            return;
+        };
+        // SAFETY: GPUI's AppKitWindowHandle.ns_view points to a valid NSView on the main thread.
+        let Some(ns_view) = (unsafe { Retained::retain(appkit.ns_view.as_ptr().cast::<NSView>()) })
+        else {
+            return;
+        };
+
+        let (heading, busy_indices) = self.close_confirm_details(&confirm, cx);
+        let processes: Vec<String> = busy_indices
+            .iter()
+            .filter_map(|&idx| self.tabs.get(idx).map(|t| tab_process_label(t.read(cx))))
+            .collect();
+
+        let summary = tr("Some processes are still running.");
+        let informative = if processes.is_empty() {
+            summary.to_string()
+        } else {
+            const MAX_SHOWN: usize = 8;
+            let mut lines: Vec<String> = processes
+                .iter()
+                .take(MAX_SHOWN)
+                .map(|p| format!("• {p}"))
+                .collect();
+            if processes.len() > MAX_SHOWN {
+                lines.push(format!("• +{}", processes.len() - MAX_SHOWN));
+            }
+            format!("{summary}\n\n{}", lines.join("\n"))
+        };
+
+        let alert = NSAlert::new(mtm);
+        alert.setAlertStyle(NSAlertStyle::Warning);
+        alert.setMessageText(&NSString::from_str(heading));
+        alert.setInformativeText(&NSString::from_str(&informative));
+
+        let close_btn = alert.addButtonWithTitle(&NSString::from_str(tr("_Close")));
+        close_btn.setHasDestructiveAction(true);
+
+        let cancel_btn = alert.addButtonWithTitle(&NSString::from_str(tr("_Cancel")));
+        cancel_btn.setKeyEquivalent(&NSString::from_str("\u{1b}"));
+
+        self.close_confirm = Some(confirm);
+
+        let Some(ns_window) = ns_view.window() else {
+            let response = alert.runModal();
+            self.finish_close_confirm(response == NSAlertFirstButtonReturn, window, cx);
+            return;
+        };
+
+        let (tx, rx) = async_channel::bounded::<NSModalResponse>(1);
+        let block = RcBlock::new(move |response: NSModalResponse| {
+            let _ = tx.try_send(response);
+        });
+        alert.beginSheetModalForWindow_completionHandler(&ns_window, Some(&block));
+
+        let entity = cx.entity();
+        window
+            .spawn(cx, async move |async_win| {
+                // Keep `alert` alive for the full lifetime of the sheet.
+                let _alert = alert;
+                let Ok(response) = rx.recv().await else {
+                    return;
+                };
+                drop(_alert);
+                let confirmed = response == NSAlertFirstButtonReturn;
+                let _ = async_win.update(|window, cx| {
+                    entity.update(cx, |this, cx| {
+                        this.finish_close_confirm(confirmed, window, cx);
+                    });
+                });
+            })
+            .detach();
+    }
+
+    #[cfg(not(target_os = "macos"))]
     pub(super) fn render_close_confirm(
         &self,
         confirm: &CloseConfirm,
@@ -22,18 +210,7 @@ impl TermWindow {
         let border = fg.opacity(0.16);
         let danger = self.scheme.admin.to_hsla();
 
-        let (heading, busy_indices): (&'static str, Vec<usize>) = match confirm {
-            CloseConfirm::Tab(idx) => (tr("Close Tab?"), vec![*idx]),
-            CloseConfirm::Window => (
-                tr("Close Window?"),
-                self.tabs
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, t)| t.read(cx).session_state.kind != SessionKind::Idle)
-                    .map(|(i, _)| i)
-                    .collect(),
-            ),
-        };
+        let (heading, busy_indices) = self.close_confirm_details(confirm, cx);
 
         div()
             .id("close-confirm-backdrop")
@@ -78,11 +255,7 @@ impl TermWindow {
                             .overflow_hidden()
                             .children(busy_indices.iter().enumerate().filter_map(|(pos, &idx)| {
                                 let tab = self.tabs.get(idx)?.read(cx);
-                                let label = if !tab.session_state.command_line.is_empty() {
-                                    tab.session_state.command_line.clone()
-                                } else {
-                                    tab.title.clone()
-                                };
+                                let label = tab_process_label(tab);
                                 let bar_col = tab
                                     .accent_color()
                                     .map(|(c, _)| c.to_hsla())
@@ -119,9 +292,7 @@ impl TermWindow {
                                     .text_color(fg)
                                     .child(tr("_Cancel"))
                                     .on_click(cx.listener(|this, _, window, cx| {
-                                        this.close_confirm = None;
-                                        this.focus_active_terminal(window, cx);
-                                        cx.notify();
+                                        this.finish_close_confirm(false, window, cx);
                                     })),
                             )
                             .child(
@@ -137,24 +308,7 @@ impl TermWindow {
                                     .text_color(gpui::white())
                                     .child(tr("_Close"))
                                     .on_click(cx.listener(|this, _, window, cx| {
-                                        let action = this.close_confirm.take();
-                                        match action {
-                                            Some(CloseConfirm::Tab(idx)) => {
-                                                this.finalize_close_tab(idx, window, cx);
-                                            }
-                                            Some(CloseConfirm::Window) => {
-                                                this.force_close = true;
-                                                this.record_all_tabs(cx);
-                                                for tab in &this.tabs {
-                                                    tab.update(cx, |t, _| {
-                                                        t.closing = true;
-                                                        t.backend.hangup();
-                                                    });
-                                                }
-                                                window.remove_window();
-                                            }
-                                            None => {}
-                                        }
+                                        this.finish_close_confirm(true, window, cx);
                                     })),
                             ),
                     ),

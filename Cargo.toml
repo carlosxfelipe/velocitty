@@ -24,7 +24,7 @@ shell-words = "1.1"
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["NSAppearance", "NSColor", "NSColorSpace", "NSControl", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSView", "NSWindow", "block2"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSAlert", "NSAppearance", "NSApplication", "NSButton", "NSColor", "NSColorSpace", "NSControl", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSResponder", "NSView", "NSWindow", "block2"] }
 objc2-foundation = { version = "0.3", default-features = false, features = ["NSGeometry", "NSNotification", "NSOperation", "NSString", "block2"] }
 raw-window-handle = "0.6"
 
