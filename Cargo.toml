@@ -1,8 +1,8 @@
 [package]
 name = "velocitty"
-version = "2.0.1"
+version = "2.0.2"
 edition = "2024"
-description = "Fast, intuitive terminal emulator in Rust & GPUI inspired by Linux Mint's Velocitty"
+description = "Rust + GPUI fork of Linux Mint's Velocitty terminal emulator"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/carlosxfelipe/velocitty"
 

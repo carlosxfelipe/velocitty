@@ -256,7 +256,7 @@ impl Render for AboutWindow {
                     .text_xs()
                     .text_color(muted)
                     .text_center()
-                    .child("Cross-platform terminal emulator inspired by Linux Mint's Velocitty.\nIntuitive, fast, and built to organize your important tabs."),
+                    .child("Rust fork of Linux Mint's Velocitty.\nFast, intuitive, and built to organize your tabs."),
             )
             .child(
                 div()
