@@ -68,7 +68,11 @@ Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11)
 brew install carlosxfelipe/tap/velocitty
 ```
 
-Or download the `.dmg` directly from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases).
+Or download the `.dmg` directly from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases). If you install the `.dmg` manually (without Homebrew), clear the macOS quarantine attribute before opening the app:
+
+```bash
+xattr -cr /Applications/Velocitty.app
+```
 
 ## Building and Running with Rust
 
