@@ -140,7 +140,15 @@ impl PreferencesWindow {
         let state = cx.global::<AppState>();
         let settings = state.settings.clone();
         let palettes = state.palettes.clone();
-        let (card_bg, fg, muted, border, accent) = card_theme(is_dark);
+        let theme = ui_theme(is_dark);
+        let (card_bg, fg, muted, border, accent, accent_fg) = (
+            theme.card_bg,
+            theme.fg,
+            theme.muted,
+            theme.border,
+            theme.accent,
+            theme.accent_fg,
+        );
         let system_dark = is_dark;
 
         div()
@@ -169,7 +177,7 @@ impl PreferencesWindow {
                         settings.color_scheme,
                         fg,
                         muted,
-                        accent,
+                        (accent, accent_fg),
                         cx,
                         |val, cx| {
                             cx.global_mut::<AppState>().settings.color_scheme = val;
@@ -346,7 +354,15 @@ impl PreferencesWindow {
 
     fn render_windows(&self, is_dark: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let settings = cx.global::<AppState>().settings.clone();
-        let (card_bg, fg, muted, border, accent) = card_theme(is_dark);
+        let theme = ui_theme(is_dark);
+        let (card_bg, fg, muted, border, accent, accent_fg) = (
+            theme.card_bg,
+            theme.fg,
+            theme.muted,
+            theme.border,
+            theme.accent,
+            theme.accent_fg,
+        );
 
         div()
             .flex()
@@ -401,7 +417,7 @@ impl PreferencesWindow {
                         settings.launch_action,
                         fg,
                         muted,
-                        accent,
+                        (accent, accent_fg),
                         cx,
                         |val, cx| {
                             cx.global_mut::<AppState>().settings.launch_action = val;
@@ -421,7 +437,7 @@ impl PreferencesWindow {
                         settings.window_folders,
                         fg,
                         muted,
-                        accent,
+                        (accent, accent_fg),
                         cx,
                         |val, cx| {
                             cx.global_mut::<AppState>().settings.window_folders = val;
@@ -450,7 +466,7 @@ impl PreferencesWindow {
                         settings.tab_folders,
                         fg,
                         muted,
-                        accent,
+                        (accent, accent_fg),
                         cx,
                         |val, cx| {
                             cx.global_mut::<AppState>().settings.tab_folders = val;
@@ -507,7 +523,15 @@ impl PreferencesWindow {
 
     fn render_scrolling(&self, is_dark: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let settings = cx.global::<AppState>().settings.clone();
-        let (card_bg, fg, muted, border, accent) = card_theme(is_dark);
+        let theme = ui_theme(is_dark);
+        let (card_bg, fg, muted, border, accent, accent_fg) = (
+            theme.card_bg,
+            theme.fg,
+            theme.muted,
+            theme.border,
+            theme.accent,
+            theme.accent_fg,
+        );
 
         div()
             .flex()
@@ -533,7 +557,7 @@ impl PreferencesWindow {
                         settings.scrollbars,
                         fg,
                         muted,
-                        accent,
+                        (accent, accent_fg),
                         cx,
                         |val, cx| {
                             cx.global_mut::<AppState>().settings.scrollbars = val;
@@ -607,7 +631,15 @@ impl PreferencesWindow {
 
     fn render_shell(&self, is_dark: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let settings = cx.global::<AppState>().settings.clone();
-        let (card_bg, fg, muted, border, accent) = card_theme(is_dark);
+        let theme = ui_theme(is_dark);
+        let (card_bg, fg, muted, border, accent, accent_fg) = (
+            theme.card_bg,
+            theme.fg,
+            theme.muted,
+            theme.border,
+            theme.accent,
+            theme.accent_fg,
+        );
 
         let mut shells = vec![(String::new(), tr("System Default").to_string())];
         shells.extend(installed_shells());
@@ -650,7 +682,7 @@ impl PreferencesWindow {
                                         .bg(if active { accent } else { fg.opacity(0.08) })
                                         .when(!active, |d| d.hover(|s| s.bg(fg.opacity(0.16))))
                                         .when(active, |d| d.hover(|s| s.bg(accent.opacity(0.88))))
-                                        .text_color(if active { gpui::white() } else { fg })
+                                        .text_color(if active { accent_fg } else { fg })
                                         .child(label)
                                         .on_click(cx.listener(move |_, _, _, cx| {
                                             cx.global_mut::<AppState>().settings.shell =
@@ -704,7 +736,7 @@ impl PreferencesWindow {
                         settings.cursor_shape,
                         fg,
                         muted,
-                        accent,
+                        (accent, accent_fg),
                         cx,
                         |val, cx| {
                             cx.global_mut::<AppState>().settings.cursor_shape = val;
@@ -723,7 +755,7 @@ impl PreferencesWindow {
                         settings.cursor_blink,
                         fg,
                         muted,
-                        accent,
+                        (accent, accent_fg),
                         cx,
                         |val, cx| {
                             cx.global_mut::<AppState>().settings.cursor_blink = val;
@@ -743,7 +775,7 @@ impl PreferencesWindow {
                         settings.prompt_folders,
                         fg,
                         muted,
-                        accent,
+                        (accent, accent_fg),
                         cx,
                         |val, cx| {
                             cx.global_mut::<AppState>().settings.prompt_folders = val;
@@ -947,7 +979,14 @@ impl Render for PreferencesWindow {
 
 impl PreferencesWindow {
     fn render_font_picker(&self, is_dark: bool, cx: &mut Context<Self>) -> impl IntoElement {
-        let (card_bg, fg, muted, border, accent) = card_theme(is_dark);
+        let theme = ui_theme(is_dark);
+        let (card_bg, fg, muted, border, accent) = (
+            theme.card_bg,
+            theme.fg,
+            theme.muted,
+            theme.border,
+            theme.accent,
+        );
         let current = cx.global::<AppState>().settings.font_family.clone();
         let query = self.font_search_query.trim().to_ascii_lowercase();
         let filtered: Vec<&String> = self
@@ -1076,22 +1115,109 @@ pub(crate) struct UiTheme {
     pub muted: Hsla,
     pub border: Hsla,
     pub accent: Hsla,
+    pub accent_fg: Hsla,
+}
+
+#[cfg(target_os = "macos")]
+fn rgb_u32(c: (u8, u8, u8)) -> u32 {
+    (u32::from(c.0) << 16) | (u32::from(c.1) << 8) | u32::from(c.2)
+}
+
+#[cfg(target_os = "macos")]
+fn perceived_luma(c: (u8, u8, u8)) -> f32 {
+    (0.299 * f32::from(c.0) + 0.587 * f32::from(c.1) + 0.114 * f32::from(c.2)) / 255.0
+}
+
+#[cfg(target_os = "macos")]
+fn macos_accent_rgb(is_dark: bool) -> Option<(u8, u8, u8)> {
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    use block2::RcBlock;
+    use objc2_app_kit::{
+        NSAppearance, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSColor, NSColorSpace,
+    };
+
+    let name = unsafe {
+        if is_dark {
+            NSAppearanceNameDarkAqua
+        } else {
+            NSAppearanceNameAqua
+        }
+    };
+    let result = Rc::new(Cell::new(None));
+    let read_color = {
+        let result = result.clone();
+        move || {
+            let accent = NSColor::controlAccentColor();
+            let srgb = NSColorSpace::sRGBColorSpace();
+            if let Some(rgb_color) = accent.colorUsingColorSpace(&srgb) {
+                let r = (rgb_color.redComponent().clamp(0.0, 1.0) * 255.0).round() as u8;
+                let g = (rgb_color.greenComponent().clamp(0.0, 1.0) * 255.0).round() as u8;
+                let b = (rgb_color.blueComponent().clamp(0.0, 1.0) * 255.0).round() as u8;
+                result.set(Some((r, g, b)));
+            }
+        }
+    };
+
+    if let Some(appearance) = NSAppearance::appearanceNamed(name) {
+        let block = RcBlock::new(move || {
+            read_color();
+        });
+        appearance.performAsCurrentDrawingAppearance(&block);
+    } else {
+        read_color();
+    }
+
+    result.get()
+}
+
+#[cfg(target_os = "macos")]
+pub fn observe_system_colors(tx: async_channel::Sender<()>) {
+    use std::ptr::NonNull;
+
+    use block2::RcBlock;
+    use objc2_app_kit::NSSystemColorsDidChangeNotification;
+    use objc2_foundation::{NSNotification, NSNotificationCenter, NSOperationQueue};
+
+    let center = NSNotificationCenter::defaultCenter();
+    let main_queue = NSOperationQueue::mainQueue();
+    let block = RcBlock::new(move |_: NonNull<NSNotification>| {
+        let _ = tx.try_send(());
+    });
+    let name = unsafe { NSSystemColorsDidChangeNotification };
+    let observer = unsafe {
+        center.addObserverForName_object_queue_usingBlock(Some(name), None, Some(&main_queue), &block)
+    };
+    std::mem::forget(observer);
 }
 
 pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
-    if cfg!(target_os = "macos") {
+    #[cfg(target_os = "macos")]
+    {
         let fg: Hsla = if is_dark {
             rgb(0xf5f5f7).into()
         } else {
             rgb(0x1d1d1f).into()
         };
-        let (sidebar_bg, content_bg, card_bg, input_bg, accent) = if is_dark {
+        let fallback = if is_dark {
+            (0x0a, 0x84, 0xff)
+        } else {
+            (0x00, 0x7a, 0xff)
+        };
+        let accent_tuple = macos_accent_rgb(is_dark).unwrap_or(fallback);
+        let accent: Hsla = rgb(rgb_u32(accent_tuple)).into();
+        let accent_fg: Hsla = if perceived_luma(accent_tuple) > 0.68 {
+            rgb(0x1e1e22).into()
+        } else {
+            gpui::white()
+        };
+        let (sidebar_bg, content_bg, card_bg, input_bg) = if is_dark {
             (
                 Hsla::from(rgb(0x262626)).opacity(0.68),
                 rgb(0x1e1e1e),
                 rgb(0x2c2c2e),
                 rgb(0x1c1c1e).into(),
-                rgb(0x0a84ff).into(),
             )
         } else {
             (
@@ -1099,7 +1225,6 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
                 rgb(0xf5f5f7),
                 rgb(0xffffff),
                 rgb(0xefeff1).into(),
-                rgb(0x007aff).into(),
             )
         };
         return UiTheme {
@@ -1111,44 +1236,44 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
             muted: fg.opacity(0.58),
             border: fg.opacity(if is_dark { 0.09 } else { 0.08 }),
             accent,
+            accent_fg,
         };
     }
 
-    let fg: Hsla = if is_dark {
-        rgb(0xf2f2f7).into()
-    } else {
-        rgb(0x1c1c1e).into()
-    };
-    let (sidebar_bg, content_bg, card_bg, input_bg) = if is_dark {
-        (
-            rgb(0x232328).into(),
-            rgb(0x1b1b1f),
-            rgb(0x27272d),
-            rgb(0x1b1b1f).into(),
-        )
-    } else {
-        (
-            rgb(0xebebef).into(),
-            rgb(0xf6f6f8),
-            rgb(0xffffff),
-            rgb(0xf0f0f3).into(),
-        )
-    };
-    UiTheme {
-        sidebar_bg,
-        content_bg,
-        card_bg,
-        input_bg,
-        fg,
-        muted: fg.opacity(0.6),
-        border: fg.opacity(0.11),
-        accent: rgb(0x3584e4).into(),
+    #[cfg(not(target_os = "macos"))]
+    {
+        let fg: Hsla = if is_dark {
+            rgb(0xf2f2f7).into()
+        } else {
+            rgb(0x1c1c1e).into()
+        };
+        let (sidebar_bg, content_bg, card_bg, input_bg) = if is_dark {
+            (
+                rgb(0x232328).into(),
+                rgb(0x1b1b1f),
+                rgb(0x27272d),
+                rgb(0x1b1b1f).into(),
+            )
+        } else {
+            (
+                rgb(0xebebef).into(),
+                rgb(0xf6f6f8),
+                rgb(0xffffff),
+                rgb(0xf0f0f3).into(),
+            )
+        };
+        UiTheme {
+            sidebar_bg,
+            content_bg,
+            card_bg,
+            input_bg,
+            fg,
+            muted: fg.opacity(0.6),
+            border: fg.opacity(0.11),
+            accent: rgb(0x3584e4).into(),
+            accent_fg: gpui::white(),
+        }
     }
-}
-
-fn card_theme(is_dark: bool) -> (gpui::Rgba, Hsla, Hsla, Hsla, Hsla) {
-    let t = ui_theme(is_dark);
-    (t.card_bg, t.fg, t.muted, t.border, t.accent)
 }
 
 fn input_theme(is_dark: bool) -> (Hsla, Hsla, Hsla, Hsla) {
@@ -1285,7 +1410,7 @@ fn choice_row<T: Copy + PartialEq + 'static>(
     current: T,
     fg: Hsla,
     _muted: Hsla,
-    accent: Hsla,
+    (accent, accent_fg): (Hsla, Hsla),
     cx: &mut Context<PreferencesWindow>,
     on_pick: impl Fn(T, &mut gpui::App) + Clone + 'static,
 ) -> impl IntoElement {
@@ -1315,7 +1440,7 @@ fn choice_row<T: Copy + PartialEq + 'static>(
                         .bg(if active { accent } else { fg.opacity(0.08) })
                         .when(!active, |d| d.hover(|s| s.bg(fg.opacity(0.16))))
                         .when(active, |d| d.hover(|s| s.bg(accent.opacity(0.88))))
-                        .text_color(if active { gpui::white() } else { fg })
+                        .text_color(if active { accent_fg } else { fg })
                         .child(*label)
                         .on_click(cx.listener(move |_, _, _, cx| cb(val, cx)))
                 })),

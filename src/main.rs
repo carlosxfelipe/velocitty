@@ -195,6 +195,19 @@ fn main() {
         cx.set_app_identity(APP_ID, "Velocitty");
         cx.set_global(AppState::new());
         apply_app_appearance(cx);
+        #[cfg(target_os = "macos")]
+        {
+            let (tx, rx) = async_channel::unbounded();
+            preferences::observe_system_colors(tx);
+            cx.spawn(async move |cx| {
+                while rx.recv().await.is_ok() {
+                    let _ = cx.update(|cx| {
+                        app_state::refresh_system_accent_windows(cx);
+                    });
+                }
+            })
+            .detach();
+        }
         register_keybindings(cx);
         setup_app_menus(cx);
 

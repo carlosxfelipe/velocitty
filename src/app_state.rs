@@ -173,6 +173,33 @@ pub fn notify_all_windows_settings(cx: &mut App) {
     });
 }
 
+#[cfg(target_os = "macos")]
+pub fn refresh_system_accent_windows(cx: &mut App) {
+    let (prefs, shortcuts, about) = {
+        let state = cx.global::<AppState>();
+        (
+            state.preferences_window,
+            state.shortcuts_window,
+            state.about_window,
+        )
+    };
+    if let Some(prefs) = prefs {
+        let _ = prefs.update(cx, |win, window, cx| {
+            win.sync_input_colors(
+                crate::preferences::appearance_is_dark(window.appearance()),
+                cx,
+            );
+            cx.notify();
+        });
+    }
+    if let Some(shortcuts) = shortcuts {
+        let _ = shortcuts.update(cx, |_, _, cx| cx.notify());
+    }
+    if let Some(about) = about {
+        let _ = about.update(cx, |_, _, cx| cx.notify());
+    }
+}
+
 pub fn notify_all_windows_custom_tabs(cx: &mut App) {
     cx.defer(|cx| {
         let weak_windows = {

@@ -5331,6 +5331,7 @@ dependencies = [
  "alacritty_terminal",
  "anyhow",
  "async-channel",
+ "block2 0.6.2",
  "directories",
  "gpui",
  "gpui_platform",
