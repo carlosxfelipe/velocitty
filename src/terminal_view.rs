@@ -7,18 +7,22 @@ use alacritty_terminal::selection::SelectionType;
 use alacritty_terminal::term::cell::Flags;
 use alacritty_terminal::term::{TermMode, point_to_viewport, viewport_to_point};
 use alacritty_terminal::vte::ansi::{Color as AnsiColor, CursorShape as AnsiCursorShape, NamedColor};
+#[cfg(not(target_os = "macos"))]
+use gpui::anchored;
 use gpui::{
     Bounds, ClipboardItem, Context, CursorStyle, ElementInputHandler, Entity, EntityInputHandler,
     EventEmitter, ExternalPaths, FocusHandle, Focusable, Font, FontStyle, FontWeight, Hsla,
     KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point,
     ScrollDelta, ScrollEvent, SharedString, StrikethroughStyle, TextAlign, TextRun, UTF16Selection,
-    UnderlineStyle, Window, anchored, canvas, div, fill, font, outline, prelude::*, px, svg,
+    UnderlineStyle, Window, canvas, div, fill, font, outline, prelude::*, px, svg,
 };
 use regex::Regex;
 
 use crate::config::{CursorBlink, CursorShape, ScrollbarVisibility, Settings};
 use crate::custom_tabs::{CustomTabEntry, CustomTabSnapshot};
 use crate::i18n::tr;
+#[cfg(target_os = "macos")]
+use crate::native_menu::{MenuSpecItem, show_native_menu};
 use crate::palette::{CustomColor, PaletteScheme, RgbColor};
 use crate::shell::{
     SessionKind, SessionState, classify_pty, existing_directory, format_with_tilde,
@@ -86,6 +90,7 @@ struct RenderFrame {
     ime_marked_text: Option<String>,
 }
 
+#[cfg(not(target_os = "macos"))]
 #[derive(Clone)]
 struct ContextMenuState {
     position: Point<Pixels>,
@@ -132,6 +137,7 @@ pub struct TermTab {
     last_searched: String,
     hovered_link: Option<String>,
     link_regex: Regex,
+    #[cfg(not(target_os = "macos"))]
     context_menu: Option<ContextMenuState>,
     ime_marked_text: Option<String>,
 }
@@ -266,6 +272,7 @@ impl TermTab {
             last_searched: String::new(),
             hovered_link: None,
             link_regex,
+            #[cfg(not(target_os = "macos"))]
             context_menu: None,
             ime_marked_text: None,
         };
@@ -748,6 +755,7 @@ impl TermTab {
     }
 
     fn on_key_down(&mut self, event: &KeyDownEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        #[cfg(not(target_os = "macos"))]
         if self.context_menu.is_some() {
             if event.keystroke.key == "escape" {
                 self.context_menu = None;
@@ -786,7 +794,10 @@ impl TermTab {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.context_menu = None;
+        #[cfg(not(target_os = "macos"))]
+        {
+            self.context_menu = None;
+        }
         self.focus_handle.focus(window, cx);
         let Some((term_point, side, col, row)) = self.grid_point_from_mouse(event.position) else {
             return;
@@ -832,12 +843,20 @@ impl TermTab {
             .backend
             .selection_text()
             .is_some_and(|s| !s.is_empty());
-        self.context_menu = Some(ContextMenuState {
-            position: event.position,
-            link,
-            has_selection,
-        });
-        cx.notify();
+        #[cfg(target_os = "macos")]
+        {
+            cx.stop_propagation();
+            self.open_native_context_menu(event.position, link, has_selection, window, cx);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            self.context_menu = Some(ContextMenuState {
+                position: event.position,
+                link,
+                has_selection,
+            });
+            cx.notify();
+        }
     }
 
     fn on_mouse_move(
@@ -1366,6 +1385,123 @@ impl TermTab {
             )
     }
 
+    #[cfg(target_os = "macos")]
+    fn open_native_context_menu(
+        &mut self,
+        position: Point<Pixels>,
+        link: Option<String>,
+        has_selection: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let has_last = self.last_output.is_some();
+        let mut items: Vec<MenuSpecItem<Self>> = Vec::new();
+
+        if let Some(uri) = link {
+            items.push(MenuSpecItem::action(
+                tr("Open Link"),
+                Some("arrow.up.right.square"),
+                "",
+                false,
+                false,
+                true,
+                move |this: &mut Self, _, _| {
+                    this.open_link(&uri);
+                },
+            ));
+            items.push(MenuSpecItem::Divider);
+        }
+
+        items.extend([
+            MenuSpecItem::action(
+                tr("New Tab"),
+                Some("plus.square.on.square"),
+                "t",
+                true,
+                false,
+                true,
+                |_, _, cx| {
+                    cx.emit(TermTabEvent::NewTab);
+                },
+            ),
+            MenuSpecItem::action(
+                tr("New Window"),
+                Some("macwindow.badge.plus"),
+                "n",
+                true,
+                false,
+                true,
+                |_, _, cx| {
+                    cx.emit(TermTabEvent::NewWindow);
+                },
+            ),
+            MenuSpecItem::Divider,
+            MenuSpecItem::action(
+                tr("Copy"),
+                Some("doc.on.doc"),
+                "c",
+                true,
+                false,
+                has_selection,
+                |this: &mut Self, window, cx| {
+                    this.copy_selection(cx);
+                    this.focus_handle.focus(window, cx);
+                },
+            ),
+            MenuSpecItem::action(
+                tr("Copy Last Output"),
+                Some("text.quote"),
+                "",
+                false,
+                false,
+                has_last,
+                |this: &mut Self, window, cx| {
+                    this.copy_last_output(cx);
+                    this.focus_handle.focus(window, cx);
+                },
+            ),
+            MenuSpecItem::action(
+                tr("Paste"),
+                Some("doc.on.clipboard"),
+                "v",
+                true,
+                false,
+                true,
+                |this: &mut Self, window, cx| {
+                    this.paste_clipboard(cx);
+                    this.focus_handle.focus(window, cx);
+                },
+            ),
+            MenuSpecItem::Divider,
+            MenuSpecItem::action(
+                tr("Select All"),
+                Some("checkmark.square"),
+                "a",
+                true,
+                false,
+                true,
+                |this: &mut Self, window, cx| {
+                    this.select_all(cx);
+                    this.focus_handle.focus(window, cx);
+                },
+            ),
+            MenuSpecItem::action(
+                tr("Find…"),
+                Some("magnifyingglass"),
+                "f",
+                true,
+                false,
+                true,
+                |this: &mut Self, window, cx| {
+                    this.open_search(window, cx);
+                },
+            ),
+        ]);
+
+        show_native_menu(position, false, items, window, cx);
+    }
+
+    #[cfg(not(target_os = "macos"))]
     fn render_context_menu(
         &self,
         menu: &ContextMenuState,
@@ -1673,7 +1809,7 @@ impl Render for TermTab {
         let focus_handle = self.focus_handle.clone();
         let paint_entity = entity.clone();
 
-        div()
+        let root = div()
             .id(("term-tab", self.id))
             .size_full()
             .flex()
@@ -1731,10 +1867,14 @@ impl Render for TermTab {
                         )
                     }),
             )
-            .when(self.search_open, |d| d.child(self.render_search_bar(cx)))
-            .when_some(self.context_menu.clone(), |d, menu| {
-                d.child(self.render_context_menu(&menu, cx))
-            })
+            .when(self.search_open, |d| d.child(self.render_search_bar(cx)));
+
+        #[cfg(not(target_os = "macos"))]
+        let root = root.when_some(self.context_menu.clone(), |d, menu| {
+            d.child(self.render_context_menu(&menu, cx))
+        });
+
+        root
     }
 }
 

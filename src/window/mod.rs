@@ -546,7 +546,7 @@ impl Render for TermWindow {
         };
         let border_col = self.scheme.titlebar_text.to_rgba(0.14);
 
-        div()
+        let root = div()
             .id(("term-window", self.id))
             .size_full()
             .relative()
@@ -585,10 +585,25 @@ impl Render for TermWindow {
             .on_action(cx.listener(|this, _: &ToggleOverview, window, cx| {
                 this.toggle_overview(window, cx);
             }))
-            .on_action(cx.listener(|this, _: &ToggleMainMenu, _, cx| {
-                this.menu_open = !this.menu_open;
-                this.customize = None;
-                cx.notify();
+            .on_action(cx.listener(|this, _: &ToggleMainMenu, window, cx| {
+                #[cfg(target_os = "macos")]
+                {
+                    this.menu_open = false;
+                    this.customize = None;
+                    let anchor_x = window.viewport_size().width - gpui::px(10.0);
+                    this.open_native_main_menu(
+                        gpui::point(anchor_x, gpui::px(42.0)),
+                        window,
+                        cx,
+                    );
+                }
+                #[cfg(not(target_os = "macos"))]
+                {
+                    let _ = window;
+                    this.menu_open = !this.menu_open;
+                    this.customize = None;
+                    cx.notify();
+                }
             }))
             .on_action(cx.listener(|_, _: &ToggleFullscreen, window, _| {
                 window.toggle_fullscreen();
@@ -690,8 +705,12 @@ impl Render for TermWindow {
                     .into_any_element(),
                 ViewMode::Overview => self.render_overview(cx).into_any_element(),
                 ViewMode::CustomTabs => self.render_custom_tabs_page(cx).into_any_element(),
-            })
-            .when(self.menu_open, |d| d.child(self.render_main_menu(cx)))
+            });
+
+        #[cfg(not(target_os = "macos"))]
+        let root = root.when(self.menu_open, |d| d.child(self.render_main_menu(cx)));
+
+        root
             .when_some(self.customize.as_ref(), |d, cust| {
                 d.child(self.render_customize_popover(cust, cx))
             })
