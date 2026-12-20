@@ -839,8 +839,16 @@ impl Render for PreferencesWindow {
             PrefsTab::Shell => tr("Shell"),
         };
 
-        let active_bg = fg.opacity(if is_dark { 0.12 } else { 0.07 });
-        let hover_bg = fg.opacity(if is_dark { 0.06 } else { 0.04 });
+        let active_bg = if is_dark {
+            gpui::white().opacity(0.12)
+        } else {
+            gpui::black().opacity(0.095)
+        };
+        let hover_bg = if is_dark {
+            gpui::white().opacity(0.07)
+        } else {
+            gpui::black().opacity(0.055)
+        };
         let is_fullscreen = window.is_fullscreen();
         let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
         let client_tiling = client_tiling(window);
@@ -900,7 +908,8 @@ impl Render for PreferencesWindow {
             )
             .child(
                 div()
-                    .w(sp(210.0))
+                    .w(sp(216.0))
+                    .flex_shrink_0()
                     .h_full()
                     .bg(sidebar_bg)
                     .rounded_tl(tl_r)
@@ -910,29 +919,25 @@ impl Render for PreferencesWindow {
                     .flex()
                     .flex_col()
                     .when(cfg!(target_os = "macos"), |d| {
-                        d.child(div().h(px(46.0)).w_full()).child(
-                            div()
-                                .px_3p5()
-                                .pb_1p5()
-                                .text_xs()
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .text_color(muted)
-                                .child(tr("Preferences")),
-                        )
+                        d.child(div().h(px(44.0)).w_full())
                     })
                     .when(!cfg!(target_os = "macos"), |d| {
+                        let has_left_btns = !left_win_buttons.is_empty();
                         d.child(
                             div()
-                                .h(sp(48.0))
+                                .h(if has_left_btns {
+                                    sp(44.0)
+                                } else {
+                                    sp(12.0)
+                                })
                                 .relative()
-                                .px_4()
+                                .px_3()
                                 .flex()
                                 .items_center()
-                                .gap_2()
                                 .when(is_client_decorated, |d| {
                                     d.child(render_csd_drag_layer("prefs-sidebar-drag-bg"))
                                 })
-                                .when(!left_win_buttons.is_empty(), |d| {
+                                .when(has_left_btns, |d| {
                                     d.child(
                                         div()
                                             .relative()
@@ -941,60 +946,70 @@ impl Render for PreferencesWindow {
                                             .gap_0p5()
                                             .children(left_win_buttons),
                                     )
-                                })
-                                .child(
-                                    div()
-                                        .relative()
-                                        .font_weight(gpui::FontWeight::SEMIBOLD)
-                                        .text_base()
-                                        .child(tr("Preferences")),
-                                ),
+                                }),
                         )
                     })
                     .child(
                         div()
-                            .px_2p5()
+                            .mt_1()
+                            .mb_1()
+                            .px_4()
+                            .text_xs()
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .text_color(muted)
+                            .child(tr("Preferences")),
+                    )
+                    .child(
+                        div()
+                            .id("prefs-sidebar-scroll")
+                            .flex_1()
+                            .overflow_y_scroll()
+                            .pb_3()
                             .flex()
                             .flex_col()
-                            .gap_0p5()
+                            .gap(sp(2.0))
                             .children(nav_items.into_iter().map(|(tab, icon, label)| {
                                 let active = self.active_tab == tab;
+                                let icon_color = if active { fg } else { fg.opacity(0.82) };
                                 div()
                                     .id(("prefs-nav", tab as usize))
+                                    .mx_2()
                                     .px_2p5()
-                                    .h(sp(30.0))
-                                    .rounded(sp(7.0))
+                                    .py(sp(6.0))
+                                    .rounded_md()
+                                    .border_1()
+                                    .border_color(gpui::transparent_black())
                                     .cursor_pointer()
                                     .flex()
                                     .items_center()
                                     .gap_2p5()
-                                    .text_sm()
                                     .bg(if active {
                                         active_bg
                                     } else {
                                         gpui::transparent_black()
                                     })
                                     .hover(move |s| {
-                                        if active {
-                                            s.bg(active_bg)
-                                        } else {
-                                            s.bg(hover_bg)
-                                        }
-                                    })
-                                    .text_color(if active { fg } else { fg.opacity(0.78) })
-                                    .font_weight(if active {
-                                        gpui::FontWeight::MEDIUM
-                                    } else {
-                                        gpui::FontWeight::NORMAL
+                                        s.bg(if active { active_bg } else { hover_bg })
                                     })
                                     .child(
                                         svg()
                                             .path(icon)
                                             .size(sp(15.0))
                                             .flex_shrink_0()
-                                            .text_color(if active { fg } else { muted }),
+                                            .text_color(icon_color),
                                     )
-                                    .child(label)
+                                    .child(
+                                        div()
+                                            .text_sm()
+                                            .font_weight(if active {
+                                                gpui::FontWeight::SEMIBOLD
+                                            } else {
+                                                gpui::FontWeight::NORMAL
+                                            })
+                                            .text_color(if active { fg } else { fg.opacity(0.88) })
+                                            .truncate()
+                                            .child(label),
+                                    )
                                     .on_click(cx.listener(move |this, _, _, cx| {
                                         this.active_tab = tab;
                                         cx.notify();
@@ -1016,7 +1031,7 @@ impl Render for PreferencesWindow {
                             .h(if cfg!(target_os = "macos") {
                                 px(46.0).into()
                             } else {
-                                gpui::Length::from(sp(48.0))
+                                gpui::Length::from(sp(46.0))
                             })
                             .relative()
                             .pl_6()
@@ -1444,23 +1459,23 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
     #[cfg(not(target_os = "macos"))]
     {
         let fg: Hsla = if is_dark {
-            rgb(0xf2f2f7).into()
+            rgb(0xf3f3f5).into()
         } else {
-            rgb(0x1c1c1e).into()
+            rgb(0x2e2e32).into()
         };
         let (sidebar_bg, content_bg, card_bg, input_bg) = if is_dark {
             (
-                rgb(0x232328).into(),
-                rgb(0x1b1b1f),
-                rgb(0x27272d),
-                rgb(0x1b1b1f).into(),
+                rgb(0x28282c).into(),
+                rgb(0x1e1e22),
+                rgb(0x2c2c32),
+                rgb(0x1e1e22).into(),
             )
         } else {
             (
-                rgb(0xebebef).into(),
-                rgb(0xf6f6f8),
+                rgb(0xf2f2f4).into(),
+                rgb(0xfafafb),
                 rgb(0xffffff),
-                rgb(0xf0f0f3).into(),
+                rgb(0xf2f2f4).into(),
             )
         };
         UiTheme {
