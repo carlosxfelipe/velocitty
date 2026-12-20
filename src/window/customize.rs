@@ -1,6 +1,6 @@
-use gpui::{Context, Entity, MouseButton, Window, div, prelude::*, px, svg};
+use gpui::{Context, Entity, MouseButton, Window, div, prelude::*, svg};
 
-use crate::app_state::{AppState, notify_all_windows_custom_tabs};
+use crate::app_state::{AppState, notify_all_windows_custom_tabs, sp};
 use crate::i18n::tr;
 use crate::palette::CustomColor;
 use crate::text_input::TextInput;
@@ -190,9 +190,9 @@ impl TermWindow {
         div()
             .id("customize-popover")
             .absolute()
-            .top(px(74.0))
-            .left(px(16.0))
-            .w(px(290.0))
+            .top(sp(74.0))
+            .left(sp(16.0))
+            .w(sp(290.0))
             .p_3()
             .rounded_lg()
             .bg(bg)
@@ -213,8 +213,8 @@ impl TermWindow {
                     .child(
                         div()
                             .id("cust-color-none")
-                            .w(px(24.0))
-                            .h(px(24.0))
+                            .w(sp(24.0))
+                            .h(sp(24.0))
                             .rounded_full()
                             .cursor_pointer()
                             .bg(fg.opacity(0.10))
@@ -227,7 +227,7 @@ impl TermWindow {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .child(svg().path("icons/close.svg").size(px(11.0)).text_color(fg))
+                            .child(svg().path("icons/close.svg").size(sp(11.0)).text_color(fg))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if let Some(t) =
                                     this.tabs.iter().find(|t| t.read(cx).id == tab_id).cloned()
@@ -244,8 +244,8 @@ impl TermWindow {
                         let selected = active_color == Some(color);
                         div()
                             .id(("cust-swatch", i))
-                            .w(px(24.0))
-                            .h(px(24.0))
+                            .w(sp(24.0))
+                            .h(sp(24.0))
                             .rounded_full()
                             .cursor_pointer()
                             .bg(swatch.to_hsla())
@@ -266,7 +266,7 @@ impl TermWindow {
                             }))
                     })),
             )
-            .child(div().h(px(1.0)).bg(border))
+            .child(div().h(gpui::px(1.0)).bg(border))
             .child(
                 div()
                     .flex()
@@ -288,16 +288,16 @@ impl TermWindow {
                     .child(
                         div()
                             .id("cust-startup-switch")
-                            .w(px(38.0))
-                            .h(px(20.0))
-                            .p(px(2.0))
+                            .w(sp(38.0))
+                            .h(sp(20.0))
+                            .p(sp(2.0))
                             .rounded_full()
                             .cursor_pointer()
                             .bg(if startup { accent } else { fg.opacity(0.20) })
                             .flex()
                             .items_center()
                             .when(startup, |d| d.justify_end())
-                            .child(div().w(px(16.0)).h(px(16.0)).rounded_full().bg(gpui::white()))
+                            .child(div().w(sp(16.0)).h(sp(16.0)).rounded_full().bg(gpui::white()))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if let Some(t) =
                                     this.tabs.iter().find(|t| t.read(cx).id == tab_id).cloned()

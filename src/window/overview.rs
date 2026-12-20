@@ -1,4 +1,6 @@
-use gpui::{Context, MouseButton, Window, div, font, prelude::*, px, svg};
+use gpui::{Context, MouseButton, Window, div, font, prelude::*, rems, svg};
+
+use crate::app_state::sp;
 
 use super::{TermWindow, ViewMode};
 
@@ -46,8 +48,8 @@ impl TermWindow {
 
                         div()
                             .id(("overview-card", tab_id))
-                            .w(px(270.0))
-                            .h(px(185.0))
+                            .w(sp(270.0))
+                            .h(sp(185.0))
                             .rounded_lg()
                             .overflow_hidden()
                             .relative()
@@ -100,8 +102,8 @@ impl TermWindow {
                                     .child(
                                         div()
                                             .id(("ov-close", tab_id))
-                                            .w(px(20.0))
-                                            .h(px(20.0))
+                                            .w(sp(20.0))
+                                            .h(sp(20.0))
                                             .rounded_full()
                                             .bg(card_fg.opacity(0.15))
                                             .hover(|s| s.bg(card_fg.opacity(0.30)))
@@ -111,7 +113,7 @@ impl TermWindow {
                                             .child(
                                                 svg()
                                                     .path("icons/close.svg")
-                                                    .size(px(10.0))
+                                                    .size(sp(10.0))
                                                     .text_color(card_fg),
                                             )
                                             .on_click(cx.listener(move |this, _, window, cx| {
@@ -127,7 +129,7 @@ impl TermWindow {
                                     .p_2p5()
                                     .overflow_hidden()
                                     .font(mono.clone())
-                                    .text_size(px(10.0))
+                                    .text_size(rems(10.0 / 16.0))
                                     .text_color(card_fg.opacity(0.85))
                                     .child(preview),
                             )

@@ -7,6 +7,8 @@ use gpui::{
     Window, canvas, div, fill, font, point, prelude::*, px,
 };
 
+use crate::app_state::{sp, ui_scale};
+
 pub struct TextInput {
     pub focus_handle: FocusHandle,
     pub text: String,
@@ -607,7 +609,7 @@ impl Render for TextInput {
             .on_mouse_move(cx.listener(Self::on_mouse_move))
             .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .cursor_text()
-            .h(px(30.0))
+            .h(sp(30.0))
             .px_2p5()
             .flex()
             .items_center()
@@ -619,7 +621,7 @@ impl Render for TextInput {
             .child(
                 canvas(
                     move |bounds, window, cx| {
-                        let font_size = px(13.0);
+                        let font_size = window.rem_size() * (13.0 / 16.0);
                         let mut runs = Vec::new();
                         if !is_placeholder
                             && let Some(marked) = marked_range.as_ref()
@@ -686,7 +688,8 @@ impl Render for TextInput {
                             ElementInputHandler::new(bounds, paint_entity.clone()),
                             cx,
                         );
-                        let line_height = px(18.0);
+                        let scale = ui_scale(window);
+                        let line_height = px(18.0 * scale);
                         let origin = Point::new(
                             bounds.left(),
                             bounds.top() + (bounds.size.height - line_height) * 0.5,
@@ -719,7 +722,7 @@ impl Render for TextInput {
                             window.paint_quad(fill(
                                 Bounds::new(
                                     Point::new(origin.x + cursor_x, origin.y + px(1.0)),
-                                    gpui::size(px(1.5), line_height - px(2.0)),
+                                    gpui::size(px(1.5 * scale), line_height - px(2.0)),
                                 ),
                                 cursor_color,
                             ));

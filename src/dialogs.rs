@@ -1,8 +1,8 @@
 use gpui::{
     Context, FocusHandle, Focusable, KeyDownEvent, Window, WindowAppearance, div, img, prelude::*,
-    px,
 };
 
+use crate::app_state::sp;
 use crate::i18n::tr;
 use crate::preferences::ui_theme;
 
@@ -233,7 +233,7 @@ impl Render for AboutWindow {
             .gap_3()
             .child(
                 img("icons/velocitty.svg")
-                    .size(px(72.0)),
+                    .size(sp(72.0)),
             )
             .child(
                 div()

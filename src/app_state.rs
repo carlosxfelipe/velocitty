@@ -147,6 +147,58 @@ pub fn apply_app_appearance(cx: &mut App) {
     cx.set_window_appearance(target);
 }
 
+/// Converts a design-pixel value (at 16px base rem) into `Rems` so the entire UI
+/// scales uniformly when `window.rem_size()` changes for accessibility text scaling.
+#[inline]
+pub fn sp(px_val: f32) -> gpui::Rems {
+    gpui::rems(px_val / 16.0)
+}
+
+#[inline]
+pub fn ui_scale(window: &gpui::Window) -> f32 {
+    f32::from(window.rem_size()) / 16.0
+}
+
+pub fn apply_window_text_scale(window: &mut gpui::Window, _cx: &App) {
+    #[cfg(target_os = "linux")]
+    {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+
+        let is_wayland = matches!(
+            window.window_handle().map(|h| h.as_raw()),
+            Ok(RawWindowHandle::Wayland(_))
+        );
+        let current = crate::preferences::current_system_text_scale_factor();
+        let factor = if is_wayland {
+            current
+        } else {
+            let baseline = if std::env::var_os("GPUI_X11_SCALE_FACTOR")
+                .is_some_and(|v| !v.is_empty())
+            {
+                1.0
+            } else {
+                crate::preferences::initial_text_scale_factor()
+            };
+            (current / baseline).clamp(0.4, 3.0)
+        };
+        let target_rem = 16.0 * factor;
+        if (f32::from(window.rem_size()) - target_rem).abs() > 0.01 {
+            window.set_rem_size(px(target_rem));
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = window;
+}
+
+pub fn refresh_all_windows_text_scale(cx: &mut App) {
+    for handle in cx.windows() {
+        let _ = handle.update(cx, |_, window, cx| {
+            apply_window_text_scale(window, cx);
+            window.refresh();
+        });
+    }
+}
+
 pub fn notify_all_windows_settings(cx: &mut App) {
     apply_app_appearance(cx);
     cx.global_mut::<AppState>().settings.save();
@@ -264,6 +316,7 @@ pub fn open_preferences_window(cx: &mut App) {
         },
         |window, cx| {
             window.set_window_title(tr("Preferences"));
+            apply_window_text_scale(window, cx);
             cx.new(|cx| crate::preferences::PreferencesWindow::new(window, cx))
         },
     );
@@ -297,6 +350,7 @@ pub fn open_shortcuts_window(cx: &mut App) {
         },
         |window, cx| {
             window.set_window_title(tr("Keyboard Shortcuts"));
+            apply_window_text_scale(window, cx);
             cx.new(|cx| crate::dialogs::ShortcutsWindow::new(window, cx))
         },
     );
@@ -330,6 +384,7 @@ pub fn open_about_window(cx: &mut App) {
         },
         |window, cx| {
             window.set_window_title(tr("About"));
+            apply_window_text_scale(window, cx);
             cx.new(|cx| crate::dialogs::AboutWindow::new(window, cx))
         },
     );
@@ -383,6 +438,7 @@ pub fn spawn_new_window(
     cx.open_window(
         options,
         move |window, cx| {
+            apply_window_text_scale(window, cx);
             let entity = cx.new(|cx| {
                 let mut win = TermWindow::new(win_id, window, cx);
                 win.open_initial_tab(command, cwd, title, window, cx);

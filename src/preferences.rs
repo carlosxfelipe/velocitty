@@ -1,9 +1,9 @@
 use gpui::{
     Context, Entity, FocusHandle, Focusable, Hsla, KeyDownEvent, MouseButton, SharedString,
-    Window, WindowAppearance, div, font, prelude::*, px, rgb, svg,
+    Window, WindowAppearance, div, font, prelude::*, px, rems, rgb, svg,
 };
 
-use crate::app_state::{AppState, notify_all_windows_settings};
+use crate::app_state::{AppState, notify_all_windows_settings, sp};
 use crate::config::{ColorScheme, CursorBlink, CursorShape, LaunchAction, ScrollbarVisibility};
 use crate::i18n::tr;
 use crate::palette::{CustomColor, Palette, PaletteScheme};
@@ -240,8 +240,8 @@ impl PreferencesWindow {
                                     .child(
                                         div()
                                             .id("font-dropdown-btn")
-                                            .w(px(240.0))
-                                            .h(px(30.0))
+                                            .w(sp(240.0))
+                                            .h(sp(30.0))
                                             .px_2p5()
                                             .rounded_md()
                                             .bg(fg.opacity(0.08))
@@ -267,7 +267,7 @@ impl PreferencesWindow {
                                             .child(
                                                 svg()
                                                     .path("icons/down.svg")
-                                                    .size(px(12.0))
+                                                    .size(sp(12.0))
                                                     .text_color(muted),
                                             )
                                             .on_click(cx.listener(|this, _, window, cx| {
@@ -713,7 +713,7 @@ impl PreferencesWindow {
                                             .child(tr("Command to run at start")),
                                     ),
                             )
-                            .child(div().w(px(240.0)).child(self.startup_cmd_input.clone())),
+                            .child(div().w(sp(240.0)).child(self.startup_cmd_input.clone())),
                     ),
             )
             .child(section_header(tr("Prompt"), muted))
@@ -851,7 +851,7 @@ impl Render for PreferencesWindow {
             )
             .child(
                 div()
-                    .w(px(210.0))
+                    .w(sp(210.0))
                     .h_full()
                     .bg(sidebar_bg)
                     .border_r_1()
@@ -890,8 +890,8 @@ impl Render for PreferencesWindow {
                                 div()
                                     .id(("prefs-nav", tab as usize))
                                     .px_2p5()
-                                    .h(px(30.0))
-                                    .rounded(px(7.0))
+                                    .h(sp(30.0))
+                                    .rounded(sp(7.0))
                                     .cursor_pointer()
                                     .flex()
                                     .items_center()
@@ -918,7 +918,7 @@ impl Render for PreferencesWindow {
                                     .child(
                                         svg()
                                             .path(icon)
-                                            .size(px(15.0))
+                                            .size(sp(15.0))
                                             .flex_shrink_0()
                                             .text_color(if active { fg } else { muted }),
                                     )
@@ -939,7 +939,11 @@ impl Render for PreferencesWindow {
                     .flex_col()
                     .child(
                         div()
-                            .h(px(if cfg!(target_os = "macos") { 46.0 } else { 48.0 }))
+                            .h(if cfg!(target_os = "macos") {
+                                px(46.0).into()
+                            } else {
+                                gpui::Length::from(sp(48.0))
+                            })
                             .px_6()
                             .flex()
                             .items_center()
@@ -999,10 +1003,10 @@ impl PreferencesWindow {
         div()
             .id("font-picker-popover")
             .absolute()
-            .right(px(24.0))
-            .bottom(px(56.0))
-            .w(px(300.0))
-            .h(px(320.0))
+            .right(sp(24.0))
+            .bottom(sp(56.0))
+            .w(sp(300.0))
+            .h(sp(320.0))
             .p_2p5()
             .rounded_xl()
             .bg(card_bg)
@@ -1172,8 +1176,65 @@ fn macos_accent_rgb(is_dark: bool) -> Option<(u8, u8, u8)> {
     result.get()
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
+pub enum SystemAppearanceEvent {
+    AccentColorChanged,
+    TextScaleChanged,
+}
+
+#[cfg(target_os = "linux")]
+static INITIAL_TEXT_SCALE: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
+
+#[cfg(target_os = "linux")]
+static TEXT_SCALE_CACHE: parking_lot::RwLock<Option<f32>> = parking_lot::RwLock::new(None);
+
+#[cfg(target_os = "linux")]
+pub fn parse_text_scale_factor(raw: &str) -> Option<f32> {
+    let val: f64 = raw.trim().parse().ok()?;
+    if !val.is_finite() || val <= 0.0 {
+        return None;
+    }
+    Some((val as f32).clamp(0.5, 3.0))
+}
+
+#[cfg(target_os = "linux")]
+fn query_system_text_scale_factor() -> Option<f32> {
+    let out = std::process::Command::new("gsettings")
+        .args(["get", "org.gnome.desktop.interface", "text-scaling-factor"])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let raw = String::from_utf8_lossy(&out.stdout);
+    parse_text_scale_factor(&raw)
+}
+
+#[cfg(target_os = "linux")]
+pub fn initial_text_scale_factor() -> f32 {
+    *INITIAL_TEXT_SCALE.get_or_init(|| query_system_text_scale_factor().unwrap_or(1.0))
+}
+
+#[cfg(target_os = "linux")]
+pub fn current_system_text_scale_factor() -> f32 {
+    if let Some(cached) = *TEXT_SCALE_CACHE.read() {
+        return cached;
+    }
+    let scale = initial_text_scale_factor();
+    *TEXT_SCALE_CACHE.write() = Some(scale);
+    scale
+}
+
+#[cfg(target_os = "linux")]
+pub fn set_cached_text_scale_factor(scale: f32) {
+    if scale.is_finite() && scale > 0.0 {
+        *TEXT_SCALE_CACHE.write() = Some(scale.clamp(0.5, 3.0));
+    }
+}
+
 #[cfg(target_os = "macos")]
-pub fn observe_system_colors(tx: async_channel::Sender<()>) {
+pub fn observe_system_colors(tx: async_channel::Sender<SystemAppearanceEvent>) {
     use std::ptr::NonNull;
 
     use block2::RcBlock;
@@ -1183,7 +1244,7 @@ pub fn observe_system_colors(tx: async_channel::Sender<()>) {
     let center = NSNotificationCenter::defaultCenter();
     let main_queue = NSOperationQueue::mainQueue();
     let block = RcBlock::new(move |_: NonNull<NSNotification>| {
-        let _ = tx.try_send(());
+        let _ = tx.try_send(SystemAppearanceEvent::AccentColorChanged);
     });
     let name = unsafe { NSSystemColorsDidChangeNotification };
     let observer = unsafe {
@@ -1191,6 +1252,49 @@ pub fn observe_system_colors(tx: async_channel::Sender<()>) {
     };
     std::mem::forget(observer);
 }
+
+#[cfg(target_os = "linux")]
+pub fn observe_system_colors(tx: async_channel::Sender<SystemAppearanceEvent>) {
+    use std::io::{BufRead, BufReader};
+    use std::process::{Command, Stdio};
+
+    // Capture the baseline Xft.dpi / text-scaling-factor before any live changes happen.
+    let _ = initial_text_scale_factor();
+
+    std::thread::spawn(move || {
+        let Ok(mut child) = Command::new("gsettings")
+            .args(["monitor", "org.gnome.desktop.interface"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+        else {
+            return;
+        };
+        let Some(stdout) = child.stdout.take() else {
+            return;
+        };
+        let reader = BufReader::new(stdout);
+        for line in reader.lines() {
+            let Ok(line) = line else {
+                break;
+            };
+            if let Some(rest) = line.trim().strip_prefix("text-scaling-factor:")
+                && let Some(scale) = parse_text_scale_factor(rest)
+            {
+                set_cached_text_scale_factor(scale);
+                if tx.try_send(SystemAppearanceEvent::TextScaleChanged).is_err() {
+                    break;
+                }
+            }
+        }
+        let _ = child.kill();
+        let _ = child.wait();
+    });
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+pub fn observe_system_colors(_tx: async_channel::Sender<SystemAppearanceEvent>) {}
 
 pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
     #[cfg(target_os = "macos")]
@@ -1319,9 +1423,9 @@ fn switch_row(
         .child(
             div()
                 .id(id)
-                .w(px(40.0))
-                .h(px(22.0))
-                .p(px(2.0))
+                .w(sp(40.0))
+                .h(sp(22.0))
+                .p(sp(2.0))
                 .rounded_full()
                 .cursor_pointer()
                 .bg(if value { accent } else { fg.opacity(0.20) })
@@ -1330,7 +1434,7 @@ fn switch_row(
                 .flex()
                 .items_center()
                 .when(value, |d| d.justify_end())
-                .child(div().w(px(18.0)).h(px(18.0)).rounded_full().bg(gpui::white()))
+                .child(div().w(sp(18.0)).h(sp(18.0)).rounded_full().bg(gpui::white()))
                 .on_click(cx.listener(move |_, _, _, cx| {
                     on_toggle(!value, cx);
                 })),
@@ -1363,8 +1467,8 @@ fn stepper_row(
                 .child(
                     div()
                         .id((id, 0u64))
-                        .w(px(24.0))
-                        .h(px(24.0))
+                        .w(sp(24.0))
+                        .h(sp(24.0))
                         .rounded_md()
                         .bg(fg.opacity(0.08))
                         .hover(|s| s.bg(fg.opacity(0.16)))
@@ -1378,7 +1482,7 @@ fn stepper_row(
                 )
                 .child(
                     div()
-                        .min_w(px(64.0))
+                        .min_w(sp(64.0))
                         .text_center()
                         .text_xs()
                         .text_color(muted)
@@ -1387,8 +1491,8 @@ fn stepper_row(
                 .child(
                     div()
                         .id((id, 1u64))
-                        .w(px(24.0))
-                        .h(px(24.0))
+                        .w(sp(24.0))
+                        .h(sp(24.0))
                         .rounded_md()
                         .bg(fg.opacity(0.08))
                         .hover(|s| s.bg(fg.opacity(0.16)))
@@ -1490,7 +1594,7 @@ fn render_palette_card(
         .child(
             div()
                 .w_full()
-                .h(px(112.0))
+                .h(sp(112.0))
                 .p_2()
                 .rounded_md()
                 .bg(bg)
@@ -1503,18 +1607,18 @@ fn render_palette_card(
                         .justify_end()
                         .items_center()
                         .gap_1()
-                        .child(div().w(px(9.0)).h(px(5.0)).bg(remote))
-                        .child(div().w(px(9.0)).h(px(5.0)).mr_1().bg(admin))
+                        .child(div().w(sp(9.0)).h(sp(5.0)).bg(remote))
+                        .child(div().w(sp(9.0)).h(sp(5.0)).mr_1().bg(admin))
                         .children(CustomColor::ALL.iter().map(|c| {
                             let (col, _) = scheme.custom_color(*c);
-                            div().w(px(9.0)).h(px(5.0)).bg(col.to_hsla())
+                            div().w(sp(9.0)).h(sp(5.0)).bg(col.to_hsla())
                         })),
                 )
                 .child(
                     div()
                         .font(mono)
-                        .text_size(px(10.0))
-                        .line_height(px(13.0))
+                        .text_size(rems(10.0 / 16.0))
+                        .line_height(rems(13.0 / 16.0))
                         .flex()
                         .flex_col()
                         .child(
@@ -1552,7 +1656,7 @@ fn render_palette_card(
                                 .flex()
                                 .gap_1()
                                 .children((0..8).map(|i| {
-                                    div().w(px(12.0)).h(px(12.0)).bg(scheme.ansi[i].to_hsla())
+                                    div().w(sp(12.0)).h(sp(12.0)).bg(scheme.ansi[i].to_hsla())
                                 })),
                         )
                         .child(
@@ -1560,7 +1664,7 @@ fn render_palette_card(
                                 .flex()
                                 .gap_1()
                                 .children((8..16).map(|i| {
-                                    div().w(px(12.0)).h(px(12.0)).bg(scheme.ansi[i].to_hsla())
+                                    div().w(sp(12.0)).h(sp(12.0)).bg(scheme.ansi[i].to_hsla())
                                 })),
                         ),
                 ),
@@ -1572,4 +1676,21 @@ fn render_palette_card(
                 .text_color(fg)
                 .child(display_name),
         )
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::parse_text_scale_factor;
+
+    #[test]
+    fn text_scale_factor_parsing_validates_and_clamps() {
+        assert_eq!(parse_text_scale_factor("1.0\n"), Some(1.0));
+        assert_eq!(parse_text_scale_factor(" 1.25 "), Some(1.25));
+        assert_eq!(parse_text_scale_factor("0.1"), Some(0.5));
+        assert_eq!(parse_text_scale_factor("8.0"), Some(3.0));
+        assert_eq!(parse_text_scale_factor("0.0"), None);
+        assert_eq!(parse_text_scale_factor("-1.5"), None);
+        assert_eq!(parse_text_scale_factor("NaN"), None);
+        assert_eq!(parse_text_scale_factor("abc"), None);
+    }
 }

@@ -1,8 +1,10 @@
 #[cfg(not(target_os = "macos"))]
-use gpui::{Context, MouseButton, div, prelude::*, px, svg};
+use gpui::{Context, MouseButton, div, prelude::*, px, rems, svg};
 #[cfg(target_os = "macos")]
 use gpui::{Context, Pixels, Point, Window};
 
+#[cfg(not(target_os = "macos"))]
+use crate::app_state::sp;
 use crate::app_state::{
     AppState, notify_all_windows_settings, open_about_window, open_preferences_window,
     open_shortcuts_window, spawn_new_window,
@@ -195,7 +197,7 @@ impl TermWindow {
                 .justify_between()
                 .gap_3()
                 .hover(move |s| s.bg(hover_bg))
-                .child(div().text_size(px(13.0)).text_color(fg).child(label))
+                .child(div().text_size(rems(13.0 / 16.0)).text_color(fg).child(label))
                 .when_some(shortcut, |d, sc| {
                     d.child(div().text_xs().text_color(muted).child(sc))
                 })
@@ -204,9 +206,9 @@ impl TermWindow {
         div()
             .id("main-menu-popover")
             .absolute()
-            .top(px(42.0))
-            .right(px(10.0))
-            .w(px(if is_mac { 236.0 } else { 258.0 }))
+            .top(sp(42.0))
+            .right(sp(10.0))
+            .w(sp(if is_mac { 236.0 } else { 258.0 }))
             .p_2()
             .rounded_xl()
             .bg(bg)
@@ -250,7 +252,7 @@ impl TermWindow {
                                 .justify_center()
                                 .when(active, |d| d.bg(active_bg).shadow_sm())
                                 .when(!active, |d| d.hover(|s| s.bg(hover_bg)))
-                                .child(svg().path(icon).size(px(14.0)).text_color(icon_col))
+                                .child(svg().path(icon).size(sp(14.0)).text_color(icon_col))
                                 .on_click(cx.listener(move |_, _, _, cx| {
                                     cx.global_mut::<AppState>().settings.color_scheme = mode;
                                     notify_all_windows_settings(cx);
@@ -270,7 +272,7 @@ impl TermWindow {
                     .child(
                         div()
                             .id("menu-zoom-out")
-                            .w(px(36.0))
+                            .w(sp(36.0))
                             .py_1()
                             .rounded_md()
                             .hover(|s| s.bg(hover_bg))
@@ -300,7 +302,7 @@ impl TermWindow {
                     .child(
                         div()
                             .id("menu-zoom-in")
-                            .w(px(36.0))
+                            .w(sp(36.0))
                             .py_1()
                             .rounded_md()
                             .hover(|s| s.bg(hover_bg))

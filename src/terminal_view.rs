@@ -18,6 +18,7 @@ use gpui::{
 };
 use regex::Regex;
 
+use crate::app_state::{sp, ui_scale};
 use crate::config::{CursorBlink, CursorShape, ScrollbarVisibility, Settings};
 use crate::custom_tabs::{CustomTabEntry, CustomTabSnapshot};
 use crate::i18n::tr;
@@ -1048,8 +1049,9 @@ impl TermTab {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> RenderFrame {
+        let scale = ui_scale(window);
         let font_family: SharedString = self.settings.effective_font_family().to_string().into();
-        let font_size = px(self.settings.effective_font_size());
+        let font_size = px(self.settings.effective_font_size() * scale);
         let regular_font = font(font_family.clone());
         let text_system = window.text_system().clone();
         let font_id = text_system.resolve_font(&regular_font);
@@ -1058,10 +1060,10 @@ impl TermTab {
             .advance(font_id, font_size, 'M')
             .map(|s| s.width)
             .unwrap_or_else(|_| font_size * 0.6);
-        let cell_width = (raw_width * self.settings.column_spacing).max(px(4.0));
+        let cell_width = (raw_width * self.settings.column_spacing).max(px(4.0 * scale));
         let line_height = (font_size * 1.35 * self.settings.line_spacing)
             .ceil()
-            .max(px(10.0));
+            .max(px(10.0 * scale));
 
         let cols = ((bounds.size.width / cell_width).floor() as i32).clamp(2, 400) as u16;
         let rows = ((bounds.size.height / line_height).floor() as i32).clamp(1, 200) as u16;
@@ -1280,8 +1282,8 @@ impl TermTab {
             .child(
                 div()
                     .id("search-prev")
-                    .w(px(26.0))
-                    .h(px(26.0))
+                    .w(sp(26.0))
+                    .h(sp(26.0))
                     .rounded_sm()
                     .bg(idle_bg)
                     .hover(|s| s.bg(active_bg))
@@ -1289,7 +1291,7 @@ impl TermTab {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(svg().path("icons/up.svg").size(px(13.0)).text_color(tf))
+                    .child(svg().path("icons/up.svg").size(sp(13.0)).text_color(tf))
                     .on_click(cx.listener(|this, _, _, cx| {
                         let q = this.search_input.read(cx).text.clone();
                         this.perform_search(&q, true, cx);
@@ -1298,8 +1300,8 @@ impl TermTab {
             .child(
                 div()
                     .id("search-next")
-                    .w(px(26.0))
-                    .h(px(26.0))
+                    .w(sp(26.0))
+                    .h(sp(26.0))
                     .rounded_sm()
                     .bg(idle_bg)
                     .hover(|s| s.bg(active_bg))
@@ -1307,7 +1309,7 @@ impl TermTab {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(svg().path("icons/down.svg").size(px(13.0)).text_color(tf))
+                    .child(svg().path("icons/down.svg").size(sp(13.0)).text_color(tf))
                     .on_click(cx.listener(|this, _, _, cx| {
                         let q = this.search_input.read(cx).text.clone();
                         this.perform_search(&q, false, cx);
@@ -1370,15 +1372,15 @@ impl TermTab {
             .child(
                 div()
                     .id("search-close")
-                    .w(px(24.0))
-                    .h(px(24.0))
+                    .w(sp(24.0))
+                    .h(sp(24.0))
                     .rounded_full()
                     .hover(|s| s.bg(idle_bg))
                     .cursor_pointer()
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(svg().path("icons/close.svg").size(px(12.0)).text_color(tf))
+                    .child(svg().path("icons/close.svg").size(sp(12.0)).text_color(tf))
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.close_search(window, cx);
                     })),
@@ -1529,7 +1531,7 @@ impl TermTab {
         let link = menu.link.clone();
 
         let menu_box = div()
-            .w(px(195.0))
+            .w(sp(195.0))
             .p_1()
             .rounded_md()
             .bg(bg)
@@ -1823,7 +1825,7 @@ impl Render for TermTab {
                     .w_full()
                     .min_h_0()
                     .relative()
-                    .p(px(TERMINAL_MARGIN))
+                    .p(sp(TERMINAL_MARGIN))
                     .track_focus(&self.focus_handle)
                     .cursor(cursor_style)
                     .on_key_down(cx.listener(Self::on_key_down))
@@ -1853,8 +1855,8 @@ impl Render for TermTab {
                         d.child(
                             div()
                                 .absolute()
-                                .right(px(24.0))
-                                .bottom(px(18.0))
+                                .right(sp(24.0))
+                                .bottom(sp(18.0))
                                 .px_2p5()
                                 .py_1()
                                 .rounded_lg()
@@ -2023,15 +2025,16 @@ fn paint_terminal_frame(
         ScrollbarVisibility::System => frame.display_offset > 0,
     };
     if show_sb && frame.history_size > 0 {
+        let scale = ui_scale(window);
         let total = (frame.history_size + frame.rows) as f32;
         let view_frac = (frame.rows as f32 / total).clamp(0.05, 1.0);
         let top_frac = ((frame.history_size - frame.display_offset) as f32 / total).clamp(0.0, 1.0);
         let track_h = bounds.size.height;
-        let thumb_h = (track_h * view_frac).max(px(20.0));
+        let thumb_h = (track_h * view_frac).max(px(20.0 * scale));
         let thumb_y = bounds.top() + (track_h - thumb_h) * (top_frac / (1.0 - view_frac).max(0.01));
         let sb_rect = Bounds::new(
-            Point::new(bounds.right() - px(6.0), thumb_y),
-            gpui::size(px(4.0), thumb_h),
+            Point::new(bounds.right() - px(6.0 * scale), thumb_y),
+            gpui::size(px(4.0 * scale), thumb_h),
         );
         window.paint_quad(fill(sb_rect, frame.fg_color.opacity(0.32)));
     }

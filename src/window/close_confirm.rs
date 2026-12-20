@@ -1,6 +1,9 @@
 #[cfg(not(target_os = "macos"))]
-use gpui::{MouseButton, div, prelude::*, px};
+use gpui::{MouseButton, div, prelude::*};
 use gpui::{Context, Window};
+
+#[cfg(not(target_os = "macos"))]
+use crate::app_state::sp;
 
 use crate::i18n::tr;
 use crate::shell::SessionKind;
@@ -223,7 +226,7 @@ impl TermWindow {
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(
                 div()
-                    .w(px(380.0))
+                    .w(sp(380.0))
                     .p_5()
                     .rounded_xl()
                     .bg(bg)
@@ -268,7 +271,7 @@ impl TermWindow {
                                         .items_center()
                                         .gap_2()
                                         .when(pos > 0, |d| d.border_t_1().border_color(border))
-                                        .child(div().w(px(3.0)).h(px(16.0)).bg(bar_col))
+                                        .child(div().w(sp(3.0)).h(sp(16.0)).bg(bar_col))
                                         .child(div().text_xs().text_color(fg).truncate().child(label)),
                                 )
                             })),

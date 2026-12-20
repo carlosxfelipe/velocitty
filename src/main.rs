@@ -158,6 +158,7 @@ fn open_startup_tabs_window(cx: &mut App) -> bool {
     cx.open_window(
         options,
         move |window, cx| {
+            app_state::apply_window_text_scale(window, cx);
             let entity = cx.new(|cx| {
                 let mut win = window::TermWindow::new(win_id, window, cx);
                 win.open_startup_entries(&entries, window, cx);
@@ -195,19 +196,28 @@ fn main() {
         cx.set_app_identity(APP_ID, "Velocitty");
         cx.set_global(AppState::new());
         apply_app_appearance(cx);
-        #[cfg(target_os = "macos")]
-        {
-            let (tx, rx) = async_channel::unbounded();
-            preferences::observe_system_colors(tx);
-            cx.spawn(async move |cx| {
-                while rx.recv().await.is_ok() {
-                    let _ = cx.update(|cx| {
+        let (tx, rx) = async_channel::unbounded();
+        preferences::observe_system_colors(tx);
+        cx.spawn(async move |cx| {
+            while let Ok(event) = rx.recv().await {
+                let _ = cx.update(|cx| match event {
+                    preferences::SystemAppearanceEvent::AccentColorChanged => {
+                        #[cfg(target_os = "macos")]
                         app_state::refresh_system_accent_windows(cx);
-                    });
-                }
-            })
-            .detach();
-        }
+                    }
+                    preferences::SystemAppearanceEvent::TextScaleChanged => {
+                        app_state::refresh_all_windows_text_scale(cx);
+                    }
+                });
+            }
+        })
+        .detach();
+        cx.on_text_scale_factor_change(|cx| {
+            #[cfg(target_os = "linux")]
+            preferences::set_cached_text_scale_factor(cx.text_scale_factor());
+            app_state::refresh_all_windows_text_scale(cx);
+        })
+        .detach();
         register_keybindings(cx);
         setup_app_menus(cx);
 

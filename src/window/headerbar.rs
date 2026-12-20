@@ -1,9 +1,9 @@
 use gpui::{
-    AnyElement, Context, CursorStyle, SharedString, Tiling, Window, WindowButton, Decorations,
-    MouseButton, ResizeEdge, div, prelude::*, px, svg,
+    AnyElement, Context, CursorStyle, Decorations, MouseButton, ResizeEdge, SharedString, Tiling,
+    Window, WindowButton, div, prelude::*, px, svg,
 };
 
-use crate::app_state::AppState;
+use crate::app_state::{AppState, sp};
 use crate::i18n::tr;
 use crate::shell::SessionKind;
 
@@ -27,8 +27,8 @@ impl Render for DragTabPreview {
             .pt(self.pos.y - px(14.0))
             .child(
                 div()
-                    .w(px(130.0))
-                    .h(px(28.0))
+                    .w(sp(130.0))
+                    .h(sp(28.0))
                     .px_2p5()
                     .rounded_md()
                     .bg(gpui::black().opacity(0.75))
@@ -57,15 +57,15 @@ impl TermWindow {
             div()
                 .id(id)
                 .occlude()
-                .h(px(28.0))
-                .w(px(28.0))
+                .h(sp(28.0))
+                .w(sp(28.0))
                 .rounded_md()
                 .cursor_pointer()
                 .flex()
                 .items_center()
                 .justify_center()
                 .hover(|s| s.bg(header_fg.opacity(0.14)))
-                .child(svg().path(icon_path).size(px(15.0)).text_color(header_fg))
+                .child(svg().path(icon_path).size(sp(15.0)).text_color(header_fg))
         };
         let mut out = Vec::new();
 
@@ -284,8 +284,8 @@ impl TermWindow {
 
         let has_custom_tabs = !cx.global::<AppState>().custom_tabs.entries.is_empty();
         let is_mac = cfg!(target_os = "macos");
-        let hdr_btn_size = px(if is_mac { 32.0 } else { 30.0 });
-        let hdr_icon_size = px(if is_mac { 20.0 } else { 18.0 });
+        let hdr_btn_size = sp(if is_mac { 32.0 } else { 30.0 });
+        let hdr_icon_size = sp(if is_mac { 20.0 } else { 18.0 });
         let tab_count = self.tabs.len();
         let tab_count_label = if tab_count >= 100 {
             "99+".to_string()
@@ -293,13 +293,13 @@ impl TermWindow {
             format!("{tab_count}")
         };
         let tab_count_font_size = if tab_count >= 100 {
-            px(if is_mac { 8.5 } else { 7.5 })
+            sp(if is_mac { 8.5 } else { 7.5 })
         } else if tab_count >= 10 {
-            px(if is_mac { 9.5 } else { 8.5 })
+            sp(if is_mac { 9.5 } else { 8.5 })
         } else {
-            px(if is_mac { 11.5 } else { 10.5 })
+            sp(if is_mac { 11.5 } else { 10.5 })
         };
-        let tab_count_line_height = px(if is_mac { 12.0 } else { 11.0 });
+        let tab_count_line_height = sp(if is_mac { 12.0 } else { 11.0 });
         let is_fullscreen = window.is_fullscreen();
         let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
         let button_layout = if is_client_decorated && !is_fullscreen {
@@ -316,9 +316,9 @@ impl TermWindow {
             .map(|l| self.render_window_control_buttons(&l.right, header_fg, window, cx))
             .unwrap_or_default();
         let left_pad = if is_mac && !is_fullscreen {
-            px(78.0)
+            gpui::DefiniteLength::from(px(78.0))
         } else {
-            px(10.0)
+            gpui::DefiniteLength::from(sp(10.0))
         };
 
         let icon_btn = |id: &'static str, icon_path: &'static str| {
@@ -355,7 +355,7 @@ impl TermWindow {
         div()
             .id("headerbar")
             .w_full()
-            .h(px(40.0))
+            .h(sp(40.0))
             .relative()
             .bg(header_bg)
             .rounded_tl(hdr_tl)
@@ -593,7 +593,7 @@ impl TermWindow {
         div()
             .id("tab-bar")
             .w_full()
-            .h(px(32.0))
+            .h(sp(32.0))
             .bg(tb)
             .border_b_1()
             .border_color(tf.opacity(0.10))
@@ -614,7 +614,7 @@ impl TermWindow {
                 div()
                     .id(("tab-item", tab_id))
                     .flex_1()
-                    .min_w(px(90.0))
+                    .min_w(sp(90.0))
                     .relative()
                     .px_2p5()
                     .cursor_pointer()
@@ -632,7 +632,7 @@ impl TermWindow {
                     .gap_1p5()
                     .when(running, |d| d.child(div().absolute().inset_0().bg(wash)))
                     .when_some(accent, |d, col| {
-                        d.child(div().absolute().left_0().right_0().bottom_0().h(px(3.0)).bg(col))
+                        d.child(div().absolute().left_0().right_0().bottom_0().h(sp(3.0)).bg(col))
                     })
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.select_tab(idx, window, cx);
@@ -672,8 +672,8 @@ impl TermWindow {
                             .when(attention, |d| {
                                 d.child(
                                     div()
-                                        .w(px(6.0))
-                                        .h(px(6.0))
+                                        .w(sp(6.0))
+                                        .h(sp(6.0))
                                         .rounded_full()
                                         .bg(self.scheme.remote.to_hsla()),
                                 )
@@ -699,14 +699,14 @@ impl TermWindow {
                         div()
                             .id(("tab-close", tab_id))
                             .relative()
-                            .w(px(18.0))
-                            .h(px(18.0))
+                            .w(sp(18.0))
+                            .h(sp(18.0))
                             .rounded_full()
                             .flex()
                             .items_center()
                             .justify_center()
                             .hover(|s| s.bg(tf.opacity(0.18)))
-                            .child(svg().path("icons/close.svg").size(px(11.0)).text_color(tf))
+                            .child(svg().path("icons/close.svg").size(sp(11.0)).text_color(tf))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 cx.stop_propagation();
                                 this.request_close_tab(idx, window, cx);

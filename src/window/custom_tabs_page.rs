@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use gpui::{Context, Window, div, prelude::*, px, svg};
 
-use crate::app_state::{AppState, notify_all_windows_custom_tabs};
+use crate::app_state::{AppState, notify_all_windows_custom_tabs, sp};
 use crate::custom_tabs::CustomTabEntry;
 use crate::i18n::tr;
 use crate::shell::{existing_directory, format_with_tilde};
@@ -25,8 +25,8 @@ impl Render for DragCustomPreview {
             .pt(self.pos.y - px(12.0))
             .child(
                 div()
-                    .w(px(90.0))
-                    .h(px(24.0))
+                    .w(sp(90.0))
+                    .h(sp(24.0))
                     .rounded_md()
                     .bg(gpui::black().opacity(0.65))
                     .text_color(gpui::white())
@@ -138,13 +138,13 @@ impl TermWindow {
                     .flex_1()
                     .overflow_y_scroll()
                     .p_6()
-                    .pb(px(84.0))
+                    .pb(sp(84.0))
                     .flex()
                     .justify_center()
                     .child(
                         div()
                             .w_full()
-                            .max_w(px(660.0))
+                            .max_w(sp(660.0))
                             .rounded_lg()
                             .bg(card_bg)
                             .border_1()
@@ -186,14 +186,14 @@ impl TermWindow {
                                         },
                                     ))
                                     .child(div().text_xs().text_color(muted).cursor_move().child("⋮⋮"))
-                                    .child(div().w(px(4.0)).h(px(30.0)).rounded_sm().bg(
+                                    .child(div().w(sp(4.0)).h(sp(30.0)).rounded_sm().bg(
                                         color_bar.unwrap_or(gpui::transparent_black()),
                                     ))
                                     .child(
                                         div()
                                             .id(("custom-check", eid))
-                                            .w(px(18.0))
-                                            .h(px(18.0))
+                                            .w(sp(18.0))
+                                            .h(sp(18.0))
                                             .rounded_sm()
                                             .border_1()
                                             .border_color(if checked { accent } else { border })
@@ -241,9 +241,9 @@ impl TermWindow {
                                     .child(
                                         div()
                                             .id(("custom-startup", eid))
-                                            .w(px(36.0))
-                                            .h(px(20.0))
-                                            .p(px(2.0))
+                                            .w(sp(36.0))
+                                            .h(sp(20.0))
+                                            .p(sp(2.0))
                                             .rounded_full()
                                             .cursor_pointer()
                                             .bg(if startup {
@@ -256,8 +256,8 @@ impl TermWindow {
                                             .when(startup, |d| d.justify_end())
                                             .child(
                                                 div()
-                                                    .w(px(16.0))
-                                                    .h(px(16.0))
+                                                    .w(sp(16.0))
+                                                    .h(sp(16.0))
                                                     .rounded_full()
                                                     .bg(gpui::white()),
                                             )
@@ -283,8 +283,8 @@ impl TermWindow {
                                     .child(
                                         div()
                                             .id(("custom-remove", eid))
-                                            .w(px(24.0))
-                                            .h(px(24.0))
+                                            .w(sp(24.0))
+                                            .h(sp(24.0))
                                             .rounded_full()
                                             .cursor_pointer()
                                             .hover(|s| s.bg(fg.opacity(0.12)))
@@ -294,7 +294,7 @@ impl TermWindow {
                                             .child(
                                                 svg()
                                                     .path("icons/close.svg")
-                                                    .size(px(11.0))
+                                                    .size(sp(11.0))
                                                     .text_color(muted),
                                             )
                                             .on_click(cx.listener(move |this, _, window, cx| {
@@ -307,7 +307,7 @@ impl TermWindow {
             .child(
                 div()
                     .absolute()
-                    .bottom(px(20.0))
+                    .bottom(sp(20.0))
                     .left_0()
                     .right_0()
                     .flex()
