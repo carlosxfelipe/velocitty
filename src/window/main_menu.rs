@@ -18,9 +18,13 @@ use super::TermWindow;
 
 impl TermWindow {
     fn build_main_menu_items(&self, cx: &Context<Self>) -> Vec<MenuSpecItem<Self>> {
-        let (scheme_mode, zoom) = {
-            let s = &cx.global::<AppState>().settings;
-            (s.color_scheme, s.zoom)
+        let (scheme_mode, zoom, has_appearance_variants) = {
+            let state = cx.global::<AppState>();
+            (
+                state.settings.color_scheme,
+                state.settings.zoom,
+                state.active_palette().has_variants(),
+            )
         };
         let min_zoom = ZOOM_LEVELS[0];
         let max_zoom = ZOOM_LEVELS[ZOOM_LEVELS.len() - 1];
@@ -29,43 +33,46 @@ impl TermWindow {
         let can_reset_zoom = (zoom - 1.0).abs() > 0.001;
         let reset_label = format!("{} ({}%)", tr("Reset Zoom"), (zoom * 100.0).round() as i32);
 
-        let appearance_items: Vec<MenuSpecItem<Self>> = vec![
-            MenuSpecItem::radio(
-                tr("Follow System Style"),
-                scheme_mode == ColorScheme::System,
-                |this: &mut Self, window, cx| {
-                    cx.global_mut::<AppState>().settings.color_scheme = ColorScheme::System;
-                    notify_all_windows_settings(cx);
-                    this.focus_active_terminal(window, cx);
-                },
-            ),
-            MenuSpecItem::radio(
-                tr("Light Style"),
-                scheme_mode == ColorScheme::Light,
-                |this: &mut Self, window, cx| {
-                    cx.global_mut::<AppState>().settings.color_scheme = ColorScheme::Light;
-                    notify_all_windows_settings(cx);
-                    this.focus_active_terminal(window, cx);
-                },
-            ),
-            MenuSpecItem::radio(
-                tr("Dark Style"),
-                scheme_mode == ColorScheme::Dark,
-                |this: &mut Self, window, cx| {
-                    cx.global_mut::<AppState>().settings.color_scheme = ColorScheme::Dark;
-                    notify_all_windows_settings(cx);
-                    this.focus_active_terminal(window, cx);
-                },
-            ),
-        ];
-
-        vec![
-            MenuSpecItem::submenu(
+        let mut items = Vec::new();
+        if has_appearance_variants {
+            let appearance_items: Vec<MenuSpecItem<Self>> = vec![
+                MenuSpecItem::radio(
+                    tr("Follow System Style"),
+                    scheme_mode == ColorScheme::System,
+                    |this: &mut Self, window, cx| {
+                        cx.global_mut::<AppState>().settings.color_scheme = ColorScheme::System;
+                        notify_all_windows_settings(cx);
+                        this.focus_active_terminal(window, cx);
+                    },
+                ),
+                MenuSpecItem::radio(
+                    tr("Light Style"),
+                    scheme_mode == ColorScheme::Light,
+                    |this: &mut Self, window, cx| {
+                        cx.global_mut::<AppState>().settings.color_scheme = ColorScheme::Light;
+                        notify_all_windows_settings(cx);
+                        this.focus_active_terminal(window, cx);
+                    },
+                ),
+                MenuSpecItem::radio(
+                    tr("Dark Style"),
+                    scheme_mode == ColorScheme::Dark,
+                    |this: &mut Self, window, cx| {
+                        cx.global_mut::<AppState>().settings.color_scheme = ColorScheme::Dark;
+                        notify_all_windows_settings(cx);
+                        this.focus_active_terminal(window, cx);
+                    },
+                ),
+            ];
+            items.push(MenuSpecItem::submenu(
                 tr("Appearance"),
                 Some("circle.lefthalf.filled"),
                 appearance_items,
-            ),
-            MenuSpecItem::Divider,
+            ));
+            items.push(MenuSpecItem::Divider);
+        }
+
+        items.extend([
             MenuSpecItem::action(
                 tr("Zoom In"),
                 Some("plus.magnifyingglass"),
@@ -156,7 +163,8 @@ impl TermWindow {
                 true,
                 |_, _, cx| open_about_window(cx),
             ),
-        ]
+        ]);
+        items
     }
 
     #[cfg(target_os = "macos")]
