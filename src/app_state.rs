@@ -51,7 +51,7 @@ actions!(
 
 pub const APP_ID: &str = "velocitty";
 
-fn base_window_options() -> WindowOptions {
+pub(crate) fn base_window_options() -> WindowOptions {
     WindowOptions {
         app_id: Some(APP_ID.into()),
         ..Default::default()

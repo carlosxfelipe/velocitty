@@ -7,8 +7,6 @@ use alacritty_terminal::selection::SelectionType;
 use alacritty_terminal::term::cell::Flags;
 use alacritty_terminal::term::{TermMode, point_to_viewport, viewport_to_point};
 use alacritty_terminal::vte::ansi::{Color as AnsiColor, CursorShape as AnsiCursorShape, NamedColor};
-#[cfg(not(target_os = "macos"))]
-use gpui::anchored;
 use gpui::{
     Bounds, ClipboardItem, Context, CursorStyle, ElementInputHandler, Entity, EntityInputHandler,
     EventEmitter, ExternalPaths, FocusHandle, Focusable, Font, FontStyle, FontWeight, Hsla,
@@ -22,8 +20,13 @@ use crate::app_state::{sp, ui_scale};
 use crate::config::{CursorBlink, CursorShape, ScrollbarVisibility, Settings};
 use crate::custom_tabs::{CustomTabEntry, CustomTabSnapshot};
 use crate::i18n::tr;
+use crate::native_menu::MenuSpecItem;
+#[cfg(not(target_os = "macos"))]
+use crate::native_menu::{
+    FallbackMenuState, MenuTheme, dismiss_active_native_menu, render_fallback_menu, show_popup_menu,
+};
 #[cfg(target_os = "macos")]
-use crate::native_menu::{MenuSpecItem, show_native_menu};
+use crate::native_menu::show_native_menu;
 use crate::palette::{CustomColor, PaletteScheme, RgbColor};
 use crate::shell::{
     SessionKind, SessionState, classify_pty, existing_directory, format_with_tilde,
@@ -91,14 +94,6 @@ struct RenderFrame {
     ime_marked_text: Option<String>,
 }
 
-#[cfg(not(target_os = "macos"))]
-#[derive(Clone)]
-struct ContextMenuState {
-    position: Point<Pixels>,
-    link: Option<String>,
-    has_selection: bool,
-}
-
 pub struct TermTab {
     pub id: u64,
     pub backend: TerminalBackend,
@@ -139,7 +134,7 @@ pub struct TermTab {
     hovered_link: Option<String>,
     link_regex: Regex,
     #[cfg(not(target_os = "macos"))]
-    context_menu: Option<ContextMenuState>,
+    fallback_context_menu: Option<FallbackMenuState<Self>>,
     ime_marked_text: Option<String>,
 }
 
@@ -274,7 +269,7 @@ impl TermTab {
             hovered_link: None,
             link_regex,
             #[cfg(not(target_os = "macos"))]
-            context_menu: None,
+            fallback_context_menu: None,
             ime_marked_text: None,
         };
         tab.recompute_titles(cx);
@@ -757,9 +752,9 @@ impl TermTab {
 
     fn on_key_down(&mut self, event: &KeyDownEvent, _window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(not(target_os = "macos"))]
-        if self.context_menu.is_some() {
+        if self.fallback_context_menu.is_some() {
             if event.keystroke.key == "escape" {
-                self.context_menu = None;
+                self.fallback_context_menu = None;
                 cx.notify();
             }
             return;
@@ -797,7 +792,8 @@ impl TermTab {
     ) {
         #[cfg(not(target_os = "macos"))]
         {
-            self.context_menu = None;
+            self.fallback_context_menu = None;
+            dismiss_active_native_menu(cx);
         }
         self.focus_handle.focus(window, cx);
         let Some((term_point, side, col, row)) = self.grid_point_from_mouse(event.position) else {
@@ -851,12 +847,23 @@ impl TermTab {
         }
         #[cfg(not(target_os = "macos"))]
         {
-            self.context_menu = Some(ContextMenuState {
-                position: event.position,
-                link,
-                has_selection,
-            });
-            cx.notify();
+            cx.stop_propagation();
+            self.fallback_context_menu = None;
+            let theme = MenuTheme::from_scheme(&self.scheme);
+            let items = self.build_context_menu_items(link, has_selection);
+            show_popup_menu(
+                "context-menu",
+                event.position,
+                false,
+                theme,
+                items,
+                |this, state, cx| {
+                    this.fallback_context_menu = Some(state);
+                    cx.notify();
+                },
+                window,
+                cx,
+            );
         }
     }
 
@@ -1387,15 +1394,11 @@ impl TermTab {
             )
     }
 
-    #[cfg(target_os = "macos")]
-    fn open_native_context_menu(
-        &mut self,
-        position: Point<Pixels>,
+    fn build_context_menu_items(
+        &self,
         link: Option<String>,
         has_selection: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    ) -> Vec<MenuSpecItem<Self>> {
         let has_last = self.last_output.is_some();
         let mut items: Vec<MenuSpecItem<Self>> = Vec::new();
 
@@ -1500,117 +1503,36 @@ impl TermTab {
             ),
         ]);
 
+        items
+    }
+
+    #[cfg(target_os = "macos")]
+    fn open_native_context_menu(
+        &mut self,
+        position: Point<Pixels>,
+        link: Option<String>,
+        has_selection: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let items = self.build_context_menu_items(link, has_selection);
         show_native_menu(position, false, items, window, cx);
     }
 
     #[cfg(not(target_os = "macos"))]
-    fn render_context_menu(
+    fn render_fallback_context_menu(
         &self,
-        menu: &ContextMenuState,
+        menu: &FallbackMenuState<Self>,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        let bg = self.scheme.titlebar.to_hsla();
-        let fg = self.scheme.titlebar_text.to_hsla();
-        let border = self.scheme.titlebar_text.to_rgba(0.18);
-        let hover_bg = self.scheme.titlebar_text.to_rgba(0.10);
-
-        let item = |id: &'static str, label: &'static str, enabled: bool| {
-            div()
-                .id(id)
-                .px_3()
-                .py_1p5()
-                .rounded_sm()
-                .text_xs()
-                .text_color(if enabled { fg } else { fg.opacity(0.38) })
-                .when(enabled, |d| d.cursor_pointer().hover(move |s| s.bg(hover_bg)))
-                .child(label)
-        };
-
-        let has_last = self.last_output.is_some();
-        let has_selection = menu.has_selection;
-        let link = menu.link.clone();
-
-        let menu_box = div()
-            .w(sp(195.0))
-            .p_1()
-            .rounded_md()
-            .bg(bg)
-            .border_1()
-            .border_color(border)
-            .shadow_lg()
-            .flex()
-            .flex_col()
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
-            .when_some(link, |d, uri| {
-                d.child(item("ctx-open-link", tr("Open Link"), true).on_click(cx.listener(
-                    move |this, _, _, cx| {
-                        this.open_link(&uri);
-                        this.context_menu = None;
-                        cx.notify();
-                    },
-                )))
-                .child(div().h(px(1.0)).my_1().bg(border))
-            })
-            .child(item("ctx-new-tab", tr("New Tab"), true).on_click(cx.listener(
-                |this, _, _, cx| {
-                    this.context_menu = None;
-                    cx.emit(TermTabEvent::NewTab);
-                },
-            )))
-            .child(item("ctx-new-win", tr("New Window"), true).on_click(cx.listener(
-                |this, _, _, cx| {
-                    this.context_menu = None;
-                    cx.emit(TermTabEvent::NewWindow);
-                },
-            )))
-            .child(div().h(px(1.0)).my_1().bg(border))
-            .child(item("ctx-copy", tr("Copy"), has_selection).on_click(cx.listener(
-                move |this, _, window, cx| {
-                    if has_selection {
-                        this.copy_selection(cx);
-                    }
-                    this.context_menu = None;
-                    this.focus_handle.focus(window, cx);
-                    cx.notify();
-                },
-            )))
-            .child(
-                item("ctx-copy-last", tr("Copy Last Output"), has_last).on_click(cx.listener(
-                    move |this, _, window, cx| {
-                        if has_last {
-                            this.copy_last_output(cx);
-                        }
-                        this.context_menu = None;
-                        this.focus_handle.focus(window, cx);
-                        cx.notify();
-                    },
-                )),
-            )
-            .child(item("ctx-paste", tr("Paste"), true).on_click(cx.listener(
-                |this, _, window, cx| {
-                    this.paste_clipboard(cx);
-                    this.context_menu = None;
-                    this.focus_handle.focus(window, cx);
-                    cx.notify();
-                },
-            )))
-            .child(div().h(px(1.0)).my_1().bg(border))
-            .child(item("ctx-select-all", tr("Select All"), true).on_click(cx.listener(
-                |this, _, window, cx| {
-                    this.select_all(cx);
-                    this.context_menu = None;
-                    this.focus_handle.focus(window, cx);
-                },
-            )))
-            .child(item("ctx-find", tr("Find…"), true).on_click(cx.listener(
-                |this, _, window, cx| {
-                    this.context_menu = None;
-                    this.open_search(window, cx);
-                },
-            )));
-
-        anchored().position(menu.position).child(menu_box)
+        render_fallback_menu(
+            menu,
+            |this| &mut this.fallback_context_menu,
+            |this, window, cx| {
+                this.focus_handle.focus(window, cx);
+            },
+            cx,
+        )
     }
 }
 
@@ -1872,8 +1794,8 @@ impl Render for TermTab {
             .when(self.search_open, |d| d.child(self.render_search_bar(cx)));
 
         #[cfg(not(target_os = "macos"))]
-        let root = root.when_some(self.context_menu.clone(), |d, menu| {
-            d.child(self.render_context_menu(&menu, cx))
+        let root = root.when_some(self.fallback_context_menu.as_ref(), |d, menu| {
+            d.child(self.render_fallback_context_menu(menu, cx))
         });
 
         root

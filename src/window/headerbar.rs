@@ -539,30 +539,37 @@ impl TermWindow {
                                 this.toggle_overview(window, cx);
                             })),
                     )
-                    .child(
-                        icon_btn("hdr-menu", "icons/menu.svg")
+                    .child({
+                        let btn = icon_btn("hdr-menu", "icons/menu.svg");
+                        #[cfg(target_os = "macos")]
+                        let btn = btn
                             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                             .on_click(cx.listener(|this, _, window, cx| {
-                                #[cfg(target_os = "macos")]
-                                {
-                                    this.menu_open = false;
-                                    this.customize = None;
-                                    let anchor_x = window.viewport_size().width - px(10.0);
-                                    this.open_native_main_menu(
-                                        gpui::point(anchor_x, px(42.0)),
-                                        window,
-                                        cx,
-                                    );
-                                }
-                                #[cfg(not(target_os = "macos"))]
-                                {
-                                    let _ = window;
-                                    this.menu_open = !this.menu_open;
-                                    this.customize = None;
-                                    cx.notify();
-                                }
-                            })),
-                    )
+                                this.menu_open = false;
+                                this.customize = None;
+                                let anchor_x = window.viewport_size().width - px(10.0);
+                                this.open_native_main_menu(
+                                    gpui::point(anchor_x, px(42.0)),
+                                    window,
+                                    cx,
+                                );
+                            }));
+                        #[cfg(not(target_os = "macos"))]
+                        let btn = btn.on_mouse_down(
+                            MouseButton::Left,
+                            cx.listener(|this, _, window, cx| {
+                                cx.stop_propagation();
+                                this.customize = None;
+                                let anchor_x = window.viewport_size().width - px(10.0);
+                                this.toggle_desktop_main_menu(
+                                    gpui::point(anchor_x, px(42.0)),
+                                    window,
+                                    cx,
+                                );
+                            }),
+                        );
+                        btn
+                    })
                     .when(is_fullscreen, |d| {
                         d.child(
                             icon_btn("hdr-unfullscreen", "icons/fullscreen-exit.svg").on_click(

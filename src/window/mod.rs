@@ -45,7 +45,10 @@ pub struct TermWindow {
     previous_tab_id: Option<u64>,
     tab_subscriptions: Vec<(u64, Subscription)>,
     view_mode: ViewMode,
+    #[cfg(target_os = "macos")]
     menu_open: bool,
+    #[cfg(not(target_os = "macos"))]
+    fallback_menu: Option<crate::native_menu::FallbackMenuState<Self>>,
     customize: Option<CustomizeState>,
     selected_custom_ids: HashSet<u64>,
     close_confirm: Option<CloseConfirm>,
@@ -85,7 +88,10 @@ impl TermWindow {
             previous_tab_id: None,
             tab_subscriptions: Vec::new(),
             view_mode: ViewMode::Terminal,
+            #[cfg(target_os = "macos")]
             menu_open: false,
+            #[cfg(not(target_os = "macos"))]
+            fallback_menu: None,
             customize: None,
             selected_custom_ids: HashSet::new(),
             close_confirm: None,
@@ -401,6 +407,19 @@ impl TermWindow {
         notify_all_windows_custom_tabs(cx);
     }
 
+    pub(super) fn dismiss_main_menu(&mut self, cx: &mut Context<Self>) {
+        #[cfg(target_os = "macos")]
+        {
+            let _ = cx;
+            self.menu_open = false;
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            self.fallback_menu = None;
+            crate::native_menu::dismiss_active_native_menu(cx);
+        }
+    }
+
     fn handle_window_close_request(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.force_close {
             return true;
@@ -514,8 +533,16 @@ impl TermWindow {
                 cx.notify();
                 return;
             }
+            #[cfg(target_os = "macos")]
             if self.menu_open {
                 self.menu_open = false;
+                self.focus_active_terminal(window, cx);
+                cx.notify();
+                return;
+            }
+            #[cfg(not(target_os = "macos"))]
+            if self.fallback_menu.is_some() {
+                self.fallback_menu = None;
                 self.focus_active_terminal(window, cx);
                 cx.notify();
                 return;
@@ -620,10 +647,13 @@ impl Render for TermWindow {
                 }
                 #[cfg(not(target_os = "macos"))]
                 {
-                    let _ = window;
-                    this.menu_open = !this.menu_open;
                     this.customize = None;
-                    cx.notify();
+                    let anchor_x = window.viewport_size().width - gpui::px(10.0);
+                    this.toggle_desktop_main_menu(
+                        gpui::point(anchor_x, gpui::px(42.0)),
+                        window,
+                        cx,
+                    );
                 }
             }))
             .on_action(cx.listener(|_, _: &ToggleFullscreen, window, _| {
@@ -707,8 +737,14 @@ impl Render for TermWindow {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|this, _, window, cx| {
-                    if this.menu_open || this.customize.is_some() {
-                        this.menu_open = false;
+                    #[cfg(target_os = "macos")]
+                    let had_menu = this.menu_open;
+                    #[cfg(not(target_os = "macos"))]
+                    let had_menu = this.fallback_menu.is_some()
+                        || crate::native_menu::is_active_native_menu("main-menu")
+                        || crate::native_menu::is_active_native_menu("context-menu");
+                    if had_menu || this.customize.is_some() {
+                        this.dismiss_main_menu(cx);
                         this.customize = None;
                         this.focus_active_terminal(window, cx);
                         cx.notify();
@@ -729,7 +765,9 @@ impl Render for TermWindow {
             });
 
         #[cfg(not(target_os = "macos"))]
-        let root = root.when(self.menu_open, |d| d.child(self.render_main_menu(cx)));
+        let root = root.when_some(self.fallback_menu.as_ref(), |d, menu| {
+            d.child(self.render_fallback_main_menu(menu, cx))
+        });
 
         let root = root
             .when_some(self.customize.as_ref(), |d, cust| {

@@ -158,7 +158,7 @@ impl TermWindow {
         });
 
         let focus = name_input.read(cx).focus_handle.clone();
-        self.menu_open = false;
+        self.dismiss_main_menu(cx);
         self.customize = Some(CustomizeState {
             tab_id,
             name_input,
