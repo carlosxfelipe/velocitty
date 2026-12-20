@@ -179,6 +179,12 @@ velocitty [OPTIONS] [-- COMMAND...]
 | Find                     | `Cmd+F`                     | `Ctrl+Shift+F`                  |
 | Zoom In / Out / Reset    | `Cmd++` / `Cmd+-` / `Cmd+0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0`  |
 
+## Known Limitations
+
+- **Live Light/Dark Switching with Running TUI Apps**:
+  - Among the built-in palettes, only `Mint`, `Nord`, and `Solarized` include both `[Light]` and `[Dark]` variants; the remaining built-in palettes are dark-only.
+  - Velocitty exports `COLORFGBG` at shell startup, answers `OSC 10` / `OSC 11` color queries, and repaints default foreground/background cells immediately when you switch themes. However, because `alacritty_terminal` (`0.26.0`) does not yet natively support **Mode 2031** (`CSI ? 2031 h` / `CSI ? 996 n` / `CSI ? 997 ; 1/2 n`) color-scheme change notifications, already-running TUI applications—as well as previously printed scrollback lines using explicit TrueColor RGB escapes—retain the colors chosen when they started until the app is restarted (or native Mode 2031 support lands upstream).
+
 ## License
 
 Code: GPL-3.0-or-later (see [LICENSES/](LICENSES/)).
