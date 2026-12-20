@@ -550,17 +550,34 @@ impl Render for TermWindow {
         };
         let border_col = self.scheme.titlebar_text.to_rgba(0.14);
 
+        #[cfg(target_os = "linux")]
+        {
+            window.set_client_inset(gpui::px(0.0));
+            let corner_r = if client_tiling.is_some() {
+                gpui::px(12.0)
+            } else {
+                gpui::px(0.0)
+            };
+            window.set_client_corner_radii(gpui::Corners::all(corner_r));
+        }
+
         let root = div()
             .id(("term-window", self.id))
             .size_full()
             .relative()
+            .overflow_hidden()
             .bg(bg)
             .when_some(client_tiling, |d, tiling| {
+                let r = gpui::px(12.0);
                 d.border_color(border_col)
                     .when(!tiling.top, |d| d.border_t_1())
                     .when(!tiling.bottom, |d| d.border_b_1())
                     .when(!tiling.left, |d| d.border_l_1())
                     .when(!tiling.right, |d| d.border_r_1())
+                    .when(!tiling.top && !tiling.left, |d| d.rounded_tl(r))
+                    .when(!tiling.top && !tiling.right, |d| d.rounded_tr(r))
+                    .when(!tiling.bottom && !tiling.left, |d| d.rounded_bl(r))
+                    .when(!tiling.bottom && !tiling.right, |d| d.rounded_br(r))
             })
             .flex()
             .flex_col()

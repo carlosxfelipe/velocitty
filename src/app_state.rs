@@ -358,6 +358,8 @@ pub fn term_window_options(cols: u16, rows: u16, cx: &mut App) -> WindowOptions 
         }),
         #[cfg(target_os = "linux")]
         window_decorations: Some(gpui::WindowDecorations::Client),
+        #[cfg(target_os = "linux")]
+        window_background: gpui::WindowBackgroundAppearance::Transparent,
         ..base_window_options()
     }
 }

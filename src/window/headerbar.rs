@@ -341,12 +341,25 @@ impl TermWindow {
                 )
         };
 
+        let (hdr_tl, hdr_tr) = match window.window_decorations() {
+            Decorations::Client { tiling } if !is_fullscreen && !window.is_maximized() => {
+                let r = px(12.0);
+                (
+                    if !tiling.top && !tiling.left { r } else { px(0.0) },
+                    if !tiling.top && !tiling.right { r } else { px(0.0) },
+                )
+            }
+            _ => (px(0.0), px(0.0)),
+        };
+
         div()
             .id("headerbar")
             .w_full()
             .h(px(40.0))
             .relative()
             .bg(header_bg)
+            .rounded_tl(hdr_tl)
+            .rounded_tr(hdr_tr)
             .border_b_1()
             .border_color(header_fg.opacity(0.10))
             .flex()
@@ -355,11 +368,32 @@ impl TermWindow {
             .pl(left_pad)
             .pr_2p5()
             .when(is_running, |d| {
-                d.child(div().absolute().inset_0().bg(wash))
+                d.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .rounded_tl(hdr_tl)
+                        .rounded_tr(hdr_tr)
+                        .bg(wash),
+                )
             })
             .when(self.bell_flash, |d| {
-                d.child(div().absolute().inset_0().bg(wash))
-                    .child(div().absolute().inset_0().bg(wash))
+                d.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .rounded_tl(hdr_tl)
+                        .rounded_tr(hdr_tr)
+                        .bg(wash),
+                )
+                .child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .rounded_tl(hdr_tl)
+                        .rounded_tr(hdr_tr)
+                        .bg(wash),
+                )
             })
             .when(is_client_decorated, |d| {
                 d.child(
