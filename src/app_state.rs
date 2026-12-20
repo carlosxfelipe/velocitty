@@ -312,6 +312,10 @@ pub fn open_preferences_window(cx: &mut App) {
             }),
             #[cfg(target_os = "macos")]
             window_background: gpui::WindowBackgroundAppearance::Blurred,
+            #[cfg(target_os = "linux")]
+            window_decorations: Some(gpui::WindowDecorations::Client),
+            #[cfg(target_os = "linux")]
+            window_background: gpui::WindowBackgroundAppearance::Transparent,
             ..base_window_options()
         },
         |window, cx| {

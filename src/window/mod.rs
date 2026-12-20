@@ -9,8 +9,8 @@ use std::collections::HashSet;
 use std::time::Duration;
 
 use gpui::{
-    Context, Decorations, Entity, FocusHandle, Focusable, KeyDownEvent, MouseButton, Subscription,
-    Window, div, prelude::*,
+    Context, Entity, FocusHandle, Focusable, KeyDownEvent, MouseButton, Subscription, Window, div,
+    prelude::*,
 };
 
 use crate::app_state::{
@@ -29,6 +29,11 @@ use crate::terminal_view::{TermTab, TermTabEvent};
 
 use close_confirm::CloseConfirm;
 use customize::CustomizeState;
+
+pub(crate) use headerbar::{
+    apply_csd_border_and_radii, client_tiling, render_csd_drag_layer, render_resize_handles,
+    render_window_control_buttons, sync_linux_client_corners,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ViewMode {
@@ -567,26 +572,10 @@ impl Render for TermWindow {
         self.sync_scheme_with_window(window, cx);
         let show_tab_bar = self.view_mode == ViewMode::Terminal && self.tabs.len() > 1;
         let bg = self.scheme.background.to_hsla();
-        let client_tiling = match window.window_decorations() {
-            Decorations::Client { tiling }
-                if !window.is_fullscreen() && !window.is_maximized() =>
-            {
-                Some(tiling)
-            }
-            _ => None,
-        };
+        let client_tiling = client_tiling(window);
         let border_col = self.scheme.titlebar_text.to_rgba(0.14);
 
-        #[cfg(target_os = "linux")]
-        {
-            window.set_client_inset(gpui::px(0.0));
-            let corner_r = if client_tiling.is_some() {
-                gpui::px(12.0)
-            } else {
-                gpui::px(0.0)
-            };
-            window.set_client_corner_radii(gpui::Corners::all(corner_r));
-        }
+        sync_linux_client_corners(window, client_tiling);
 
         let root = div()
             .id(("term-window", self.id))
@@ -595,16 +584,7 @@ impl Render for TermWindow {
             .overflow_hidden()
             .bg(bg)
             .when_some(client_tiling, |d, tiling| {
-                let r = gpui::px(12.0);
-                d.border_color(border_col)
-                    .when(!tiling.top, |d| d.border_t_1())
-                    .when(!tiling.bottom, |d| d.border_b_1())
-                    .when(!tiling.left, |d| d.border_l_1())
-                    .when(!tiling.right, |d| d.border_r_1())
-                    .when(!tiling.top && !tiling.left, |d| d.rounded_tl(r))
-                    .when(!tiling.top && !tiling.right, |d| d.rounded_tr(r))
-                    .when(!tiling.bottom && !tiling.left, |d| d.rounded_bl(r))
-                    .when(!tiling.bottom && !tiling.right, |d| d.rounded_br(r))
+                apply_csd_border_and_radii(d, tiling, border_col)
             })
             .flex()
             .flex_col()
@@ -780,7 +760,7 @@ impl Render for TermWindow {
         });
 
         root.when_some(client_tiling, |d, tiling| {
-            d.children(self.render_resize_handles(tiling))
+            d.children(render_resize_handles(tiling))
         })
     }
 }

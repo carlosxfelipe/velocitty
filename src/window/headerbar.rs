@@ -1,6 +1,8 @@
+use std::rc::Rc;
+
 use gpui::{
-    AnyElement, Context, CursorStyle, Decorations, MouseButton, ResizeEdge, SharedString, Tiling,
-    Window, WindowButton, div, prelude::*, px, svg,
+    AnyElement, App, Context, Corners, CursorStyle, Decorations, Hsla, MouseButton, ResizeEdge,
+    SharedString, Stateful, Tiling, Window, WindowButton, div, prelude::*, px, svg,
 };
 
 use crate::app_state::{AppState, sp};
@@ -43,207 +45,261 @@ impl Render for DragTabPreview {
     }
 }
 
-impl TermWindow {
-    fn render_window_control_buttons(
-        &self,
-        buttons: &[Option<WindowButton>],
-        header_fg: gpui::Hsla,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) -> Vec<AnyElement> {
-        let controls = window.window_controls();
-        let is_maximized = window.is_maximized();
-        let win_btn = |id: &'static str, icon_path: &'static str| {
-            div()
-                .id(id)
-                .occlude()
-                .h(sp(28.0))
-                .w(sp(28.0))
-                .rounded_md()
-                .cursor_pointer()
-                .flex()
-                .items_center()
-                .justify_center()
-                .hover(|s| s.bg(header_fg.opacity(0.14)))
-                .child(svg().path(icon_path).size(sp(15.0)).text_color(header_fg))
-        };
-        let mut out = Vec::new();
+pub(crate) fn client_tiling(window: &Window) -> Option<Tiling> {
+    match window.window_decorations() {
+        Decorations::Client { tiling } if !window.is_fullscreen() && !window.is_maximized() => {
+            Some(tiling)
+        }
+        _ => None,
+    }
+}
 
-        for btn in buttons.iter().flatten() {
-            match btn {
-                WindowButton::Minimize => {
-                    if !controls.minimize || !window.is_minimizable() {
-                        continue;
-                    }
-                    out.push(
-                        win_btn("win-ctrl-minimize", "icons/window-minimize.svg")
-                            .on_click(cx.listener(|_, _, window, _| {
-                                window.minimize_window();
-                            }))
-                            .into_any_element(),
-                    );
+pub(crate) fn sync_linux_client_corners(window: &mut Window, tiling: Option<Tiling>) {
+    #[cfg(target_os = "linux")]
+    {
+        window.set_client_inset(px(0.0));
+        let corner_r = if tiling.is_some() { px(12.0) } else { px(0.0) };
+        window.set_client_corner_radii(Corners::all(corner_r));
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = (window, tiling);
+}
+
+pub(crate) fn apply_csd_border_and_radii(
+    d: Stateful<gpui::Div>,
+    tiling: Tiling,
+    border_col: Hsla,
+) -> Stateful<gpui::Div> {
+    let r = px(12.0);
+    d.border_color(border_col)
+        .when(!tiling.top, |d| d.border_t_1())
+        .when(!tiling.bottom, |d| d.border_b_1())
+        .when(!tiling.left, |d| d.border_l_1())
+        .when(!tiling.right, |d| d.border_r_1())
+        .when(!tiling.top && !tiling.left, |d| d.rounded_tl(r))
+        .when(!tiling.top && !tiling.right, |d| d.rounded_tr(r))
+        .when(!tiling.bottom && !tiling.left, |d| d.rounded_bl(r))
+        .when(!tiling.bottom && !tiling.right, |d| d.rounded_br(r))
+}
+
+pub(crate) fn render_csd_drag_layer(id: &'static str) -> AnyElement {
+    div()
+        .id(id)
+        .absolute()
+        .inset_0()
+        .on_mouse_down(MouseButton::Left, |event, window, _| {
+            if event.click_count == 2 {
+                window.zoom_window();
+            } else {
+                window.start_window_move();
+            }
+        })
+        .on_mouse_down(MouseButton::Right, |event, window, _| {
+            window.show_window_menu(event.position);
+        })
+        .into_any_element()
+}
+
+pub(crate) fn render_window_control_buttons(
+    buttons: &[Option<WindowButton>],
+    header_fg: Hsla,
+    window: &Window,
+    on_close: impl Fn(&mut Window, &mut App) + 'static,
+) -> Vec<AnyElement> {
+    let controls = window.window_controls();
+    let is_maximized = window.is_maximized();
+    let close_cb = Rc::new(on_close);
+    let win_btn = |id: &'static str, icon_path: &'static str| {
+        div()
+            .id(id)
+            .occlude()
+            .h(sp(28.0))
+            .w(sp(28.0))
+            .rounded_md()
+            .cursor_pointer()
+            .flex()
+            .items_center()
+            .justify_center()
+            .hover(|s| s.bg(header_fg.opacity(0.14)))
+            .child(svg().path(icon_path).size(sp(15.0)).text_color(header_fg))
+    };
+    let mut out = Vec::new();
+
+    for btn in buttons.iter().flatten() {
+        match btn {
+            WindowButton::Minimize => {
+                if !controls.minimize || !window.is_minimizable() {
+                    continue;
                 }
-                WindowButton::Maximize => {
-                    if !controls.maximize || !window.is_resizable() {
-                        continue;
-                    }
-                    let icon = if is_maximized {
-                        "icons/window-restore.svg"
-                    } else {
-                        "icons/window-maximize.svg"
-                    };
-                    out.push(
-                        win_btn("win-ctrl-maximize", icon)
-                            .on_click(cx.listener(|_, _, window, _| {
-                                window.zoom_window();
-                            }))
-                            .into_any_element(),
-                    );
+                out.push(
+                    win_btn("win-ctrl-minimize", "icons/window-minimize.svg")
+                        .on_click(|_, window, _| {
+                            window.minimize_window();
+                        })
+                        .into_any_element(),
+                );
+            }
+            WindowButton::Maximize => {
+                if !controls.maximize || !window.is_resizable() {
+                    continue;
                 }
-                WindowButton::Close => {
-                    out.push(
-                        win_btn("win-ctrl-close", "icons/close.svg")
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                if this.handle_window_close_request(window, cx) {
-                                    window.remove_window();
-                                }
-                            }))
-                            .into_any_element(),
-                    );
-                }
+                let icon = if is_maximized {
+                    "icons/window-restore.svg"
+                } else {
+                    "icons/window-maximize.svg"
+                };
+                out.push(
+                    win_btn("win-ctrl-maximize", icon)
+                        .on_click(|_, window, _| {
+                            window.zoom_window();
+                        })
+                        .into_any_element(),
+                );
+            }
+            WindowButton::Close => {
+                let close_cb = close_cb.clone();
+                out.push(
+                    win_btn("win-ctrl-close", "icons/close.svg")
+                        .on_click(move |_, window, cx| {
+                            close_cb(window, cx);
+                        })
+                        .into_any_element(),
+                );
             }
         }
-        out
     }
+    out
+}
 
-    pub(super) fn render_resize_handles(&self, tiling: Tiling) -> Vec<AnyElement> {
-        let edge_size = px(4.0);
-        let corner_size = px(8.0);
+pub(crate) fn render_resize_handles(tiling: Tiling) -> Vec<AnyElement> {
+    let edge_size = px(4.0);
+    let corner_size = px(8.0);
 
-        let make_handle = |id: &'static str, edge: ResizeEdge, cursor: CursorStyle| {
-            div()
-                .id(id)
-                .occlude()
-                .absolute()
-                .cursor(cursor)
-                .on_mouse_down(MouseButton::Left, move |_, window, cx| {
-                    cx.stop_propagation();
-                    window.start_window_resize(edge);
-                })
-        };
+    let make_handle = |id: &'static str, edge: ResizeEdge, cursor: CursorStyle| {
+        div()
+            .id(id)
+            .occlude()
+            .absolute()
+            .cursor(cursor)
+            .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                cx.stop_propagation();
+                window.start_window_resize(edge);
+            })
+    };
 
-        let mut handles = Vec::new();
-        if !tiling.top {
-            handles.push(
-                make_handle("win-resize-top", ResizeEdge::Top, CursorStyle::ResizeUpDown)
-                    .top_0()
-                    .left(corner_size)
-                    .right(corner_size)
-                    .h(edge_size)
-                    .into_any_element(),
-            );
-        }
-        if !tiling.bottom {
-            handles.push(
-                make_handle(
-                    "win-resize-bottom",
-                    ResizeEdge::Bottom,
-                    CursorStyle::ResizeUpDown,
-                )
-                .bottom_0()
+    let mut handles = Vec::new();
+    if !tiling.top {
+        handles.push(
+            make_handle("win-resize-top", ResizeEdge::Top, CursorStyle::ResizeUpDown)
+                .top_0()
                 .left(corner_size)
                 .right(corner_size)
                 .h(edge_size)
                 .into_any_element(),
-            );
-        }
-        if !tiling.left {
-            handles.push(
-                make_handle(
-                    "win-resize-left",
-                    ResizeEdge::Left,
-                    CursorStyle::ResizeLeftRight,
-                )
-                .left_0()
-                .top(corner_size)
-                .bottom(corner_size)
-                .w(edge_size)
-                .into_any_element(),
-            );
-        }
-        if !tiling.right {
-            handles.push(
-                make_handle(
-                    "win-resize-right",
-                    ResizeEdge::Right,
-                    CursorStyle::ResizeLeftRight,
-                )
-                .right_0()
-                .top(corner_size)
-                .bottom(corner_size)
-                .w(edge_size)
-                .into_any_element(),
-            );
-        }
-        if !tiling.top && !tiling.left {
-            handles.push(
-                make_handle(
-                    "win-resize-top-left",
-                    ResizeEdge::TopLeft,
-                    CursorStyle::ResizeUpLeftDownRight,
-                )
-                .top_0()
-                .left_0()
-                .w(corner_size)
-                .h(corner_size)
-                .into_any_element(),
-            );
-        }
-        if !tiling.top && !tiling.right {
-            handles.push(
-                make_handle(
-                    "win-resize-top-right",
-                    ResizeEdge::TopRight,
-                    CursorStyle::ResizeUpRightDownLeft,
-                )
-                .top_0()
-                .right_0()
-                .w(corner_size)
-                .h(corner_size)
-                .into_any_element(),
-            );
-        }
-        if !tiling.bottom && !tiling.left {
-            handles.push(
-                make_handle(
-                    "win-resize-bottom-left",
-                    ResizeEdge::BottomLeft,
-                    CursorStyle::ResizeUpRightDownLeft,
-                )
-                .bottom_0()
-                .left_0()
-                .w(corner_size)
-                .h(corner_size)
-                .into_any_element(),
-            );
-        }
-        if !tiling.bottom && !tiling.right {
-            handles.push(
-                make_handle(
-                    "win-resize-bottom-right",
-                    ResizeEdge::BottomRight,
-                    CursorStyle::ResizeUpLeftDownRight,
-                )
-                .bottom_0()
-                .right_0()
-                .w(corner_size)
-                .h(corner_size)
-                .into_any_element(),
-            );
-        }
-        handles
+        );
     }
+    if !tiling.bottom {
+        handles.push(
+            make_handle(
+                "win-resize-bottom",
+                ResizeEdge::Bottom,
+                CursorStyle::ResizeUpDown,
+            )
+            .bottom_0()
+            .left(corner_size)
+            .right(corner_size)
+            .h(edge_size)
+            .into_any_element(),
+        );
+    }
+    if !tiling.left {
+        handles.push(
+            make_handle(
+                "win-resize-left",
+                ResizeEdge::Left,
+                CursorStyle::ResizeLeftRight,
+            )
+            .left_0()
+            .top(corner_size)
+            .bottom(corner_size)
+            .w(edge_size)
+            .into_any_element(),
+        );
+    }
+    if !tiling.right {
+        handles.push(
+            make_handle(
+                "win-resize-right",
+                ResizeEdge::Right,
+                CursorStyle::ResizeLeftRight,
+            )
+            .right_0()
+            .top(corner_size)
+            .bottom(corner_size)
+            .w(edge_size)
+            .into_any_element(),
+        );
+    }
+    if !tiling.top && !tiling.left {
+        handles.push(
+            make_handle(
+                "win-resize-top-left",
+                ResizeEdge::TopLeft,
+                CursorStyle::ResizeUpLeftDownRight,
+            )
+            .top_0()
+            .left_0()
+            .w(corner_size)
+            .h(corner_size)
+            .into_any_element(),
+        );
+    }
+    if !tiling.top && !tiling.right {
+        handles.push(
+            make_handle(
+                "win-resize-top-right",
+                ResizeEdge::TopRight,
+                CursorStyle::ResizeUpRightDownLeft,
+            )
+            .top_0()
+            .right_0()
+            .w(corner_size)
+            .h(corner_size)
+            .into_any_element(),
+        );
+    }
+    if !tiling.bottom && !tiling.left {
+        handles.push(
+            make_handle(
+                "win-resize-bottom-left",
+                ResizeEdge::BottomLeft,
+                CursorStyle::ResizeUpRightDownLeft,
+            )
+            .bottom_0()
+            .left_0()
+            .w(corner_size)
+            .h(corner_size)
+            .into_any_element(),
+        );
+    }
+    if !tiling.bottom && !tiling.right {
+        handles.push(
+            make_handle(
+                "win-resize-bottom-right",
+                ResizeEdge::BottomRight,
+                CursorStyle::ResizeUpLeftDownRight,
+            )
+            .bottom_0()
+            .right_0()
+            .w(corner_size)
+            .h(corner_size)
+            .into_any_element(),
+        );
+    }
+    handles
+}
 
+impl TermWindow {
     pub(super) fn render_headerbar(
         &self,
         window: &Window,
@@ -307,13 +363,25 @@ impl TermWindow {
         } else {
             None
         };
+        let close_entity = cx.entity().downgrade();
+        let make_win_buttons = |buttons: &[Option<WindowButton>]| {
+            let close_entity = close_entity.clone();
+            render_window_control_buttons(buttons, header_fg, window, move |window, cx| {
+                let allow = close_entity
+                    .update(cx, |this, cx| this.handle_window_close_request(window, cx))
+                    .unwrap_or(true);
+                if allow {
+                    window.remove_window();
+                }
+            })
+        };
         let left_win_buttons = button_layout
             .as_ref()
-            .map(|l| self.render_window_control_buttons(&l.left, header_fg, window, cx))
+            .map(|l| make_win_buttons(&l.left))
             .unwrap_or_default();
         let right_win_buttons = button_layout
             .as_ref()
-            .map(|l| self.render_window_control_buttons(&l.right, header_fg, window, cx))
+            .map(|l| make_win_buttons(&l.right))
             .unwrap_or_default();
         let left_pad = if is_mac && !is_fullscreen {
             gpui::DefiniteLength::from(px(78.0))
@@ -396,22 +464,7 @@ impl TermWindow {
                 )
             })
             .when(is_client_decorated, |d| {
-                d.child(
-                    div()
-                        .id("hdr-drag-bg")
-                        .absolute()
-                        .inset_0()
-                        .on_mouse_down(MouseButton::Left, |event, window, _| {
-                            if event.click_count == 2 {
-                                window.zoom_window();
-                            } else {
-                                window.start_window_move();
-                            }
-                        })
-                        .on_mouse_down(MouseButton::Right, |event, window, _| {
-                            window.show_window_menu(event.position);
-                        }),
-                )
+                d.child(render_csd_drag_layer("hdr-drag-bg"))
             })
             .child(
                 div()

@@ -38,6 +38,7 @@ pub enum MenuSpecItem<T: 'static> {
         enabled: bool,
         callback: MenuCallback<T>,
     },
+    #[cfg_attr(not(test), allow(dead_code))]
     Submenu {
         label: Cow<'static, str>,
         sf_symbol: Option<&'static str>,
@@ -70,6 +71,7 @@ impl<T: 'static> MenuSpecItem<T> {
         }
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn radio(
         label: impl Into<Cow<'static, str>>,
         selected: bool,
@@ -87,6 +89,7 @@ impl<T: 'static> MenuSpecItem<T> {
         }
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn submenu(
         label: impl Into<Cow<'static, str>>,
         sf_symbol: Option<&'static str>,

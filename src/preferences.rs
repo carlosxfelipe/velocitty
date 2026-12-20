@@ -1,14 +1,19 @@
 use gpui::{
-    Context, Entity, FocusHandle, Focusable, Hsla, KeyDownEvent, MouseButton, SharedString,
-    Window, WindowAppearance, div, font, prelude::*, px, rems, rgb, svg,
+    Context, Decorations, Entity, FocusHandle, Focusable, Hsla, KeyDownEvent, MouseButton,
+    SharedString, Window, WindowAppearance, WindowButton, div, font, prelude::*, px, rems, rgb,
+    svg,
 };
 
 use crate::app_state::{AppState, notify_all_windows_settings, sp};
-use crate::config::{CursorBlink, CursorShape, LaunchAction, ScrollbarVisibility};
+use crate::config::{ColorScheme, CursorBlink, CursorShape, LaunchAction, ScrollbarVisibility};
 use crate::i18n::tr;
 use crate::palette::{CustomColor, Palette, PaletteScheme};
 use crate::shell::installed_shells;
 use crate::text_input::TextInput;
+use crate::window::{
+    apply_csd_border_and_radii, client_tiling, render_csd_drag_layer, render_resize_handles,
+    render_window_control_buttons, sync_linux_client_corners,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PrefsTab {
@@ -45,6 +50,8 @@ impl PreferencesWindow {
             cx.notify();
         })
         .detach();
+        cx.observe_button_layout_changed(window, |_, _, cx| cx.notify())
+            .detach();
 
         let startup_command = cx.global::<AppState>().settings.startup_command.clone();
 
@@ -140,13 +147,15 @@ impl PreferencesWindow {
         let state = cx.global::<AppState>();
         let settings = state.settings.clone();
         let palettes = state.palettes.clone();
+        let has_variants = state.active_palette().has_variants();
         let theme = ui_theme(is_dark);
-        let (card_bg, fg, muted, border, accent) = (
+        let (card_bg, fg, muted, border, accent, accent_fg) = (
             theme.card_bg,
             theme.fg,
             theme.muted,
             theme.border,
             theme.accent,
+            theme.accent_fg,
         );
         let system_dark = is_dark;
 
@@ -162,6 +171,30 @@ impl PreferencesWindow {
                     .bg(card_bg)
                     .border_1()
                     .border_color(border)
+                    .flex()
+                    .flex_col()
+                    .gap_3()
+                    .when(has_variants, |d| {
+                        d.child(choice_row(
+                            "scheme",
+                            tr("Follow System Style"),
+                            &[
+                                (ColorScheme::System, tr("Follow System")),
+                                (ColorScheme::Light, tr("Light Style")),
+                                (ColorScheme::Dark, tr("Dark Style")),
+                            ],
+                            settings.color_scheme,
+                            fg,
+                            muted,
+                            (accent, accent_fg),
+                            cx,
+                            |val, cx| {
+                                cx.global_mut::<AppState>().settings.color_scheme = val;
+                                notify_all_windows_settings(cx);
+                            },
+                        ))
+                        .child(div().h(px(1.0)).bg(border))
+                    })
                     .child({
                         let mut grid = div().w_full().grid().grid_cols(3).gap_3();
                         for palette in palettes {
@@ -808,11 +841,50 @@ impl Render for PreferencesWindow {
 
         let active_bg = fg.opacity(if is_dark { 0.12 } else { 0.07 });
         let hover_bg = fg.opacity(if is_dark { 0.06 } else { 0.04 });
+        let is_fullscreen = window.is_fullscreen();
+        let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
+        let client_tiling = client_tiling(window);
+        sync_linux_client_corners(window, client_tiling);
+
+        let button_layout = if is_client_decorated && !is_fullscreen {
+            cx.button_layout()
+        } else {
+            None
+        };
+        let make_win_buttons = |buttons: &[Option<WindowButton>]| {
+            render_window_control_buttons(buttons, fg, window, |window, _| {
+                window.remove_window();
+            })
+        };
+        let left_win_buttons = button_layout
+            .as_ref()
+            .map(|l| make_win_buttons(&l.left))
+            .unwrap_or_default();
+        let right_win_buttons = button_layout
+            .as_ref()
+            .map(|l| make_win_buttons(&l.right))
+            .unwrap_or_default();
+        let (tl_r, tr_r, bl_r, br_r) = match client_tiling {
+            Some(tiling) => {
+                let r = px(12.0);
+                (
+                    if !tiling.top && !tiling.left { r } else { px(0.0) },
+                    if !tiling.top && !tiling.right { r } else { px(0.0) },
+                    if !tiling.bottom && !tiling.left { r } else { px(0.0) },
+                    if !tiling.bottom && !tiling.right { r } else { px(0.0) },
+                )
+            }
+            None => (px(0.0), px(0.0), px(0.0), px(0.0)),
+        };
 
         div()
             .id("preferences-window")
             .size_full()
             .relative()
+            .overflow_hidden()
+            .when_some(client_tiling, |d, tiling| {
+                apply_csd_border_and_radii(d, tiling, border)
+            })
             .flex()
             .text_color(fg)
             .track_focus(&self.focus_handle)
@@ -831,6 +903,8 @@ impl Render for PreferencesWindow {
                     .w(sp(210.0))
                     .h_full()
                     .bg(sidebar_bg)
+                    .rounded_tl(tl_r)
+                    .rounded_bl(bl_r)
                     .border_r_1()
                     .border_color(border)
                     .flex()
@@ -849,11 +923,32 @@ impl Render for PreferencesWindow {
                     .when(!cfg!(target_os = "macos"), |d| {
                         d.child(
                             div()
+                                .h(sp(48.0))
+                                .relative()
                                 .px_4()
-                                .py_3p5()
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .text_base()
-                                .child(tr("Preferences")),
+                                .flex()
+                                .items_center()
+                                .gap_2()
+                                .when(is_client_decorated, |d| {
+                                    d.child(render_csd_drag_layer("prefs-sidebar-drag-bg"))
+                                })
+                                .when(!left_win_buttons.is_empty(), |d| {
+                                    d.child(
+                                        div()
+                                            .relative()
+                                            .flex()
+                                            .items_center()
+                                            .gap_0p5()
+                                            .children(left_win_buttons),
+                                    )
+                                })
+                                .child(
+                                    div()
+                                        .relative()
+                                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                                        .text_base()
+                                        .child(tr("Preferences")),
+                                ),
                         )
                     })
                     .child(
@@ -912,6 +1007,8 @@ impl Render for PreferencesWindow {
                     .flex_1()
                     .h_full()
                     .bg(content_bg)
+                    .rounded_tr(tr_r)
+                    .rounded_br(br_r)
                     .flex()
                     .flex_col()
                     .child(
@@ -921,14 +1018,34 @@ impl Render for PreferencesWindow {
                             } else {
                                 gpui::Length::from(sp(48.0))
                             })
-                            .px_6()
+                            .relative()
+                            .pl_6()
+                            .pr_3()
                             .flex()
                             .items_center()
+                            .justify_between()
                             .border_b_1()
                             .border_color(border)
-                            .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .text_base()
-                            .child(title),
+                            .when(is_client_decorated, |d| {
+                                d.child(render_csd_drag_layer("prefs-content-drag-bg"))
+                            })
+                            .child(
+                                div()
+                                    .relative()
+                                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                                    .text_base()
+                                    .child(title),
+                            )
+                            .when(!right_win_buttons.is_empty(), |d| {
+                                d.child(
+                                    div()
+                                        .relative()
+                                        .flex()
+                                        .items_center()
+                                        .gap_0p5()
+                                        .children(right_win_buttons),
+                                )
+                            }),
                     )
                     .child(
                         div()
@@ -954,6 +1071,9 @@ impl Render for PreferencesWindow {
             )
             .when(self.font_picker_open, |d| {
                 d.child(self.render_font_picker(is_dark, cx))
+            })
+            .when_some(client_tiling, |d, tiling| {
+                d.children(render_resize_handles(tiling))
             })
     }
 }
