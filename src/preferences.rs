@@ -4,7 +4,7 @@ use gpui::{
 };
 
 use crate::app_state::{AppState, notify_all_windows_settings, sp};
-use crate::config::{ColorScheme, CursorBlink, CursorShape, LaunchAction, ScrollbarVisibility};
+use crate::config::{CursorBlink, CursorShape, LaunchAction, ScrollbarVisibility};
 use crate::i18n::tr;
 use crate::palette::{CustomColor, Palette, PaletteScheme};
 use crate::shell::installed_shells;
@@ -141,13 +141,12 @@ impl PreferencesWindow {
         let settings = state.settings.clone();
         let palettes = state.palettes.clone();
         let theme = ui_theme(is_dark);
-        let (card_bg, fg, muted, border, accent, accent_fg) = (
+        let (card_bg, fg, muted, border, accent) = (
             theme.card_bg,
             theme.fg,
             theme.muted,
             theme.border,
             theme.accent,
-            theme.accent_fg,
         );
         let system_dark = is_dark;
 
@@ -163,28 +162,6 @@ impl PreferencesWindow {
                     .bg(card_bg)
                     .border_1()
                     .border_color(border)
-                    .flex()
-                    .flex_col()
-                    .gap_3()
-                    .child(choice_row(
-                        "scheme",
-                        tr("Follow System Style"),
-                        &[
-                            (ColorScheme::System, tr("Follow System")),
-                            (ColorScheme::Light, tr("Light Style")),
-                            (ColorScheme::Dark, tr("Dark Style")),
-                        ],
-                        settings.color_scheme,
-                        fg,
-                        muted,
-                        (accent, accent_fg),
-                        cx,
-                        |val, cx| {
-                            cx.global_mut::<AppState>().settings.color_scheme = val;
-                            notify_all_windows_settings(cx);
-                        },
-                    ))
-                    .child(div().h(px(1.0)).bg(border))
                     .child({
                         let mut grid = div().w_full().grid().grid_cols(3).gap_3();
                         for palette in palettes {
