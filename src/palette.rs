@@ -81,7 +81,7 @@ impl CustomColor {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RgbColor {
     pub r: u8,
     pub g: u8,
@@ -134,7 +134,7 @@ impl RgbColor {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PaletteScheme {
     pub background: RgbColor,
     pub foreground: RgbColor,
@@ -214,6 +214,11 @@ impl Palette {
             ColorScheme::System => system_is_dark,
         };
         if dark { &self.dark } else { &self.light }
+    }
+
+    /// Returns `true` when the palette defines distinct light and dark variants.
+    pub fn has_variants(&self) -> bool {
+        self.light != self.dark
     }
 }
 
@@ -425,12 +430,21 @@ mod tests {
         let mint = palettes.iter().find(|p| p.id == "Mint").expect("Mint missing");
         assert!(!mint.light.is_dark);
         assert!(mint.dark.is_dark);
+        assert!(mint.has_variants());
+        let nord = palettes.iter().find(|p| p.id == "nord").expect("nord missing");
+        assert!(nord.has_variants());
+        let solarized = palettes
+            .iter()
+            .find(|p| p.id == "solarized")
+            .expect("solarized missing");
+        assert!(solarized.has_variants());
         let espresso = palettes
             .iter()
             .find(|p| p.id == "Espresso")
             .expect("Espresso missing");
         assert_eq!(espresso.display_name, "Espresso");
         assert!(espresso.dark.is_dark);
+        assert!(!espresso.has_variants());
     }
 
     #[test]

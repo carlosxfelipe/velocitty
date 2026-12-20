@@ -4,7 +4,6 @@ mod config;
 mod custom_tabs;
 mod dialogs;
 mod i18n;
-#[cfg(target_os = "macos")]
 mod native_menu;
 mod palette;
 mod preferences;

@@ -11,7 +11,7 @@ impl TermWindow {
             self.focus_active_terminal(window, cx);
         } else {
             self.view_mode = ViewMode::Overview;
-            self.menu_open = false;
+            self.dismiss_main_menu(cx);
             self.customize = None;
         }
         cx.notify();

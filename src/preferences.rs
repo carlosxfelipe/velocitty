@@ -1,6 +1,7 @@
 use gpui::{
-    Context, Entity, FocusHandle, Focusable, Hsla, KeyDownEvent, MouseButton, SharedString,
-    Window, WindowAppearance, div, font, prelude::*, px, rems, rgb, svg,
+    Context, Decorations, Entity, FocusHandle, Focusable, Hsla, KeyDownEvent, MouseButton,
+    SharedString, Window, WindowAppearance, WindowButton, div, font, prelude::*, px, rems, rgb,
+    svg,
 };
 
 use crate::app_state::{AppState, notify_all_windows_settings, sp};
@@ -9,6 +10,10 @@ use crate::i18n::tr;
 use crate::palette::{CustomColor, Palette, PaletteScheme};
 use crate::shell::installed_shells;
 use crate::text_input::TextInput;
+use crate::window::{
+    apply_csd_border_and_radii, client_tiling, render_csd_drag_layer, render_resize_handles,
+    render_window_control_buttons, sync_linux_client_corners,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PrefsTab {
@@ -45,6 +50,8 @@ impl PreferencesWindow {
             cx.notify();
         })
         .detach();
+        cx.observe_button_layout_changed(window, |_, _, cx| cx.notify())
+            .detach();
 
         let startup_command = cx.global::<AppState>().settings.startup_command.clone();
 
@@ -140,6 +147,7 @@ impl PreferencesWindow {
         let state = cx.global::<AppState>();
         let settings = state.settings.clone();
         let palettes = state.palettes.clone();
+        let has_variants = state.active_palette().has_variants();
         let theme = ui_theme(is_dark);
         let (card_bg, fg, muted, border, accent, accent_fg) = (
             theme.card_bg,
@@ -166,25 +174,27 @@ impl PreferencesWindow {
                     .flex()
                     .flex_col()
                     .gap_3()
-                    .child(choice_row(
-                        "scheme",
-                        tr("Follow System Style"),
-                        &[
-                            (ColorScheme::System, tr("Follow System")),
-                            (ColorScheme::Light, tr("Light Style")),
-                            (ColorScheme::Dark, tr("Dark Style")),
-                        ],
-                        settings.color_scheme,
-                        fg,
-                        muted,
-                        (accent, accent_fg),
-                        cx,
-                        |val, cx| {
-                            cx.global_mut::<AppState>().settings.color_scheme = val;
-                            notify_all_windows_settings(cx);
-                        },
-                    ))
-                    .child(div().h(px(1.0)).bg(border))
+                    .when(has_variants, |d| {
+                        d.child(choice_row(
+                            "scheme",
+                            tr("Follow System Style"),
+                            &[
+                                (ColorScheme::System, tr("Follow System")),
+                                (ColorScheme::Light, tr("Light Style")),
+                                (ColorScheme::Dark, tr("Dark Style")),
+                            ],
+                            settings.color_scheme,
+                            fg,
+                            muted,
+                            (accent, accent_fg),
+                            cx,
+                            |val, cx| {
+                                cx.global_mut::<AppState>().settings.color_scheme = val;
+                                notify_all_windows_settings(cx);
+                            },
+                        ))
+                        .child(div().h(px(1.0)).bg(border))
+                    })
                     .child({
                         let mut grid = div().w_full().grid().grid_cols(3).gap_3();
                         for palette in palettes {
@@ -829,13 +839,60 @@ impl Render for PreferencesWindow {
             PrefsTab::Shell => tr("Shell"),
         };
 
-        let active_bg = fg.opacity(if is_dark { 0.12 } else { 0.07 });
-        let hover_bg = fg.opacity(if is_dark { 0.06 } else { 0.04 });
+        let active_bg = if is_dark {
+            gpui::white().opacity(0.12)
+        } else {
+            gpui::black().opacity(0.095)
+        };
+        let hover_bg = if is_dark {
+            gpui::white().opacity(0.07)
+        } else {
+            gpui::black().opacity(0.055)
+        };
+        let is_fullscreen = window.is_fullscreen();
+        let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
+        let client_tiling = client_tiling(window);
+        sync_linux_client_corners(window, client_tiling);
+
+        let button_layout = if is_client_decorated && !is_fullscreen {
+            cx.button_layout()
+        } else {
+            None
+        };
+        let make_win_buttons = |buttons: &[Option<WindowButton>]| {
+            render_window_control_buttons(buttons, fg, window, |window, _| {
+                window.remove_window();
+            })
+        };
+        let left_win_buttons = button_layout
+            .as_ref()
+            .map(|l| make_win_buttons(&l.left))
+            .unwrap_or_default();
+        let right_win_buttons = button_layout
+            .as_ref()
+            .map(|l| make_win_buttons(&l.right))
+            .unwrap_or_default();
+        let (tl_r, tr_r, bl_r, br_r) = match client_tiling {
+            Some(tiling) => {
+                let r = px(12.0);
+                (
+                    if !tiling.top && !tiling.left { r } else { px(0.0) },
+                    if !tiling.top && !tiling.right { r } else { px(0.0) },
+                    if !tiling.bottom && !tiling.left { r } else { px(0.0) },
+                    if !tiling.bottom && !tiling.right { r } else { px(0.0) },
+                )
+            }
+            None => (px(0.0), px(0.0), px(0.0), px(0.0)),
+        };
 
         div()
             .id("preferences-window")
             .size_full()
             .relative()
+            .overflow_hidden()
+            .when_some(client_tiling, |d, tiling| {
+                apply_csd_border_and_radii(d, tiling, border)
+            })
             .flex()
             .text_color(fg)
             .track_focus(&self.focus_handle)
@@ -851,78 +908,108 @@ impl Render for PreferencesWindow {
             )
             .child(
                 div()
-                    .w(sp(210.0))
+                    .w(sp(216.0))
+                    .flex_shrink_0()
                     .h_full()
                     .bg(sidebar_bg)
+                    .rounded_tl(tl_r)
+                    .rounded_bl(bl_r)
                     .border_r_1()
                     .border_color(border)
                     .flex()
                     .flex_col()
                     .when(cfg!(target_os = "macos"), |d| {
-                        d.child(div().h(px(46.0)).w_full()).child(
-                            div()
-                                .px_3p5()
-                                .pb_1p5()
-                                .text_xs()
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .text_color(muted)
-                                .child(tr("Preferences")),
-                        )
+                        d.child(div().h(px(44.0)).w_full())
                     })
                     .when(!cfg!(target_os = "macos"), |d| {
+                        let has_left_btns = !left_win_buttons.is_empty();
                         d.child(
                             div()
-                                .px_4()
-                                .py_3p5()
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .text_base()
-                                .child(tr("Preferences")),
+                                .h(if has_left_btns {
+                                    sp(44.0)
+                                } else {
+                                    sp(12.0)
+                                })
+                                .relative()
+                                .px_3()
+                                .flex()
+                                .items_center()
+                                .when(is_client_decorated, |d| {
+                                    d.child(render_csd_drag_layer("prefs-sidebar-drag-bg"))
+                                })
+                                .when(has_left_btns, |d| {
+                                    d.child(
+                                        div()
+                                            .relative()
+                                            .flex()
+                                            .items_center()
+                                            .gap_0p5()
+                                            .children(left_win_buttons),
+                                    )
+                                }),
                         )
                     })
                     .child(
                         div()
-                            .px_2p5()
+                            .mt_1()
+                            .mb_1()
+                            .px_4()
+                            .text_xs()
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .text_color(muted)
+                            .child(tr("Preferences")),
+                    )
+                    .child(
+                        div()
+                            .id("prefs-sidebar-scroll")
+                            .flex_1()
+                            .overflow_y_scroll()
+                            .pb_3()
                             .flex()
                             .flex_col()
-                            .gap_0p5()
+                            .gap(sp(2.0))
                             .children(nav_items.into_iter().map(|(tab, icon, label)| {
                                 let active = self.active_tab == tab;
+                                let icon_color = if active { fg } else { fg.opacity(0.82) };
                                 div()
                                     .id(("prefs-nav", tab as usize))
+                                    .mx_2()
                                     .px_2p5()
-                                    .h(sp(30.0))
-                                    .rounded(sp(7.0))
+                                    .py(sp(6.0))
+                                    .rounded_md()
+                                    .border_1()
+                                    .border_color(gpui::transparent_black())
                                     .cursor_pointer()
                                     .flex()
                                     .items_center()
                                     .gap_2p5()
-                                    .text_sm()
                                     .bg(if active {
                                         active_bg
                                     } else {
                                         gpui::transparent_black()
                                     })
                                     .hover(move |s| {
-                                        if active {
-                                            s.bg(active_bg)
-                                        } else {
-                                            s.bg(hover_bg)
-                                        }
-                                    })
-                                    .text_color(if active { fg } else { fg.opacity(0.78) })
-                                    .font_weight(if active {
-                                        gpui::FontWeight::MEDIUM
-                                    } else {
-                                        gpui::FontWeight::NORMAL
+                                        s.bg(if active { active_bg } else { hover_bg })
                                     })
                                     .child(
                                         svg()
                                             .path(icon)
                                             .size(sp(15.0))
                                             .flex_shrink_0()
-                                            .text_color(if active { fg } else { muted }),
+                                            .text_color(icon_color),
                                     )
-                                    .child(label)
+                                    .child(
+                                        div()
+                                            .text_sm()
+                                            .font_weight(if active {
+                                                gpui::FontWeight::SEMIBOLD
+                                            } else {
+                                                gpui::FontWeight::NORMAL
+                                            })
+                                            .text_color(if active { fg } else { fg.opacity(0.88) })
+                                            .truncate()
+                                            .child(label),
+                                    )
                                     .on_click(cx.listener(move |this, _, _, cx| {
                                         this.active_tab = tab;
                                         cx.notify();
@@ -935,6 +1022,8 @@ impl Render for PreferencesWindow {
                     .flex_1()
                     .h_full()
                     .bg(content_bg)
+                    .rounded_tr(tr_r)
+                    .rounded_br(br_r)
                     .flex()
                     .flex_col()
                     .child(
@@ -942,16 +1031,36 @@ impl Render for PreferencesWindow {
                             .h(if cfg!(target_os = "macos") {
                                 px(46.0).into()
                             } else {
-                                gpui::Length::from(sp(48.0))
+                                gpui::Length::from(sp(46.0))
                             })
-                            .px_6()
+                            .relative()
+                            .pl_6()
+                            .pr_3()
                             .flex()
                             .items_center()
+                            .justify_between()
                             .border_b_1()
                             .border_color(border)
-                            .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .text_base()
-                            .child(title),
+                            .when(is_client_decorated, |d| {
+                                d.child(render_csd_drag_layer("prefs-content-drag-bg"))
+                            })
+                            .child(
+                                div()
+                                    .relative()
+                                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                                    .text_base()
+                                    .child(title),
+                            )
+                            .when(!right_win_buttons.is_empty(), |d| {
+                                d.child(
+                                    div()
+                                        .relative()
+                                        .flex()
+                                        .items_center()
+                                        .gap_0p5()
+                                        .children(right_win_buttons),
+                                )
+                            }),
                     )
                     .child(
                         div()
@@ -977,6 +1086,9 @@ impl Render for PreferencesWindow {
             )
             .when(self.font_picker_open, |d| {
                 d.child(self.render_font_picker(is_dark, cx))
+            })
+            .when_some(client_tiling, |d, tiling| {
+                d.children(render_resize_handles(tiling))
             })
     }
 }
@@ -1347,23 +1459,23 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
     #[cfg(not(target_os = "macos"))]
     {
         let fg: Hsla = if is_dark {
-            rgb(0xf2f2f7).into()
+            rgb(0xf3f3f5).into()
         } else {
-            rgb(0x1c1c1e).into()
+            rgb(0x2e2e32).into()
         };
         let (sidebar_bg, content_bg, card_bg, input_bg) = if is_dark {
             (
-                rgb(0x232328).into(),
-                rgb(0x1b1b1f),
-                rgb(0x27272d),
-                rgb(0x1b1b1f).into(),
+                rgb(0x28282c).into(),
+                rgb(0x1e1e22),
+                rgb(0x2c2c32),
+                rgb(0x1e1e22).into(),
             )
         } else {
             (
-                rgb(0xebebef).into(),
-                rgb(0xf6f6f8),
+                rgb(0xf2f2f4).into(),
+                rgb(0xfafafb),
                 rgb(0xffffff),
-                rgb(0xf0f0f3).into(),
+                rgb(0xf2f2f4).into(),
             )
         };
         UiTheme {

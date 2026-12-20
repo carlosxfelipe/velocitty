@@ -61,7 +61,7 @@ impl TermWindow {
         if self.close_confirm.is_some() {
             return;
         }
-        self.menu_open = false;
+        self.dismiss_main_menu(cx);
         self.customize = None;
 
         #[cfg(target_os = "macos")]

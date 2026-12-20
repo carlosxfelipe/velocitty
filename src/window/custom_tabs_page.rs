@@ -46,7 +46,7 @@ impl TermWindow {
             self.focus_active_terminal(window, cx);
         } else if !cx.global::<AppState>().custom_tabs.entries.is_empty() {
             self.view_mode = ViewMode::CustomTabs;
-            self.menu_open = false;
+            self.dismiss_main_menu(cx);
             self.customize = None;
             self.selected_custom_ids.clear();
         }
