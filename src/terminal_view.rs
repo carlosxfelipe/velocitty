@@ -1167,14 +1167,8 @@ impl TermTab {
     }
 
     pub fn paste_text(&self, text: &str) {
-        let mode = self.backend.mode();
-        if mode.contains(TermMode::BRACKETED_PASTE) {
-            self.backend.write_bytes(b"\x1b[200~");
-            self.backend.write_bytes(text.as_bytes());
-            self.backend.write_bytes(b"\x1b[201~");
-        } else {
-            self.backend.write_bytes(text.as_bytes());
-        }
+        let bracketed = self.backend.mode().contains(TermMode::BRACKETED_PASTE);
+        self.backend.write_bytes(&paste_payload(text, bracketed));
     }
 
     pub fn select_all(&mut self, cx: &mut Context<Self>) {
@@ -3095,9 +3089,58 @@ fn encode_keystroke_for_os(
     Some(seq)
 }
 
+/// Bytes to send to the PTY for pasted, dropped or drafted text.
+///
+/// Control characters other than tab and line breaks are dropped: an embedded
+/// `ESC[201~` would end the bracketed paste early, and a raw Ctrl-C would reach
+/// the shell as if it had been typed, letting the rest of the text run.
+fn paste_payload(text: &str, bracketed: bool) -> Vec<u8> {
+    let clean: String = text
+        .chars()
+        .filter(|c| !c.is_control() || matches!(c, '\t' | '\n' | '\r'))
+        .collect();
+    if bracketed {
+        format!("\x1b[200~{clean}\x1b[201~").into_bytes()
+    } else {
+        clean.into_bytes()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paste_payload_cannot_end_bracketed_paste_early() {
+        for text in [
+            "a\x1b[201~\rid\r",
+            "a\x1b[20\x1b[201~1~\rid\r",
+            "a\u{9b}201~\rid\r",
+        ] {
+            let payload = String::from_utf8(paste_payload(text, true)).unwrap();
+            let body = payload
+                .strip_prefix("\x1b[200~")
+                .and_then(|p| p.strip_suffix("\x1b[201~"))
+                .unwrap();
+            assert!(!body.contains(['\x1b', '\u{9b}']), "{body:?}");
+        }
+    }
+
+    #[test]
+    fn paste_payload_drops_control_characters() {
+        assert_eq!(paste_payload("a\x03\x04\x1a\x7f\0b", false), b"ab");
+        assert_eq!(paste_payload("a\x03\rb", true), b"\x1b[200~a\rb\x1b[201~");
+    }
+
+    #[test]
+    fn paste_payload_keeps_regular_text() {
+        let text = "ação 日本語 👩‍💻\n\tindented\r\nend";
+        assert_eq!(paste_payload(text, false), text.as_bytes());
+        assert_eq!(
+            paste_payload(text, true),
+            format!("\x1b[200~{text}\x1b[201~").into_bytes()
+        );
+    }
 
     #[test]
     fn approval_prompt_detection_matches_common_prompts() {
