@@ -231,13 +231,7 @@ impl Settings {
 }
 
 pub fn default_monospace_family() -> &'static str {
-    if cfg!(target_os = "macos") {
-        "Menlo"
-    } else if cfg!(target_os = "windows") {
-        "Consolas"
-    } else {
-        crate::fonts::TERMINAL_FAMILY
-    }
+    crate::fonts::TERMINAL_FAMILY
 }
 
 pub fn default_font_size() -> f32 {
