@@ -629,3 +629,81 @@ msgstr "Enter: preparar rascunho · Shift+Enter: executar agora · Tab: trocar a
 
 msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
 msgstr "Enter: executar agora · Shift+Enter: preparar rascunho · Tab: trocar agente · Esc: fechar"
+
+msgid "Sessions"
+msgstr "Sessões"
+
+msgid "Save AI Session History"
+msgstr "Salvar Histórico de Sessões de IA"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Lembra sessões de agentes para retomar ou bifurcar depois na Visão Geral"
+
+msgid "Saved Sessions"
+msgstr "Sessões Salvas"
+
+msgid "Recent AI Sessions"
+msgstr "Sessões Recentes de IA"
+
+msgid "Clear"
+msgstr "Limpar"
+
+msgid "Resume"
+msgstr "Retomar"
+
+msgid "Fork"
+msgstr "Bifurcar"
+
+msgid "Fork AI Session"
+msgstr "Bifurcar Sessão de IA"
+
+msgid "Just now"
+msgstr "Agora mesmo"
+
+msgid "Projects Sidebar"
+msgstr "Barra Lateral de Projetos"
+
+msgid "Enable Projects Sidebar"
+msgstr "Habilitar Barra Lateral de Projetos"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Exibir uma barra lateral retrátil agrupando abas e sessões de IA por projeto"
+
+msgid "Open Sidebar on Startup"
+msgstr "Abrir Barra Lateral ao Iniciar"
+
+msgid "Only Show AI Context Folders"
+msgstr "Mostrar Apenas Pastas de Contexto de IA"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtrar pastas para *-Hub ou diretórios com AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Pastas de Trabalho"
+
+msgid "Parent directories scanned for projects"
+msgstr "Diretórios pais analisados em busca de projetos"
+
+msgid "Folder not found"
+msgstr "Pasta não encontrada"
+
+msgid "Add"
+msgstr "Adicionar"
+
+msgid "Filter projects…"
+msgstr "Filtrar projetos…"
+
+msgid "All Tabs"
+msgstr "Todas as Abas"
+
+msgid "Other Tabs"
+msgstr "Outras Abas"
+
+msgid "No projects found"
+msgstr "Nenhum projeto encontrado"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Configure as Pastas de Trabalho em Preferências"
+
+msgid "Launch Default Agent"
+msgstr "Abrir Agente Padrão"

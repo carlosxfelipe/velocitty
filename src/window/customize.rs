@@ -31,6 +31,7 @@ impl TermWindow {
             tab.update(cx, |t, _| t.custom_entry_id = Some(new_id));
             notify_all_windows_custom_tabs(cx);
         }
+        self.sync_entity_to_ai_sessions(&tab, cx);
     }
 
     pub(super) fn open_customize_for_tab(

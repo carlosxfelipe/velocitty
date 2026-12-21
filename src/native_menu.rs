@@ -436,6 +436,8 @@ mod desktop_menu {
             "v" => Some("Ctrl+Shift+V"),
             "a" => Some("Ctrl+Shift+A"),
             "f" => Some("Ctrl+Shift+F"),
+            "s" => Some("Ctrl+Shift+S"),
+            "b" => Some("Ctrl+Shift+B"),
             _ => None,
         }
     }
@@ -1267,6 +1269,8 @@ mod desktop_menu {
         #[test]
         fn menu_spec_converts_shortcuts_and_icons_for_desktop() {
             assert_eq!(format_desktop_shortcut("t", true), Some("Ctrl+Shift+T"));
+            assert_eq!(format_desktop_shortcut("s", true), Some("Ctrl+Shift+S"));
+            assert_eq!(format_desktop_shortcut("b", true), Some("Ctrl+Shift+B"));
             assert_eq!(format_desktop_shortcut("+", true), Some("Ctrl++"));
             assert_eq!(format_desktop_shortcut(",", true), Some("Ctrl+,"));
             assert_eq!(format_desktop_shortcut("", true), None);

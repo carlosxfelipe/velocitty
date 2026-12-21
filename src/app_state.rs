@@ -3,6 +3,7 @@ use gpui::{
     WindowOptions, actions, prelude::*, px, size,
 };
 
+use crate::ai::sessions::AiSessionsStore;
 use crate::config::Settings;
 use crate::custom_tabs::CustomTabsStore;
 use crate::i18n::tr;
@@ -18,6 +19,7 @@ actions!(
         CustomizeTab,
         ToggleCustomTabs,
         ToggleOverview,
+        ToggleProjectsSidebar,
         OpenSkillLauncher,
         ToggleMainMenu,
         ToggleFullscreen,
@@ -63,6 +65,7 @@ pub struct AppState {
     pub settings: Settings,
     pub palettes: Vec<Palette>,
     pub custom_tabs: CustomTabsStore,
+    pub ai_sessions: AiSessionsStore,
     pub windows: Vec<WeakEntity<TermWindow>>,
     pub preferences_window: Option<gpui::WindowHandle<crate::preferences::PreferencesWindow>>,
     pub about_window: Option<gpui::WindowHandle<crate::dialogs::AboutWindow>>,
@@ -79,6 +82,7 @@ impl AppState {
             settings: Settings::load(),
             palettes: load_all_palettes(),
             custom_tabs: CustomTabsStore::load(),
+            ai_sessions: AiSessionsStore::load(),
             windows: Vec::new(),
             preferences_window: None,
             about_window: None,
@@ -267,6 +271,26 @@ pub fn notify_all_windows_custom_tabs(cx: &mut App) {
         for weak in weak_windows {
             let _ = weak.update(cx, |win, cx| {
                 win.on_custom_tabs_updated(cx);
+            });
+        }
+    });
+}
+
+pub fn notify_all_windows_ai_sessions(cx: &mut App) {
+    cx.defer(|cx| {
+        let (weak_windows, prefs) = {
+            let state = cx.global_mut::<AppState>();
+            state.prune_windows();
+            (state.windows.clone(), state.preferences_window)
+        };
+        for weak in weak_windows {
+            let _ = weak.update(cx, |_, cx| {
+                cx.notify();
+            });
+        }
+        if let Some(prefs) = prefs {
+            let _ = prefs.update(cx, |_, _, cx| {
+                cx.notify();
             });
         }
     });
@@ -466,6 +490,7 @@ pub fn register_keybindings(cx: &mut App) {
         KeyBinding::new("f3", ToggleCustomTabs, None),
         KeyBinding::new("f4", ToggleOverview, None),
         KeyBinding::new("f6", OpenSkillLauncher, None),
+        KeyBinding::new("cmd-b", ToggleProjectsSidebar, None),
         KeyBinding::new("cmd-shift-s", OpenSkillLauncher, None),
         KeyBinding::new("f10", ToggleMainMenu, None),
         KeyBinding::new("ctrl-tab", NextTab, None),
@@ -519,6 +544,7 @@ pub fn register_keybindings(cx: &mut App) {
         KeyBinding::new("f3", ToggleCustomTabs, None),
         KeyBinding::new("f4", ToggleOverview, None),
         KeyBinding::new("f6", OpenSkillLauncher, None),
+        KeyBinding::new("ctrl-shift-b", ToggleProjectsSidebar, None),
         KeyBinding::new("ctrl-shift-s", OpenSkillLauncher, None),
         KeyBinding::new("f10", ToggleMainMenu, None),
         KeyBinding::new("ctrl-tab", NextTab, None),

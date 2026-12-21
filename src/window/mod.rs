@@ -4,6 +4,7 @@ mod customize;
 mod headerbar;
 mod main_menu;
 mod overview;
+mod projects_sidebar;
 mod skill_launcher;
 
 use std::collections::HashSet;
@@ -14,22 +15,25 @@ use gpui::{
     prelude::*,
 };
 
+use crate::ai::sessions::{AiSessionRecord, AiSessionsStore, build_resume_command, now_ms};
 use crate::app_state::{
     AppState, CloseTab, CopyAction, CustomizeTab, FindAction, LastActiveTab, MoveTabLeft,
     MoveTabRight, NewTab, NewWindow, NextTab, OpenAbout, OpenPreferences, OpenShortcuts,
     OpenSkillLauncher, PasteAction, PrevTab, SelectAllAction, SwitchTab1, SwitchTab2, SwitchTab3,
     SwitchTab4, SwitchTab5, SwitchTab6, SwitchTab7, SwitchTab8, SwitchTab9, SwitchTab10,
-    ToggleCustomTabs, ToggleFullscreen, ToggleMainMenu, ToggleOverview, ZoomIn, ZoomOut, ZoomReset,
-    notify_all_windows_custom_tabs, notify_all_windows_settings, open_about_window,
-    open_preferences_window, open_shortcuts_window, spawn_new_window,
+    ToggleCustomTabs, ToggleFullscreen, ToggleMainMenu, ToggleOverview, ToggleProjectsSidebar,
+    ZoomIn, ZoomOut, ZoomReset, notify_all_windows_ai_sessions, notify_all_windows_custom_tabs,
+    notify_all_windows_settings, open_about_window, open_preferences_window, open_shortcuts_window,
+    spawn_new_window,
 };
 use crate::custom_tabs::CustomTabEntry;
 use crate::palette::PaletteScheme;
-use crate::shell::SessionKind;
+use crate::shell::{SessionKind, existing_directory};
 use crate::terminal_view::{AiTabLaunch, TermTab, TermTabEvent};
 
 use close_confirm::CloseConfirm;
 use customize::CustomizeState;
+use projects_sidebar::ProjectsSidebarState;
 use skill_launcher::SkillLauncherState;
 
 pub(crate) use headerbar::{
@@ -58,6 +62,7 @@ pub struct TermWindow {
     fallback_menu: Option<crate::native_menu::FallbackMenuState<Self>>,
     customize: Option<CustomizeState>,
     skill_launcher: Option<SkillLauncherState>,
+    projects_sidebar: ProjectsSidebarState,
     selected_custom_ids: HashSet<u64>,
     close_confirm: Option<CloseConfirm>,
     force_close: bool,
@@ -88,7 +93,9 @@ impl TermWindow {
             allow
         });
 
-        Self {
+        let projects_sidebar = ProjectsSidebarState::new(&scheme, cx);
+
+        let mut win = Self {
             id,
             focus_handle,
             tabs: Vec::new(),
@@ -102,13 +109,18 @@ impl TermWindow {
             fallback_menu: None,
             customize: None,
             skill_launcher: None,
+            projects_sidebar,
             selected_custom_ids: HashSet::new(),
             close_confirm: None,
             force_close: false,
             bell_flash: false,
             bell_generation: 0,
             scheme,
+        };
+        if win.projects_sidebar.open {
+            win.start_projects_scan(cx);
         }
+        win
     }
 
     pub fn open_initial_tab(
@@ -239,10 +251,14 @@ impl TermWindow {
         let tab_id = entity.read(cx).id;
         match event {
             TermTabEvent::TitleChanged | TermTabEvent::StateChanged => {
+                self.sync_entity_to_ai_sessions(entity, cx);
                 if self.current_tab().is_some_and(|t| t.read(cx).id == tab_id) {
                     self.update_window_title(window, cx);
                 }
                 cx.notify();
+            }
+            TermTabEvent::ForkSession => {
+                self.fork_live_tab(tab_id, window, cx);
             }
             TermTabEvent::Bell => {
                 let is_active_tab = self.current_tab().is_some_and(|t| t.read(cx).id == tab_id);
@@ -369,6 +385,7 @@ impl TermWindow {
         let tab = self.tabs.remove(idx);
         let tab_id = tab.read(cx).id;
         self.tab_subscriptions.retain(|(id, _)| *id != tab_id);
+        self.sync_entity_to_ai_sessions(&tab, cx);
 
         let entry_id_and_snap = tab.update(cx, |t, _| {
             t.closing = true;
@@ -417,6 +434,7 @@ impl TermWindow {
 
     pub fn record_all_tabs(&mut self, cx: &mut Context<Self>) {
         for tab in self.tabs.iter().rev() {
+            self.sync_entity_to_ai_sessions(tab, cx);
             let (eid, snap) = tab.update(cx, |t, _| {
                 let eid = t.custom_entry_id.take();
                 let snap = eid.map(|_| t.snapshot());
@@ -429,6 +447,165 @@ impl TermWindow {
             }
         }
         notify_all_windows_custom_tabs(cx);
+    }
+
+    pub fn collect_live_ai_session_ids(&self, cx: &gpui::App, out: &mut HashSet<String>) {
+        for tab in &self.tabs {
+            if let Some(id) = &tab.read(cx).ai_session_record_id {
+                out.insert(id.clone());
+            }
+        }
+    }
+
+    pub(super) fn sync_entity_to_ai_sessions(&self, tab: &Entity<TermTab>, cx: &mut gpui::App) {
+        let should_save = {
+            let s = &cx.global::<AppState>().settings;
+            s.ai_enabled && s.ai_save_sessions
+        };
+        if !should_save {
+            return;
+        }
+        let Some(agent_profile) = tab.read(cx).agent_profile else {
+            return;
+        };
+        let (rec_id, cwd, title, custom_title, color, pinned, agent_session_id) =
+            tab.update(cx, |t, _| {
+                let id = t
+                    .ai_session_record_id
+                    .get_or_insert_with(AiSessionsStore::generate_id)
+                    .clone();
+                let cwd = t.current_directory().to_string_lossy().into_owned();
+                let fallback_title = t
+                    .ai_osc_title
+                    .as_deref()
+                    .or(t.hook_prompt_title.as_deref())
+                    .or(t.ai_launch_title.as_deref())
+                    .unwrap_or(&t.title)
+                    .to_string();
+                (
+                    id,
+                    cwd,
+                    fallback_title,
+                    t.custom_title.clone(),
+                    t.custom_color.map(|c| c.as_str().to_string()),
+                    t.pinned,
+                    t.agent_session_id.clone(),
+                )
+            });
+
+        let now = now_ms();
+        let state = cx.global_mut::<AppState>();
+        let existing_pinned = state.ai_sessions.get(&rec_id).is_some_and(|r| r.pinned);
+        let created_at_ms = state
+            .ai_sessions
+            .get(&rec_id)
+            .map_or(now, |r| r.created_at_ms);
+        state.ai_sessions.upsert(AiSessionRecord {
+            id: rec_id,
+            cwd,
+            title,
+            custom_title,
+            color,
+            pinned: pinned || existing_pinned,
+            agent_profile,
+            agent_session_id,
+            created_at_ms,
+            last_active_at_ms: now,
+        });
+        notify_all_windows_ai_sessions(cx);
+    }
+
+    pub(super) fn resume_ai_session(
+        &mut self,
+        session_id: String,
+        fork: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(rec) = cx
+            .global::<AppState>()
+            .ai_sessions
+            .get(&session_id)
+            .cloned()
+        else {
+            return;
+        };
+
+        if !fork
+            && let Some(idx) = self
+                .tabs
+                .iter()
+                .position(|t| t.read(cx).ai_session_record_id.as_deref() == Some(&session_id))
+        {
+            self.view_mode = ViewMode::Terminal;
+            self.select_tab(idx, window, cx);
+            return;
+        }
+
+        let command =
+            build_resume_command(rec.agent_profile, rec.agent_session_id.as_deref(), fork);
+        let cwd = existing_directory(Some(&rec.cwd))
+            .to_string_lossy()
+            .into_owned();
+        let launch = AiTabLaunch {
+            agent: rec.agent_profile,
+            command,
+            draft: None,
+            title: Some(if fork {
+                format!("{} (fork)", rec.display_title())
+            } else {
+                rec.title.clone()
+            }),
+            session_record_id: if fork { None } else { Some(rec.id.clone()) },
+            agent_session_id: if fork {
+                None
+            } else {
+                rec.agent_session_id.clone()
+            },
+            custom_title: if fork {
+                rec.custom_title.clone().map(|t| format!("{t} (fork)"))
+            } else {
+                rec.custom_title.clone()
+            },
+            custom_color: rec.parsed_color(),
+            pinned: !fork && rec.pinned,
+        };
+
+        self.view_mode = ViewMode::Terminal;
+        self.spawn_tab_internal(None, Some(&cwd), None, Some(launch), true, window, cx);
+    }
+
+    pub(super) fn fork_live_tab(
+        &mut self,
+        tab_id: u64,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tab) = self.tabs.iter().find(|t| t.read(cx).id == tab_id).cloned() else {
+            return;
+        };
+        self.sync_entity_to_ai_sessions(&tab, cx);
+        let Some(rec_id) = tab.read(cx).ai_session_record_id.clone() else {
+            return;
+        };
+        self.resume_ai_session(rec_id, true, window, cx);
+    }
+
+    pub(super) fn toggle_pin_ai_session(&mut self, session_id: &str, cx: &mut Context<Self>) {
+        let Some(pinned) = cx
+            .global_mut::<AppState>()
+            .ai_sessions
+            .toggle_pin(session_id)
+        else {
+            return;
+        };
+        for tab in &self.tabs {
+            if tab.read(cx).ai_session_record_id.as_deref() == Some(session_id) {
+                tab.update(cx, |t, _| t.pinned = pinned);
+            }
+        }
+        notify_all_windows_ai_sessions(cx);
+        cx.notify();
     }
 
     pub(super) fn dismiss_main_menu(&mut self, cx: &mut Context<Self>) {
@@ -474,6 +651,7 @@ impl TermWindow {
         let scheme = cx.global::<AppState>().scheme_for(appearance);
         self.scheme = scheme.clone();
         self.sync_skill_launcher_colors(cx);
+        self.projects_sidebar.sync_input_colors(&scheme, cx);
         for tab in &self.tabs {
             tab.update(cx, |t, cx| t.apply_scheme(scheme.clone(), cx));
         }
@@ -488,8 +666,15 @@ impl TermWindow {
         self.scheme = scheme.clone();
         if !settings.ai_enabled {
             self.skill_launcher = None;
+            self.projects_sidebar.open = false;
+        } else if !settings.ai_sidebar_enabled {
+            self.projects_sidebar.open = false;
+        } else {
+            self.projects_sidebar.open = settings.ai_sidebar_open;
         }
         self.sync_skill_launcher_colors(cx);
+        self.projects_sidebar.sync_input_colors(&scheme, cx);
+        self.start_projects_scan(cx);
         for tab in &self.tabs {
             tab.update(cx, |t, cx| {
                 t.apply_settings(settings.clone(), cx);
@@ -515,6 +700,7 @@ impl TermWindow {
         {
             self.scheme = next.clone();
             self.sync_skill_launcher_colors(cx);
+            self.projects_sidebar.sync_input_colors(&next, cx);
             for tab in &self.tabs {
                 tab.update(cx, |t, cx| t.apply_scheme(next.clone(), cx));
             }
@@ -605,7 +791,12 @@ impl Focusable for TermWindow {
 impl Render for TermWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_scheme_with_window(window, cx);
+        let show_sidebar = {
+            let s = &cx.global::<AppState>().settings;
+            s.ai_enabled && s.ai_sidebar_enabled && self.projects_sidebar.open
+        };
         let show_tab_bar = self.view_mode == ViewMode::Terminal && self.tabs.len() > 1;
+        let viewport_w = f32::from(window.viewport_size().width);
         let bg = self.scheme.background.to_hsla();
         let client_tiling = client_tiling(window);
         let border_col = self.scheme.titlebar_text.to_rgba(0.14);
@@ -650,6 +841,9 @@ impl Render for TermWindow {
             }))
             .on_action(cx.listener(|this, _: &ToggleOverview, window, cx| {
                 this.toggle_overview(window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &ToggleProjectsSidebar, window, cx| {
+                this.toggle_projects_sidebar(window, cx);
             }))
             .on_action(cx.listener(|this, _: &OpenSkillLauncher, window, cx| {
                 this.open_skill_launcher(window, cx);
@@ -768,18 +962,62 @@ impl Render for TermWindow {
                     }
                 }),
             )
+            .on_mouse_move(
+                cx.listener(|this, event: &gpui::MouseMoveEvent, window, cx| {
+                    if let Some((start_x, start_w)) = this.projects_sidebar.resize_drag {
+                        let scale = crate::app_state::ui_scale(window).max(0.5);
+                        let logical_vp = f32::from(window.viewport_size().width) / scale;
+                        let max_w = (logical_vp - 280.0).clamp(200.0, 420.0);
+                        let delta = (f32::from(event.position.x) - start_x) / scale;
+                        this.projects_sidebar.width = (start_w + delta).clamp(200.0, max_w);
+                        cx.notify();
+                    }
+                }),
+            )
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|this, _, _, cx| {
+                    if this.projects_sidebar.resize_drag.take().is_some() {
+                        let s = &mut cx.global_mut::<AppState>().settings;
+                        s.ai_sidebar_width = this.projects_sidebar.width;
+                        s.save();
+                        cx.notify();
+                    }
+                }),
+            )
             .child(self.render_headerbar(window, cx))
-            .when(show_tab_bar, |d| d.child(self.render_tab_bar(cx)))
-            .child(match self.view_mode {
-                ViewMode::Terminal => div()
+            .child(
+                div()
                     .flex_1()
                     .w_full()
                     .min_h_0()
-                    .when_some(self.current_tab().cloned(), |d, tab| d.child(tab))
-                    .into_any_element(),
-                ViewMode::Overview => self.render_overview(cx).into_any_element(),
-                ViewMode::CustomTabs => self.render_custom_tabs_page(cx).into_any_element(),
-            });
+                    .flex()
+                    .flex_row()
+                    .when(show_sidebar, |row| {
+                        row.child(self.render_projects_sidebar(viewport_w, cx))
+                    })
+                    .child(
+                        div()
+                            .flex_1()
+                            .h_full()
+                            .min_w_0()
+                            .flex()
+                            .flex_col()
+                            .when(show_tab_bar, |d| d.child(self.render_tab_bar(cx)))
+                            .child(match self.view_mode {
+                                ViewMode::Terminal => div()
+                                    .flex_1()
+                                    .w_full()
+                                    .min_h_0()
+                                    .when_some(self.current_tab().cloned(), |d, tab| d.child(tab))
+                                    .into_any_element(),
+                                ViewMode::Overview => self.render_overview(cx).into_any_element(),
+                                ViewMode::CustomTabs => {
+                                    self.render_custom_tabs_page(cx).into_any_element()
+                                }
+                            }),
+                    ),
+            );
 
         #[cfg(not(target_os = "macos"))]
         let root = root.when_some(self.fallback_menu.as_ref(), |d, menu| {

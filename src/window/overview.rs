@@ -1,10 +1,45 @@
-use gpui::{Context, MouseButton, Window, div, font, prelude::*, rems, svg};
+use std::collections::HashSet;
+use std::path::Path;
 
-use crate::app_state::sp;
+use gpui::{Context, MouseButton, SharedString, Window, div, font, prelude::*, rems, svg};
+
+use crate::ai::sessions::{AiSessionRecord, now_ms, supports_fork};
+use crate::app_state::{AppState, notify_all_windows_ai_sessions, sp};
 use crate::i18n::tr;
+use crate::shell::format_with_tilde;
 
 use super::headerbar::activity_color;
 use super::{TermWindow, ViewMode};
+
+fn format_session_age(last_active_ms: u64, now: u64) -> String {
+    if last_active_ms == 0 || now <= last_active_ms {
+        return tr("Just now").to_string();
+    }
+    let secs = (now - last_active_ms) / 1000;
+    if secs < 60 {
+        return tr("Just now").to_string();
+    }
+    let mins = secs / 60;
+    if mins < 60 {
+        return format!("{mins}m");
+    }
+    let hours = mins / 60;
+    if hours < 24 {
+        return format!("{hours}h");
+    }
+    let days = hours / 24;
+    format!("{days}d")
+}
+
+fn collect_all_live_ai_session_ids(cx: &gpui::App) -> HashSet<String> {
+    let mut live_ids = HashSet::new();
+    for weak in &cx.global::<AppState>().windows {
+        if let Some(win) = weak.upgrade() {
+            win.read(cx).collect_live_ai_session_ids(cx, &mut live_ids);
+        }
+    }
+    live_ids
+}
 
 impl TermWindow {
     pub(super) fn toggle_overview(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -22,8 +57,35 @@ impl TermWindow {
     pub(super) fn render_overview(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let ov_bg = self.scheme.overview_bg.to_hsla();
         let fg = self.scheme.foreground.to_hsla();
+        let muted = fg.opacity(0.58);
+        let border = fg.opacity(0.14);
+        let accent = self.scheme.remote.to_hsla();
+        let accent_fg = self.scheme.remote_text.to_hsla();
         let wash = self.scheme.active_wash();
         let mono = font(crate::config::default_monospace_family());
+
+        let (ai_sessions_enabled, dormant_sessions) = {
+            let enabled = {
+                let s = &cx.global::<AppState>().settings;
+                s.ai_enabled && s.ai_save_sessions
+            };
+            if !enabled {
+                (false, Vec::new())
+            } else {
+                let live_ids = collect_all_live_ai_session_ids(cx);
+                let dormant: Vec<AiSessionRecord> = cx
+                    .global::<AppState>()
+                    .ai_sessions
+                    .sessions
+                    .iter()
+                    .filter(|s| !live_ids.contains(&s.id))
+                    .take(12)
+                    .cloned()
+                    .collect();
+                (true, dormant)
+            }
+        };
+        let now = now_ms();
 
         div()
             .id("tab-overview")
@@ -32,6 +94,9 @@ impl TermWindow {
             .bg(ov_bg)
             .overflow_y_scroll()
             .p_6()
+            .flex()
+            .flex_col()
+            .gap_6()
             .child(
                 div()
                     .flex()
@@ -49,6 +114,8 @@ impl TermWindow {
                         let activity = tab.displayed_activity();
                         let activity_col = activity_color(&self.scheme, activity);
                         let activity_label = activity.label_key().map(tr);
+                        let can_fork =
+                            ai_sessions_enabled && tab.agent_profile.is_some_and(supports_fork);
                         let preview = tab.preview_lines(8).join("\n");
 
                         div()
@@ -62,7 +129,7 @@ impl TermWindow {
                             .bg(card_bg)
                             .border_2()
                             .border_color(if active {
-                                self.scheme.remote.to_hsla()
+                                accent
                             } else if let Some(col) = activity_col {
                                 col.opacity(0.68)
                             } else {
@@ -128,7 +195,7 @@ impl TermWindow {
                                         div()
                                             .flex()
                                             .items_center()
-                                            .gap_1p5()
+                                            .gap_1()
                                             .when_some(activity_label, |d, label| {
                                                 d.child(
                                                     div()
@@ -139,6 +206,34 @@ impl TermWindow {
                                                         .text_size(sp(10.0))
                                                         .text_color(card_fg)
                                                         .child(label),
+                                                )
+                                            })
+                                            .when(can_fork, |d| {
+                                                d.child(
+                                                    div()
+                                                        .id(("ov-fork", tab_id))
+                                                        .w(sp(20.0))
+                                                        .h(sp(20.0))
+                                                        .rounded_full()
+                                                        .bg(card_fg.opacity(0.12))
+                                                        .hover(|s| s.bg(card_fg.opacity(0.28)))
+                                                        .flex()
+                                                        .items_center()
+                                                        .justify_center()
+                                                        .child(
+                                                            svg()
+                                                                .path("icons/fork.svg")
+                                                                .size(sp(10.0))
+                                                                .text_color(card_fg),
+                                                        )
+                                                        .on_click(cx.listener(
+                                                            move |this, _, window, cx| {
+                                                                cx.stop_propagation();
+                                                                this.fork_live_tab(
+                                                                    tab_id, window, cx,
+                                                                );
+                                                            },
+                                                        )),
                                                 )
                                             })
                                             .child(
@@ -180,5 +275,302 @@ impl TermWindow {
                             )
                     })),
             )
+            .when(ai_sessions_enabled && !dormant_sessions.is_empty(), |d| {
+                let has_unpinned = dormant_sessions.iter().any(|s| !s.pinned);
+                d.child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_3()
+                        .pt_2()
+                        .border_t_1()
+                        .border_color(border)
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .justify_between()
+                                .child(
+                                    div()
+                                        .flex()
+                                        .items_center()
+                                        .gap_2()
+                                        .child(
+                                            svg()
+                                                .path("icons/prefs-ai.svg")
+                                                .size(sp(14.0))
+                                                .text_color(muted),
+                                        )
+                                        .child(
+                                            div()
+                                                .text_xs()
+                                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                                .text_color(muted)
+                                                .child(tr("Recent AI Sessions")),
+                                        ),
+                                )
+                                .when(has_unpinned, |hdr| {
+                                    hdr.child(
+                                        div()
+                                            .id("ov-clear-ai-sessions")
+                                            .px_2p5()
+                                            .py_1()
+                                            .rounded_md()
+                                            .cursor_pointer()
+                                            .bg(fg.opacity(0.08))
+                                            .hover(|s| s.bg(fg.opacity(0.16)))
+                                            .text_xs()
+                                            .text_color(muted)
+                                            .child(tr("Clear"))
+                                            .on_click(cx.listener(|_, _, _, cx| {
+                                                let live_ids = collect_all_live_ai_session_ids(cx);
+                                                cx.global_mut::<AppState>()
+                                                    .ai_sessions
+                                                    .clear_dormant(&live_ids);
+                                                notify_all_windows_ai_sessions(cx);
+                                            })),
+                                    )
+                                }),
+                        )
+                        .child(div().flex().flex_wrap().gap_3().children(
+                            dormant_sessions.into_iter().enumerate().map(|(idx, rec)| {
+                                let id_resume = rec.id.clone();
+                                let id_fork = rec.id.clone();
+                                let id_pin = rec.id.clone();
+                                let id_del = rec.id.clone();
+                                let can_fork = supports_fork(rec.agent_profile);
+                                let title = rec.display_title().to_string();
+                                let cwd_label = format_with_tilde(Path::new(&rec.cwd));
+                                let age = format_session_age(rec.last_active_at_ms, now);
+                                let swatch = rec
+                                    .parsed_color()
+                                    .map(|c| self.scheme.custom_color(c).0.to_hsla());
+                                let card_bg = self.scheme.background.to_hsla();
+
+                                div()
+                                    .id(SharedString::from(format!("ov-ai-session-{idx}")))
+                                    .w(sp(270.0))
+                                    .rounded_lg()
+                                    .bg(card_bg)
+                                    .border_1()
+                                    .border_color(border)
+                                    .hover(|s| s.border_color(fg.opacity(0.35)))
+                                    .overflow_hidden()
+                                    .relative()
+                                    .cursor_pointer()
+                                    .p_3()
+                                    .flex()
+                                    .flex_col()
+                                    .gap_2()
+                                    .when_some(swatch, |card, col| {
+                                        card.child(
+                                            div()
+                                                .absolute()
+                                                .left_0()
+                                                .top_0()
+                                                .bottom_0()
+                                                .w(sp(3.0))
+                                                .bg(col),
+                                        )
+                                    })
+                                    .on_click(cx.listener(move |this, _, window, cx| {
+                                        this.resume_ai_session(
+                                            id_resume.clone(),
+                                            false,
+                                            window,
+                                            cx,
+                                        );
+                                    }))
+                                    .child(
+                                        div()
+                                            .flex()
+                                            .items_center()
+                                            .justify_between()
+                                            .gap_2()
+                                            .child(
+                                                div()
+                                                    .flex_1()
+                                                    .min_w_0()
+                                                    .text_xs()
+                                                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                                                    .text_color(fg)
+                                                    .truncate()
+                                                    .child(title),
+                                            )
+                                            .child(
+                                                div()
+                                                    .flex()
+                                                    .items_center()
+                                                    .gap_1()
+                                                    .child(
+                                                        div()
+                                                            .id(SharedString::from(format!(
+                                                                "ov-ai-pin-{idx}"
+                                                            )))
+                                                            .w(sp(20.0))
+                                                            .h(sp(20.0))
+                                                            .rounded_md()
+                                                            .cursor_pointer()
+                                                            .bg(if rec.pinned {
+                                                                accent.opacity(0.22)
+                                                            } else {
+                                                                fg.opacity(0.06)
+                                                            })
+                                                            .hover(|s| s.bg(fg.opacity(0.16)))
+                                                            .flex()
+                                                            .items_center()
+                                                            .justify_center()
+                                                            .child(
+                                                                svg()
+                                                                    .path("icons/pin.svg")
+                                                                    .size(sp(11.0))
+                                                                    .text_color(if rec.pinned {
+                                                                        accent
+                                                                    } else {
+                                                                        muted
+                                                                    }),
+                                                            )
+                                                            .on_click(cx.listener(
+                                                                move |this, _, _, cx| {
+                                                                    cx.stop_propagation();
+                                                                    this.toggle_pin_ai_session(
+                                                                        &id_pin, cx,
+                                                                    );
+                                                                },
+                                                            )),
+                                                    )
+                                                    .child(
+                                                        div()
+                                                            .id(SharedString::from(format!(
+                                                                "ov-ai-del-{idx}"
+                                                            )))
+                                                            .w(sp(20.0))
+                                                            .h(sp(20.0))
+                                                            .rounded_md()
+                                                            .cursor_pointer()
+                                                            .bg(fg.opacity(0.06))
+                                                            .hover(|s| s.bg(fg.opacity(0.16)))
+                                                            .flex()
+                                                            .items_center()
+                                                            .justify_center()
+                                                            .child(
+                                                                svg()
+                                                                    .path("icons/close.svg")
+                                                                    .size(sp(10.0))
+                                                                    .text_color(muted),
+                                                            )
+                                                            .on_click(cx.listener(
+                                                                move |_, _, _, cx| {
+                                                                    cx.stop_propagation();
+                                                                    cx.global_mut::<AppState>()
+                                                                        .ai_sessions
+                                                                        .remove(&id_del);
+                                                                    notify_all_windows_ai_sessions(
+                                                                        cx,
+                                                                    );
+                                                                },
+                                                            )),
+                                                    ),
+                                            ),
+                                    )
+                                    .child(
+                                        div()
+                                            .flex()
+                                            .items_center()
+                                            .justify_between()
+                                            .gap_2()
+                                            .child(
+                                                div()
+                                                    .flex_1()
+                                                    .min_w_0()
+                                                    .text_size(sp(11.0))
+                                                    .text_color(muted)
+                                                    .truncate()
+                                                    .child(cwd_label),
+                                            )
+                                            .child(
+                                                div().text_size(sp(10.5)).text_color(muted).child(
+                                                    format!(
+                                                        "{} · {}",
+                                                        rec.agent_profile.display_name(),
+                                                        age
+                                                    ),
+                                                ),
+                                            ),
+                                    )
+                                    .child(
+                                        div()
+                                            .flex()
+                                            .items_center()
+                                            .gap_1p5()
+                                            .child(
+                                                div()
+                                                    .px_2p5()
+                                                    .py_1()
+                                                    .rounded_md()
+                                                    .bg(accent)
+                                                    .hover(|s| s.bg(accent.opacity(0.88)))
+                                                    .flex()
+                                                    .items_center()
+                                                    .gap_1()
+                                                    .child(
+                                                        svg()
+                                                            .path("icons/play.svg")
+                                                            .size(sp(10.0))
+                                                            .text_color(accent_fg),
+                                                    )
+                                                    .child(
+                                                        div()
+                                                            .text_size(sp(11.0))
+                                                            .font_weight(gpui::FontWeight::MEDIUM)
+                                                            .text_color(accent_fg)
+                                                            .child(tr("Resume")),
+                                                    ),
+                                            )
+                                            .when(can_fork, |btns| {
+                                                btns.child(
+                                                    div()
+                                                        .id(SharedString::from(format!(
+                                                            "ov-ai-fork-{idx}"
+                                                        )))
+                                                        .px_2p5()
+                                                        .py_1()
+                                                        .rounded_md()
+                                                        .cursor_pointer()
+                                                        .bg(fg.opacity(0.08))
+                                                        .hover(|s| s.bg(fg.opacity(0.16)))
+                                                        .flex()
+                                                        .items_center()
+                                                        .gap_1()
+                                                        .child(
+                                                            svg()
+                                                                .path("icons/fork.svg")
+                                                                .size(sp(11.0))
+                                                                .text_color(fg),
+                                                        )
+                                                        .child(
+                                                            div()
+                                                                .text_size(sp(11.0))
+                                                                .text_color(fg)
+                                                                .child(tr("Fork")),
+                                                        )
+                                                        .on_click(cx.listener(
+                                                            move |this, _, window, cx| {
+                                                                cx.stop_propagation();
+                                                                this.resume_ai_session(
+                                                                    id_fork.clone(),
+                                                                    true,
+                                                                    window,
+                                                                    cx,
+                                                                );
+                                                            },
+                                                        )),
+                                                )
+                                            }),
+                                    )
+                            }),
+                        )),
+                )
+            })
     }
 }

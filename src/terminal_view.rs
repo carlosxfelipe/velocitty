@@ -23,6 +23,7 @@ use crate::ai::hooks::{
     ENV_STATUS_FILE, ENV_TAB_ID, HookActivityState, cleanup_tab_hook_status, read_tab_hook_status,
     status_file_for_tab,
 };
+use crate::ai::sessions::supports_fork;
 use crate::app_state::{sp, ui_scale};
 use crate::config::{CursorBlink, CursorShape, ScrollbarVisibility, Settings};
 use crate::custom_tabs::{CustomTabEntry, CustomTabSnapshot};
@@ -214,6 +215,7 @@ pub enum TermTabEvent {
     Closed,
     NewTab,
     NewWindow,
+    ForkSession,
     ZoomStep(i32),
 }
 
@@ -264,6 +266,11 @@ pub struct AiTabLaunch {
     pub command: String,
     pub draft: Option<String>,
     pub title: Option<String>,
+    pub session_record_id: Option<String>,
+    pub agent_session_id: Option<String>,
+    pub custom_title: Option<String>,
+    pub custom_color: Option<CustomColor>,
+    pub pinned: bool,
 }
 
 pub struct TermTab {
@@ -271,8 +278,10 @@ pub struct TermTab {
     pub backend: TerminalBackend,
     pub focus_handle: FocusHandle,
     pub custom_entry_id: Option<u64>,
+    pub ai_session_record_id: Option<String>,
     pub agent_profile: Option<AgentProfile>,
     pub agent_session_id: Option<String>,
+    pub pinned: bool,
     pub ai_launch_title: Option<String>,
     pub ai_osc_title: Option<String>,
     pub hook_prompt_title: Option<String>,
@@ -365,14 +374,25 @@ impl TermTab {
         let backend =
             TerminalBackend::spawn(&settings, &scheme, command, Some(&cwd_str), &extra_env)?;
 
-        let custom_title = restore.and_then(|r| r.title.clone());
-        let custom_color = restore.and_then(|r| r.custom_color());
+        let mut custom_title = restore.and_then(|r| r.title.clone());
+        let mut custom_color = restore.and_then(|r| r.custom_color());
         let run_command = restore.and_then(|r| r.run.clone());
         let startup = restore.is_some_and(|r| r.startup);
         let custom_entry_id = restore.map(|r| r.id);
 
         let agent_profile = ai_launch.as_ref().map(|a| a.agent);
+        let ai_session_record_id = ai_launch.as_ref().and_then(|a| a.session_record_id.clone());
+        let agent_session_id = ai_launch.as_ref().and_then(|a| a.agent_session_id.clone());
+        let pinned = ai_launch.as_ref().is_some_and(|a| a.pinned);
         let ai_launch_title = ai_launch.as_ref().and_then(|a| a.title.clone());
+        if let Some(launch) = &ai_launch {
+            if custom_title.is_none() {
+                custom_title = launch.custom_title.clone();
+            }
+            if custom_color.is_none() {
+                custom_color = launch.custom_color;
+            }
+        }
         let pending_draft = ai_launch
             .as_ref()
             .and_then(|a| a.draft.clone())
@@ -445,8 +465,10 @@ impl TermTab {
             backend,
             focus_handle: cx.focus_handle(),
             custom_entry_id,
+            ai_session_record_id,
             agent_profile,
-            agent_session_id: None,
+            agent_session_id,
+            pinned,
             ai_launch_title,
             ai_osc_title: None,
             hook_prompt_title: None,
@@ -672,6 +694,21 @@ impl TermTab {
             return;
         }
         self.agent_profile = Some(launch.agent);
+        if let Some(rec_id) = launch.session_record_id {
+            self.ai_session_record_id = Some(rec_id);
+        }
+        if let Some(sid) = launch.agent_session_id {
+            self.agent_session_id = Some(sid);
+        }
+        if let Some(title) = launch.custom_title {
+            self.custom_title = Some(title);
+        }
+        if let Some(color) = launch.custom_color {
+            self.custom_color = Some(color);
+        }
+        if launch.pinned {
+            self.pinned = true;
+        }
         self.ai_launch_title = launch.title;
         self.ai_osc_title = None;
         self.hook_prompt_title = None;
@@ -2033,6 +2070,24 @@ impl TermTab {
                 },
             ),
         ]);
+
+        if self.settings.ai_enabled
+            && self.settings.ai_save_sessions
+            && self.agent_profile.is_some_and(supports_fork)
+        {
+            items.push(MenuSpecItem::Divider);
+            items.push(MenuSpecItem::action(
+                tr("Fork AI Session"),
+                Some("sparkles"),
+                "",
+                false,
+                false,
+                true,
+                |_, _, cx| {
+                    cx.emit(TermTabEvent::ForkSession);
+                },
+            ));
+        }
 
         items
     }

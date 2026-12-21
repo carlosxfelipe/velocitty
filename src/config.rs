@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 
+use crate::ai::projects::default_workspace_roots;
 use crate::ai::{AgentProfile, SkillLaunchMode};
 
 pub const ZOOM_LEVELS: &[f32] = &[
@@ -89,6 +90,12 @@ pub struct Settings {
     pub ai_show_activity: bool,
     pub ai_adopt_agent_titles: bool,
     pub ai_skill_launch_mode: SkillLaunchMode,
+    pub ai_save_sessions: bool,
+    pub ai_sidebar_enabled: bool,
+    pub ai_sidebar_open: bool,
+    pub ai_sidebar_width: f32,
+    pub ai_only_context_folders: bool,
+    pub ai_workspace_roots: Vec<String>,
 }
 
 impl Default for Settings {
@@ -130,6 +137,16 @@ impl Default for Settings {
             ai_show_activity: true,
             ai_adopt_agent_titles: true,
             ai_skill_launch_mode: SkillLaunchMode::Draft,
+            ai_save_sessions: true,
+            ai_sidebar_enabled: false,
+            ai_sidebar_open: true,
+            ai_sidebar_width: 256.0,
+            ai_only_context_folders: false,
+            ai_workspace_roots: if cfg!(test) {
+                Vec::new()
+            } else {
+                default_workspace_roots(&home_dir())
+            },
         }
     }
 }
@@ -162,6 +179,7 @@ impl Settings {
         self.default_rows = self.default_rows.clamp(5, 200);
         self.zoom = self.zoom.clamp(0.5, 4.0);
         self.scrollback_lines = self.scrollback_lines.min(1_000_000);
+        self.ai_sidebar_width = self.ai_sidebar_width.clamp(200.0, 420.0);
     }
 
     pub fn effective_font_family(&self) -> &str {

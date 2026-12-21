@@ -57,6 +57,12 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
   - Resize & zoom HUD indicator
 - **Internationalization (`po/*.po`)**:
   - Embeds all 46 upstream translation files from `po/` and automatically detects the system locale
+- **AI & Coding Agents Integration** *(inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty))*:
+  - **Dedicated Preferences Tab (`AI & Agents`)**: Enable/disable AI features, choose your default CLI agent (`Claude`, `Copilot`, `Agy`, `OpenCode`) with live `PATH` detection, and configure every behavior below from one place
+  - **Live Agent Activity & Smart Tab Titles**: Opt-in hook integration (`velocitty agent-hook`) for **Claude Code**, **GitHub Copilot CLI**, and **Agy** — plus heuristic PTY/title fallback — showing subtle `Working`, `Waiting`, `Done`, and `Error` status indicators in tabs, the headerbar, and `F4` Overview, and optionally adopting concise task titles without overriding custom tab names
+  - **Skill Launcher (`F6` / `Cmd+Shift+S` on macOS, `Ctrl+Shift+S` on Linux/Windows)**: Discovers `SKILL.md` skills across project, shared, and global directories (`~/.agents/skills`, `~/.claude/skills`, `~/.copilot/skills`) and launches them in **Stage Draft** (waits for the agent TUI and pastes the prompt via bracketed paste without submitting) or **Run Immediately** mode, reusing an idle tab in the same directory when available
+  - **AI Session History (`Resume` & `Fork`)**: Automatically tracks AI agent sessions (`ai_sessions.json`) so you can **Resume** (`--resume` / `--continue`), **Fork** (`--fork-session` for Claude), or **Pin** recent sessions directly from `F4` Overview or the terminal context menu
+  - **Optional Projects Sidebar (`Cmd+B` on macOS, `Ctrl+Shift+B` on Linux/Windows)**: Off by default to keep the terminal minimal; enable it in `Preferences → AI & Agents` along with your **Workspace Folders** to group open tabs and recent AI sessions by project (with an optional filter for `*-Hub` / `AGENTS.md` / `CLAUDE.md` context folders)
 
 ### Themes & Palettes
 
@@ -202,6 +208,8 @@ velocitty [OPTIONS] [-- COMMAND...]
 | Customize Tab            | `F2`                                   | `F2`                               |
 | View Custom Tabs         | `F3`                                   | `F3`                               |
 | View All Tabs (Overview) | `F4`                                   | `F4`                               |
+| Projects Sidebar         | `Cmd+B`                                | `Ctrl+Shift+B`                     |
+| Skill Launcher           | `Cmd+Shift+S` / `F6`                   | `Ctrl+Shift+S` / `F6`              |
 | Main Menu                | `F10`                                  | `F10`                              |
 | Full Screen              | `Ctrl+Cmd+F` / `F11`                   | `F11`                              |
 | Preferences              | `Cmd+,`                                | `Ctrl+,`                           |

@@ -99,9 +99,9 @@ impl TermWindow {
             items.push(MenuSpecItem::action(
                 tr("Skill Launcher"),
                 Some("sparkles"),
-                "S",
+                "s",
                 true,
-                false,
+                true,
                 true,
                 |this: &mut Self, window, cx| {
                     this.open_skill_launcher(window, cx);

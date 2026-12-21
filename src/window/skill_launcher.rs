@@ -272,6 +272,11 @@ impl TermWindow {
             command: spec.command,
             draft: spec.draft,
             title: Some(spec.title),
+            session_record_id: None,
+            agent_session_id: None,
+            custom_title: None,
+            custom_color: None,
+            pinned: false,
         };
 
         if let Some(tab) = self.current_tab().cloned()

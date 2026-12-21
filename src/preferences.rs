@@ -7,14 +7,15 @@ use gpui::{
 use crate::ai::hooks::{
     HookInstallStatus, HookTarget, inspect_hook_status, install_hook_target, remove_hook_target,
 };
+use crate::ai::projects::expand_tilde;
 use crate::ai::{AgentProfile, AvailableAgents, SkillLaunchMode, detect_available_agents};
-use crate::app_state::{AppState, notify_all_windows_settings, sp};
+use crate::app_state::{AppState, notify_all_windows_ai_sessions, notify_all_windows_settings, sp};
 use crate::config::{
     ColorScheme, CursorBlink, CursorShape, LaunchAction, ScrollbarVisibility, home_dir,
 };
 use crate::i18n::tr;
 use crate::palette::{CustomColor, Palette, PaletteScheme};
-use crate::shell::installed_shells;
+use crate::shell::{format_with_tilde, installed_shells};
 use crate::text_input::TextInput;
 use crate::window::{
     apply_csd_border_and_radii, client_tiling, render_csd_drag_layer, render_resize_handles,
@@ -46,6 +47,9 @@ pub struct PreferencesWindow {
     font_search_input: Entity<TextInput>,
     font_search_query: String,
     startup_cmd_input: Entity<TextInput>,
+    workspace_root_input: Entity<TextInput>,
+    workspace_root_text: String,
+    workspace_root_error: Option<String>,
     available_agents: AvailableAgents,
     ai_hook_notice: Option<(bool, String)>,
     last_is_dark: Option<bool>,
@@ -115,6 +119,38 @@ impl PreferencesWindow {
             })
         });
 
+        let workspace_root_input = cx.new(|cx| {
+            let mut input = TextInput::new("~/Projects", cx);
+            input.apply_colors(text_col, bg_col, border_col, focus_col);
+            input
+                .on_change({
+                    let weak = weak.clone();
+                    move |text, _, cx| {
+                        let text = text.to_string();
+                        let _ = weak.update(cx, |this, cx| {
+                            this.workspace_root_text = text;
+                            if this.workspace_root_error.is_some() {
+                                this.workspace_root_error = None;
+                                cx.notify();
+                            }
+                        });
+                    }
+                })
+                .on_submit({
+                    let weak = weak.clone();
+                    move |text, _, _, cx| {
+                        let text = text.to_string();
+                        let weak = weak.clone();
+                        cx.defer(move |cx| {
+                            let _ = weak.update(cx, |this, cx| {
+                                this.workspace_root_text = text;
+                                this.add_workspace_root(cx);
+                            });
+                        });
+                    }
+                })
+        });
+
         let path_env = std::env::var("PATH").ok();
         let available_agents = detect_available_agents(&home_dir(), path_env.as_deref());
 
@@ -126,6 +162,9 @@ impl PreferencesWindow {
             font_search_input,
             font_search_query: String::new(),
             startup_cmd_input,
+            workspace_root_input,
+            workspace_root_text: String::new(),
+            workspace_root_error: None,
             available_agents,
             ai_hook_notice: None,
             last_is_dark: Some(is_dark),
@@ -135,6 +174,43 @@ impl PreferencesWindow {
     fn rescan_agents(&mut self, cx: &mut Context<Self>) {
         let path_env = std::env::var("PATH").ok();
         self.available_agents = detect_available_agents(&home_dir(), path_env.as_deref());
+        cx.notify();
+    }
+
+    fn add_workspace_root(&mut self, cx: &mut Context<Self>) {
+        let raw = self.workspace_root_text.trim().to_string();
+        if raw.is_empty() {
+            return;
+        }
+        let expanded = expand_tilde(&raw);
+        if !expanded.is_dir() {
+            self.workspace_root_error = Some(format!(
+                "{}: {}",
+                tr("Folder not found"),
+                expanded.display()
+            ));
+            cx.notify();
+            return;
+        }
+        let canonical = std::fs::canonicalize(&expanded).unwrap_or(expanded);
+        let path_str = canonical.to_string_lossy().into_owned();
+        {
+            let roots = &mut cx.global_mut::<AppState>().settings.ai_workspace_roots;
+            let already = roots.iter().any(|existing| {
+                let ep = expand_tilde(existing);
+                std::fs::canonicalize(&ep).unwrap_or(ep) == canonical
+            });
+            if !already {
+                roots.push(path_str);
+            }
+        }
+        self.workspace_root_error = None;
+        self.workspace_root_text.clear();
+        let input = self.workspace_root_input.clone();
+        cx.defer(move |cx| {
+            input.update(cx, |input, cx| input.set_text("", cx));
+        });
+        notify_all_windows_settings(cx);
         cx.notify();
     }
 
@@ -157,6 +233,10 @@ impl PreferencesWindow {
             cx.notify();
         });
         self.startup_cmd_input.update(cx, |input, cx| {
+            input.apply_colors(text_col, bg_col, border_col, focus_col);
+            cx.notify();
+        });
+        self.workspace_root_input.update(cx, |input, cx| {
             input.apply_colors(text_col, bg_col, border_col, focus_col);
             cx.notify();
         });
@@ -1018,6 +1098,80 @@ impl PreferencesWindow {
                                 },
                             )),
                     )
+                    .child(section_header(tr("Sessions"), muted))
+                    .child({
+                        let saved_count = cx.global::<AppState>().ai_sessions.sessions.len();
+                        div()
+                            .rounded_lg()
+                            .bg(card_bg)
+                            .border_1()
+                            .border_color(border)
+                            .flex()
+                            .flex_col()
+                            .child(switch_row(
+                                "ai-save-sessions",
+                                tr("Save AI Session History"),
+                                Some(tr(
+                                    "Remember agent sessions to resume or fork later in Overview",
+                                )),
+                                settings.ai_save_sessions,
+                                fg,
+                                muted,
+                                accent,
+                                cx,
+                                |val, cx| {
+                                    cx.global_mut::<AppState>().settings.ai_save_sessions = val;
+                                    notify_all_windows_settings(cx);
+                                },
+                            ))
+                            .when(saved_count > 0, |card| {
+                                card.child(div().h(px(1.0)).bg(border)).child(
+                                    div()
+                                        .px_4()
+                                        .py_2p5()
+                                        .flex()
+                                        .items_center()
+                                        .justify_between()
+                                        .gap_4()
+                                        .child(
+                                            div()
+                                                .flex()
+                                                .flex_col()
+                                                .child(
+                                                    div()
+                                                        .text_sm()
+                                                        .text_color(fg)
+                                                        .child(tr("Saved Sessions")),
+                                                )
+                                                .child(
+                                                    div()
+                                                        .text_xs()
+                                                        .text_color(muted)
+                                                        .child(format!("{saved_count}")),
+                                                ),
+                                        )
+                                        .child(
+                                            div()
+                                                .id("ai-clear-sessions")
+                                                .px_2p5()
+                                                .py_1()
+                                                .rounded_md()
+                                                .cursor_pointer()
+                                                .bg(fg.opacity(0.08))
+                                                .hover(|s| s.bg(fg.opacity(0.16)))
+                                                .text_xs()
+                                                .text_color(fg)
+                                                .child(tr("Clear"))
+                                                .on_click(cx.listener(|_, _, _, cx| {
+                                                    cx.global_mut::<AppState>()
+                                                        .ai_sessions
+                                                        .clear_all();
+                                                    notify_all_windows_ai_sessions(cx);
+                                                })),
+                                        ),
+                                )
+                            })
+                    })
                     .child(section_header(tr("Skills"), muted))
                     .child(
                         div()
@@ -1044,6 +1198,212 @@ impl PreferencesWindow {
                                     notify_all_windows_settings(cx);
                                 },
                             )),
+                    )
+                    .child(section_header(tr("Projects Sidebar"), muted))
+                    .child(
+                        div()
+                            .rounded_lg()
+                            .bg(card_bg)
+                            .border_1()
+                            .border_color(border)
+                            .flex()
+                            .flex_col()
+                            .child(switch_row(
+                                "ai-sidebar-enabled",
+                                tr("Enable Projects Sidebar"),
+                                Some(tr(
+                                    "Show a collapsible sidebar grouping tabs and AI sessions by project",
+                                )),
+                                settings.ai_sidebar_enabled,
+                                fg,
+                                muted,
+                                accent,
+                                cx,
+                                |val, cx| {
+                                    let state = &mut cx.global_mut::<AppState>().settings;
+                                    state.ai_sidebar_enabled = val;
+                                    if val {
+                                        state.ai_sidebar_open = true;
+                                    }
+                                    notify_all_windows_settings(cx);
+                                },
+                            ))
+                            .when(settings.ai_sidebar_enabled, |card| {
+                                let roots = settings.ai_workspace_roots.clone();
+                                card.child(div().h(px(1.0)).bg(border))
+                                    .child(switch_row(
+                                        "ai-sidebar-open",
+                                        tr("Open Sidebar on Startup"),
+                                        None,
+                                        settings.ai_sidebar_open,
+                                        fg,
+                                        muted,
+                                        accent,
+                                        cx,
+                                        |val, cx| {
+                                            cx.global_mut::<AppState>().settings.ai_sidebar_open =
+                                                val;
+                                            notify_all_windows_settings(cx);
+                                        },
+                                    ))
+                                    .child(div().h(px(1.0)).bg(border))
+                                    .child(switch_row(
+                                        "ai-only-context-folders",
+                                        tr("Only Show AI Context Folders"),
+                                        Some(tr(
+                                            "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md",
+                                        )),
+                                        settings.ai_only_context_folders,
+                                        fg,
+                                        muted,
+                                        accent,
+                                        cx,
+                                        |val, cx| {
+                                            cx.global_mut::<AppState>()
+                                                .settings
+                                                .ai_only_context_folders = val;
+                                            notify_all_windows_settings(cx);
+                                        },
+                                    ))
+                                    .child(div().h(px(1.0)).bg(border))
+                                    .child(
+                                        div()
+                                            .px_4()
+                                            .py_3()
+                                            .flex()
+                                            .flex_col()
+                                            .gap_2()
+                                            .child(
+                                                div()
+                                                    .flex()
+                                                    .flex_col()
+                                                    .child(
+                                                        div()
+                                                            .text_sm()
+                                                            .text_color(fg)
+                                                            .child(tr("Workspace Folders")),
+                                                    )
+                                                    .child(
+                                                        div()
+                                                            .text_xs()
+                                                            .text_color(muted)
+                                                            .child(tr(
+                                                                "Parent directories scanned for projects",
+                                                            )),
+                                                    ),
+                                            )
+                                            .when(!roots.is_empty(), |list| {
+                                                list.child(
+                                                    div().flex().flex_col().gap_1().children(
+                                                        roots.into_iter().enumerate().map(
+                                                            |(idx, root)| {
+                                                                let display = format_with_tilde(
+                                                                    std::path::Path::new(&root),
+                                                                );
+                                                                div()
+                                                                    .id(("ws-root", idx as u64))
+                                                                    .px_2p5()
+                                                                    .py_1()
+                                                                    .rounded_md()
+                                                                    .bg(fg.opacity(0.06))
+                                                                    .flex()
+                                                                    .items_center()
+                                                                    .justify_between()
+                                                                    .gap_2()
+                                                                    .child(
+                                                                        div()
+                                                                            .flex_1()
+                                                                            .min_w_0()
+                                                                            .text_xs()
+                                                                            .text_color(fg)
+                                                                            .truncate()
+                                                                            .child(display),
+                                                                    )
+                                                                    .child(
+                                                                        div()
+                                                                            .id((
+                                                                                "ws-root-del",
+                                                                                idx as u64,
+                                                                            ))
+                                                                            .w(sp(20.0))
+                                                                            .h(sp(20.0))
+                                                                            .rounded_md()
+                                                                            .cursor_pointer()
+                                                                            .hover(|s| {
+                                                                                s.bg(fg.opacity(0.14))
+                                                                            })
+                                                                            .flex()
+                                                                            .items_center()
+                                                                            .justify_center()
+                                                                            .child(
+                                                                                svg()
+                                                                                    .path(
+                                                                                        "icons/close.svg",
+                                                                                    )
+                                                                                    .size(sp(10.0))
+                                                                                    .text_color(muted),
+                                                                            )
+                                                                            .on_click(cx.listener(
+                                                                                move |_, _, _, cx| {
+                                                                                    let roots = &mut cx
+                                                                                        .global_mut::<AppState>()
+                                                                                        .settings
+                                                                                        .ai_workspace_roots;
+                                                                                    if idx < roots.len() {
+                                                                                        roots.remove(idx);
+                                                                                        notify_all_windows_settings(cx);
+                                                                                    }
+                                                                                },
+                                                                            )),
+                                                                    )
+                                                            },
+                                                        ),
+                                                    ),
+                                                )
+                                            })
+                                            .child(
+                                                div()
+                                                    .flex()
+                                                    .items_center()
+                                                    .gap_2()
+                                                    .child(
+                                                        div()
+                                                            .flex_1()
+                                                            .child(self.workspace_root_input.clone()),
+                                                    )
+                                                    .child(
+                                                        div()
+                                                            .id("ws-root-add")
+                                                            .px_3()
+                                                            .py_1()
+                                                            .rounded_md()
+                                                            .cursor_pointer()
+                                                            .bg(accent)
+                                                            .hover(|s| s.bg(accent.opacity(0.88)))
+                                                            .text_xs()
+                                                            .font_weight(gpui::FontWeight::MEDIUM)
+                                                            .text_color(accent_fg)
+                                                            .child(tr("Add"))
+                                                            .on_click(cx.listener(
+                                                                |this, _, _, cx| {
+                                                                    this.add_workspace_root(cx);
+                                                                },
+                                                            )),
+                                                    ),
+                                            )
+                                            .when_some(
+                                                self.workspace_root_error.as_ref(),
+                                                |col, err| {
+                                                    col.child(
+                                                        div()
+                                                            .text_xs()
+                                                            .text_color(err_col)
+                                                            .child(err.clone()),
+                                                    )
+                                                },
+                                            ),
+                                    )
+                            }),
                     )
                     .child(section_header(tr("Agent Hooks"), muted))
                     .child(
@@ -1242,6 +1602,10 @@ impl PreferencesWindow {
                     (tr("Customize Tab"), "F2"),
                     (tr("View Custom Tabs"), "F3"),
                     (tr("View All Tabs"), "F4"),
+                    (
+                        tr("Projects Sidebar"),
+                        if is_mac { "⌘B" } else { "Ctrl+Shift+B" },
+                    ),
                     (
                         tr("Skill Launcher"),
                         if is_mac {

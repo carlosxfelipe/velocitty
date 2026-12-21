@@ -1,4 +1,6 @@
 pub mod hooks;
+pub mod projects;
+pub mod sessions;
 pub mod skills;
 
 use std::fs;

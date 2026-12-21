@@ -360,6 +360,13 @@ impl TermWindow {
             None
         };
 
+        let (show_sidebar_toggle, sidebar_open) = {
+            let s = &cx.global::<AppState>().settings;
+            (
+                s.ai_enabled && s.ai_sidebar_enabled,
+                self.projects_sidebar.open,
+            )
+        };
         let has_custom_tabs = !cx.global::<AppState>().custom_tabs.entries.is_empty();
         let is_mac = cfg!(target_os = "macos");
         let hdr_btn_size = sp(if is_mac { 32.0 } else { 30.0 });
@@ -528,6 +535,15 @@ impl TermWindow {
                             },
                         )),
                     )
+                    .when(show_sidebar_toggle, |d| {
+                        d.child(
+                            icon_btn("hdr-projects-sidebar", "icons/sidebar.svg")
+                                .when(sidebar_open, |b| b.bg(header_fg.opacity(0.18)))
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.toggle_projects_sidebar(window, cx);
+                                })),
+                        )
+                    })
                     .when(has_custom_tabs, |d| {
                         d.child(
                             icon_btn("hdr-custom-tabs", "icons/bookmarks.svg")
