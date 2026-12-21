@@ -45,7 +45,7 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
   - Press `F2` (or right-click a tab) to give a tab a custom name, color swatch, startup command, or mark it as a **Startup Tab**
   - Press `F3` to view, reorder, remove, and reopen saved Custom Tabs (`tabs.json`)
 - **Tab Overview (`F4`)**: Live grid preview of all open tabs
-- **Bundled Fonts & Ligature Control**: Bundles **Fira Code** (`Regular`, `Medium`, `SemiBold`, `Bold`, `Light`, default terminal font on macOS & Linux with pixel-snapped cells and grayscale AA on Linux), **Geist** (Linux UI font), **Geist Mono**, and **GeistMono Nerd Font Mono** (Nerd Font icon fallback out of the box), plus a **Disable Ligatures** toggle in `Preferences → Text` (enabled by default)
+- **Bundled Fira Code & Ligature Control**: Bundles **Fira Code** (`Regular`, `Medium`, `SemiBold`, `Bold`, `Light`) as the default terminal font on macOS and Linux (with pixel-snapped cells on Linux), plus a **Disable Ligatures** toggle in `Preferences → Text` (enabled by default)
 - **Split Panes**: Vertical/horizontal split panes (`Cmd+D` / `Cmd+Shift+D` on macOS, `Ctrl+Shift+D` / `Ctrl+Shift+E` on Linux/Windows), draggable split dividers (double-click to reset `50/50`), directional/cyclic focus navigation, and drag-a-tab onto the terminal canvas edges to split
 - **Detach / Reattach Tab Windows**: Pop a tab (or split group) out into a clean standalone terminal window (`Cmd+Alt+N` / `Ctrl+Alt+N`) and reattach it back to the main window (`Cmd+Alt+R` / `Ctrl+Alt+R`)
 - **Session & Activity Highlighting**:

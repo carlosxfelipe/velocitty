@@ -40,7 +40,6 @@ impl Render for AboutWindow {
 
         div()
             .id("about-window")
-            .font(crate::fonts::ui_font())
             .size_full()
             .bg(bg)
             .text_color(fg)

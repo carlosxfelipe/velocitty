@@ -907,7 +907,6 @@ impl Render for TermWindow {
 
         let root = div()
             .id(("term-window", self.id))
-            .font(crate::fonts::ui_font())
             .size_full()
             .relative()
             .overflow_hidden()

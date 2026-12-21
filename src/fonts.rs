@@ -5,17 +5,14 @@ use std::sync::OnceLock;
 use gpui::{App, Font, FontFallbacks, FontFeatures, font};
 
 pub const TERMINAL_FAMILY: &str = "Fira Code";
-const UI_FAMILY: &str = "Geist";
 
 const TERMINAL_FALLBACKS: &[&str] = &[
-    "GeistMono Nerd Font Mono",
     "FiraCode Nerd Font Mono",
     "FiraCode Nerd Font",
     "Symbols Nerd Font Mono",
     "DejaVu Sans Mono",
     "Noto Sans Mono",
 ];
-const UI_FALLBACKS: &[&str] = &["Adwaita Sans", "Inter", "DejaVu Sans"];
 
 static INSTALLED_FAMILIES: OnceLock<HashSet<String>> = OnceLock::new();
 
@@ -25,43 +22,21 @@ const BUNDLED_FONTS: &[&[u8]] = &[
     include_bytes!("../data/fonts/FiraCode-SemiBold.ttf"),
     include_bytes!("../data/fonts/FiraCode-Bold.ttf"),
     include_bytes!("../data/fonts/FiraCode-Light.ttf"),
-    include_bytes!("../data/fonts/Geist-Regular.ttf"),
-    include_bytes!("../data/fonts/Geist-Medium.ttf"),
-    include_bytes!("../data/fonts/Geist-SemiBold.ttf"),
-    include_bytes!("../data/fonts/Geist-Bold.ttf"),
-    include_bytes!("../data/fonts/GeistMono-Regular.ttf"),
-    include_bytes!("../data/fonts/GeistMono-Bold.ttf"),
-    include_bytes!("../data/fonts/GeistMono-Italic.ttf"),
-    include_bytes!("../data/fonts/GeistMono-BoldItalic.ttf"),
-    include_bytes!("../data/fonts/GeistMonoNerdFontMono-Regular.otf"),
 ];
 
 pub fn setup(cx: &mut App) {
     let text_system = cx.text_system().clone();
     let fonts = BUNDLED_FONTS.iter().copied().map(Cow::Borrowed).collect();
     if let Err(err) = text_system.add_fonts(fonts) {
-        eprintln!("velocitty: failed to load bundled fonts: {err}");
+        eprintln!("velocitty: failed to load bundled Fira Code fonts: {err}");
     }
     let _ = INSTALLED_FAMILIES.set(text_system.all_font_names().into_iter().collect());
-    #[cfg(target_os = "linux")]
-    cx.set_text_rendering_mode(gpui::TextRenderingMode::Grayscale);
 }
 
 fn fallbacks(families: &[&str]) -> Option<FontFallbacks> {
     Some(FontFallbacks::from_fonts(
         families.iter().map(|s| s.to_string()).collect(),
     ))
-}
-
-pub fn ui_font() -> Font {
-    if cfg!(target_os = "linux") {
-        Font {
-            fallbacks: fallbacks(UI_FALLBACKS),
-            ..font(UI_FAMILY)
-        }
-    } else {
-        font(".SystemUIFont")
-    }
 }
 
 pub fn terminal_font(family: &str, disable_ligatures: bool) -> Font {
@@ -157,16 +132,5 @@ mod tests {
         let with_ligs = terminal_font(TERMINAL_FAMILY, false);
         assert_eq!(with_ligs.features.is_calt_enabled(), None);
         assert!(with_ligs.fallbacks.is_some());
-    }
-
-    #[test]
-    fn ui_font_matches_platform() {
-        let f = ui_font();
-        if cfg!(target_os = "linux") {
-            assert_eq!(f.family.as_ref(), UI_FAMILY);
-            assert!(f.fallbacks.is_some());
-        } else {
-            assert_eq!(f.family.as_ref(), ".SystemUIFont");
-        }
     }
 }

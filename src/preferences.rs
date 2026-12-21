@@ -1957,7 +1957,6 @@ impl Render for PreferencesWindow {
 
         div()
             .id("preferences-window")
-            .font(crate::fonts::ui_font())
             .size_full()
             .relative()
             .overflow_hidden()
