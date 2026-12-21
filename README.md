@@ -2,7 +2,11 @@
 
 > **Note:** This repository ([github.com/carlosxfelipe/velocitty](https://github.com/carlosxfelipe/velocitty)) is a **fork rewritten from scratch in Rust** using **[GPUI](https://gpui.rs)** (`gpui.rs`), `alacritty_terminal`, and `portable-pty`, based on [Linux Mint's Velocitty](https://github.com/xapp-project/velocitty) (originally written in Python + GTK4/Libadwaita/VTE).
 
-Runs natively on **macOS** (Metal — primary target), **Linux** (Wayland / X11), and **Windows** (Direct3D / ConPTY).
+Built primarily for **macOS** (Metal + native AppKit integration), with **Linux** support (**Wayland & X11** via wgpu):
+
+- **macOS (primary)**: Native `NSMenu` context/main menus, translucent blurred Preferences sidebar, native `NSAlert` close confirmation, live `NSColor` accent syncing, and `libproc` / `sysctl` session & CWD detection.
+- **Linux (Wayland & X11)**: GPUI `AnchoredPopup` menus, client-side decorations (CSD) with rounded corners, `gsettings` live accessibility text scaling, `/proc` session & CWD detection, and `.deb` / `.tar.gz` packaging.
+- **Windows**: Untested (basic ConPTY / Direct3D scaffolding only; not yet tested on Windows, and Unix-specific features such as session/activity highlighting, Copy Last Output, live CWD tracking, and OS locale detection are not implemented).
 
 ## Screenshots
 
@@ -81,7 +85,7 @@ xattr -cr /Applications/Velocitty.app
 - **Rust toolchain** (`rustup` / `cargo`, Rust edition 2024 — tested with `rustc 1.100+`, minimum `1.85+`)
 - **macOS**: Xcode Command Line Tools (`xcode-select --install`)
 - **Linux**: `libxkbcommon-dev`, `libxkbcommon-x11-dev`, `libxcb1-dev`, `libwayland-dev` / `libx11-dev`, `libfreetype-dev`, `libfontconfig-dev`, `libssl-dev`, Vulkan/Mesa drivers
-- **Windows**: Visual Studio MSVC Build Tools
+- **Windows** *(untested)*: Visual Studio MSVC Build Tools
 
 ### Clone
 
