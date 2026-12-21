@@ -843,3 +843,9 @@ msgstr "ターミナルウィンドウの背後に半透明のぼかし効果を
 
 msgid "Background Opacity"
 msgstr "背景の不透明度"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "プログラムによるクリップボードへのコピーを許可"
+
+msgid "A program copied text to the clipboard"
+msgstr "プログラムがテキストをクリップボードにコピーしました"

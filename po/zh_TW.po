@@ -841,3 +841,9 @@ msgstr "在終端機視窗後方套用半透明模糊效果"
 
 msgid "Background Opacity"
 msgstr "背景不透明度"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "允許程式將文字複製到剪貼簿"
+
+msgid "A program copied text to the clipboard"
+msgstr "程式已將文字複製到剪貼簿"

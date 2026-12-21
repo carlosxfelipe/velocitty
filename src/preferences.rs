@@ -763,6 +763,21 @@ impl PreferencesWindow {
                     ))
                     .child(div().h(px(1.0)).bg(border))
                     .child(switch_row(
+                        "allow-program-copy",
+                        tr("Let programs copy text to the clipboard"),
+                        None,
+                        settings.allow_program_copy,
+                        fg,
+                        muted,
+                        accent,
+                        cx,
+                        |val, cx| {
+                            cx.global_mut::<AppState>().settings.allow_program_copy = val;
+                            notify_all_windows_settings(cx);
+                        },
+                    ))
+                    .child(div().h(px(1.0)).bg(border))
+                    .child(switch_row(
                         "scroll-keystroke",
                         tr("Scroll to the bottom when you press a key"),
                         None,

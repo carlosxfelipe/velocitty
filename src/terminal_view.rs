@@ -212,6 +212,7 @@ pub enum TermTabEvent {
     TitleChanged,
     StateChanged,
     Bell,
+    ProgramCopied,
     Closed,
     NewTab,
     NewWindow,
@@ -321,7 +322,7 @@ pub struct TermTab {
     scheme: PaletteScheme,
     created_at: Instant,
     last_size: (u16, u16),
-    hud_text: Option<String>,
+    pub(crate) hud_text: Option<String>,
     hud_generation: u64,
     cursor_blink_on: bool,
     is_selecting: bool,
@@ -896,6 +897,7 @@ impl TermTab {
                 }
                 BackendEvent::ClipboardStore(text) => {
                     cx.write_to_clipboard(ClipboardItem::new_string(text));
+                    cx.emit(TermTabEvent::ProgramCopied);
                 }
                 BackendEvent::ChildExited => {
                     self.shell_exited = true;
@@ -1122,14 +1124,21 @@ impl TermTab {
     }
 
     pub fn show_hud(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
+        self.show_hud_for(text, Duration::from_millis(1000), cx);
+    }
+
+    pub fn show_hud_for(
+        &mut self,
+        text: impl Into<String>,
+        duration: Duration,
+        cx: &mut Context<Self>,
+    ) {
         self.hud_text = Some(text.into());
         self.hud_generation += 1;
         let generation = self.hud_generation;
         cx.notify();
         cx.spawn(async move |weak, cx| {
-            cx.background_executor()
-                .timer(Duration::from_millis(1000))
-                .await;
+            cx.background_executor().timer(duration).await;
             let _ = weak.update(cx, |this, cx| {
                 if this.hud_generation == generation {
                     this.hud_text = None;

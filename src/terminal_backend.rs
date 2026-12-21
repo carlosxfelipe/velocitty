@@ -8,7 +8,7 @@ use alacritty_terminal::grid::{Dimensions, Scroll};
 use alacritty_terminal::index::{Boundary, Column, Direction, Line, Point, Side};
 use alacritty_terminal::selection::{Selection, SelectionType};
 use alacritty_terminal::term::search::RegexSearch;
-use alacritty_terminal::term::{Config as TermConfig, Term, TermMode, test::TermSize};
+use alacritty_terminal::term::{Config as TermConfig, Osc52, Term, TermMode, test::TermSize};
 use alacritty_terminal::vte::ansi::{Processor, Rgb};
 use async_channel::{Receiver, Sender};
 use parking_lot::Mutex;
@@ -17,6 +17,9 @@ use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system}
 use crate::config::Settings;
 use crate::palette::PaletteScheme;
 use crate::shell::{default_shell, existing_directory, process_cwd};
+
+/// Largest text a program may place on the clipboard through OSC 52.
+const MAX_PROGRAM_COPY_BYTES: usize = 1024 * 1024;
 
 #[derive(Debug, Clone)]
 pub enum BackendEvent {
@@ -59,7 +62,9 @@ impl EventListener for Proxy {
                 let _ = self.tx.try_send(BackendEvent::Title(None));
             }
             AlacEvent::ClipboardStore(_, text) => {
-                let _ = self.tx.try_send(BackendEvent::ClipboardStore(text));
+                if text.len() <= MAX_PROGRAM_COPY_BYTES {
+                    let _ = self.tx.try_send(BackendEvent::ClipboardStore(text));
+                }
             }
             AlacEvent::PtyWrite(text) => {
                 self.write_pty(text.as_bytes());
@@ -83,6 +88,22 @@ impl EventListener for Proxy {
             | AlacEvent::ClipboardLoad(_, _)
             | AlacEvent::TextAreaSizeRequest(_) => {}
         }
+    }
+}
+
+fn term_config(settings: &Settings) -> TermConfig {
+    TermConfig {
+        scrolling_history: if settings.limit_scrollback {
+            settings.scrollback_lines
+        } else {
+            100_000
+        },
+        osc52: if settings.allow_program_copy {
+            Osc52::OnlyCopy
+        } else {
+            Osc52::Disabled
+        },
+        ..TermConfig::default()
     }
 }
 
@@ -167,16 +188,8 @@ impl TerminalBackend {
             scheme: shared_scheme.clone(),
         };
 
-        let term_config = TermConfig {
-            scrolling_history: if settings.limit_scrollback {
-                settings.scrollback_lines
-            } else {
-                100_000
-            },
-            ..TermConfig::default()
-        };
         let size = TermSize::new(cols as usize, rows as usize);
-        let term = Arc::new(Mutex::new(Term::new(term_config, &size, proxy)));
+        let term = Arc::new(Mutex::new(Term::new(term_config(settings), &size, proxy)));
 
         let term_for_thread = term.clone();
         let tx_for_thread = event_tx;
@@ -246,15 +259,7 @@ impl TerminalBackend {
 
     pub fn apply_settings(&self, settings: &Settings) {
         let mut term = self.term.lock();
-        let config = TermConfig {
-            scrolling_history: if settings.limit_scrollback {
-                settings.scrollback_lines
-            } else {
-                100_000
-            },
-            ..TermConfig::default()
-        };
-        term.set_options(config);
+        term.set_options(term_config(settings));
     }
 
     pub fn scroll_display(&self, delta_lines: i32) {
@@ -588,6 +593,43 @@ mod tests {
             dark_reply,
             "\x1b]10;rgb:f6f6/f5f5/f4f4\x07\x1b]11;rgb:2929/2929/2e2e\x07"
         );
+    }
+
+    #[test]
+    fn program_copy_follows_setting_and_size_limit() {
+        let (tx, rx) = async_channel::unbounded();
+        let proxy = Proxy {
+            tx,
+            writer: Arc::new(Mutex::new(None)),
+            scheme: Arc::new(Mutex::new(
+                crate::palette::load_all_palettes()[0].dark.clone(),
+            )),
+        };
+        let mut settings = Settings::default();
+        let mut term = Term::new(term_config(&settings), &TermSize::new(80, 24), proxy);
+        let mut processor: Processor = Processor::new();
+        let mut copied = |term: &mut Term<Proxy>, base64: &str| {
+            processor.advance(term, format!("\x1b]52;c;{base64}\x07").as_bytes());
+            std::iter::from_fn(|| rx.try_recv().ok()).find_map(|event| match event {
+                BackendEvent::ClipboardStore(text) => Some(text),
+                _ => None,
+            })
+        };
+
+        assert_eq!(copied(&mut term, "aGVsbG8=").as_deref(), Some("hello"));
+
+        // Three bytes per "YWFh" group.
+        let largest = "YWFh".repeat(MAX_PROGRAM_COPY_BYTES / 3);
+        assert!(copied(&mut term, &largest).is_some());
+        assert!(copied(&mut term, &format!("{largest}YWFh")).is_none());
+
+        settings.allow_program_copy = false;
+        term.set_options(term_config(&settings));
+        assert_eq!(copied(&mut term, "aGVsbG8="), None);
+
+        settings.allow_program_copy = true;
+        term.set_options(term_config(&settings));
+        assert_eq!(copied(&mut term, "aGVsbG8=").as_deref(), Some("hello"));
     }
 
     #[derive(Clone)]

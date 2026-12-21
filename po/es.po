@@ -845,3 +845,9 @@ msgstr "Aplica un efecto de desenfoque translúcido detrás de la ventana del te
 
 msgid "Background Opacity"
 msgstr "Opacidad del fondo"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Permitir que los programas copien texto al portapapeles"
+
+msgid "A program copied text to the clipboard"
+msgstr "Un programa copió texto al portapapeles"

@@ -80,6 +80,7 @@ pub struct Settings {
     pub scrollbars: ScrollbarVisibility,
     pub scroll_on_keystroke: bool,
     pub copy_on_select: bool,
+    pub allow_program_copy: bool,
     pub scroll_on_output: bool,
     pub limit_scrollback: bool,
     pub scrollback_lines: usize,
@@ -134,6 +135,7 @@ impl Default for Settings {
             scrollbars: ScrollbarVisibility::System,
             scroll_on_keystroke: true,
             copy_on_select: true,
+            allow_program_copy: true,
             scroll_on_output: false,
             limit_scrollback: false,
             scrollback_lines: 10_000,
@@ -379,6 +381,7 @@ mod tests {
 
         let parsed: Settings = serde_json::from_str("{}").expect("empty JSON should deserialize");
         assert!(!parsed.window_blur);
+        assert!(parsed.allow_program_copy);
         assert_eq!(parsed.window_opacity, 0.85);
     }
 }

@@ -326,6 +326,8 @@ mod tests {
                 "Window Blur",
                 "Apply a translucent blur effect behind the terminal window",
                 "Background Opacity",
+                "Let programs copy text to the clipboard",
+                "A program copied text to the clipboard",
             ] {
                 assert!(
                     parsed.get(key).is_some_and(|v| !v.is_empty()),

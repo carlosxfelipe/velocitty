@@ -841,3 +841,9 @@ msgstr "Wendet einen durchscheinenden Unschärfeeffekt hinter dem Terminalfenste
 
 msgid "Background Opacity"
 msgstr "Hintergrunddeckkraft"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Programmen erlauben, Text in die Zwischenablage zu kopieren"
+
+msgid "A program copied text to the clipboard"
+msgstr "Ein Programm hat Text in die Zwischenablage kopiert"

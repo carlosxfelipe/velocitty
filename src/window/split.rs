@@ -885,6 +885,8 @@ impl TermWindow {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use gpui::{px, size};
 
     use super::*;
@@ -902,6 +904,49 @@ mod tests {
             crate::fonts::setup(cx);
             register_keybindings(cx);
         });
+    }
+
+    #[cfg(unix)]
+    #[gpui::test]
+    async fn program_copy_in_background_tab_is_announced_in_visible_tab(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        setup_test_app(cx);
+        let command = [
+            "/bin/sh".to_string(),
+            "-c".to_string(),
+            r"printf '\033]52;c;aGVsbG8=\007'; sleep 20".to_string(),
+        ];
+        let handle = cx.open_window(size(px(900.0), px(600.0)), |window, cx| {
+            let mut win = TermWindow::new(1, window, cx);
+            win.new_tab(Some(&command), Some("/tmp"), None, true, window, cx);
+            win.new_tab(None, Some("/tmp"), None, true, window, cx);
+            win.select_tab(1, window, cx);
+            win
+        });
+
+        let copied = || cx.read_from_clipboard().and_then(|item| item.text());
+        for _ in 0..100 {
+            cx.executor().advance_clock(Duration::from_millis(20));
+            cx.run_until_parked();
+            if copied().is_some() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert_eq!(copied().as_deref(), Some("hello"));
+
+        handle
+            .update(cx, |win, window, cx| {
+                assert_eq!(
+                    win.tabs[1].read(cx).hud_text.as_deref(),
+                    Some(tr("A program copied text to the clipboard"))
+                );
+                win.hangup_all_tabs(cx);
+                win.force_close = true;
+                window.remove_window();
+            })
+            .unwrap();
     }
 
     #[gpui::test]
