@@ -16,11 +16,12 @@ use crate::window::{
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum PrefsTab {
+pub enum PrefsTab {
     Appearance,
     Windows,
     Scrolling,
     Shell,
+    Shortcuts,
 }
 
 pub fn appearance_is_dark(appearance: WindowAppearance) -> bool {
@@ -42,7 +43,7 @@ pub struct PreferencesWindow {
 }
 
 impl PreferencesWindow {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(initial_tab: PrefsTab, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
         cx.observe_window_appearance(window, |this, window, cx| {
@@ -106,13 +107,21 @@ impl PreferencesWindow {
 
         Self {
             focus_handle,
-            active_tab: PrefsTab::Appearance,
+            active_tab: initial_tab,
             available_fonts,
             font_picker_open: false,
             font_search_input,
             font_search_query: String::new(),
             startup_cmd_input,
             last_is_dark: Some(is_dark),
+        }
+    }
+
+    pub fn set_tab(&mut self, tab: PrefsTab, cx: &mut Context<Self>) {
+        if self.active_tab != tab {
+            self.active_tab = tab;
+            self.font_picker_open = false;
+            cx.notify();
         }
     }
 
@@ -794,6 +803,125 @@ impl PreferencesWindow {
                     )),
             )
     }
+
+    fn render_shortcuts(&self, is_dark: bool) -> impl IntoElement {
+        let theme = ui_theme(is_dark);
+        let (card_bg, fg, muted, border) = (theme.card_bg, theme.fg, theme.muted, theme.border);
+        let kbd_bg = fg.opacity(0.10);
+
+        let is_mac = cfg!(target_os = "macos");
+        let sections: &[(&str, &[(&str, &str)])] = &[
+            (
+                tr("General"),
+                &[
+                    (tr("New Tab"), if is_mac { "⌘T" } else { "Ctrl+Shift+T" }),
+                    (tr("New Window"), if is_mac { "⌘N" } else { "Ctrl+Shift+N" }),
+                    (tr("Close Tab"), if is_mac { "⌘W" } else { "Ctrl+Shift+W" }),
+                    (tr("Customize Tab"), "F2"),
+                    (tr("View Custom Tabs"), "F3"),
+                    (tr("View All Tabs"), "F4"),
+                    (tr("Main Menu"), "F10"),
+                    (tr("Full Screen"), if is_mac { "⌃⌘F / F11" } else { "F11" }),
+                    (tr("Preferences"), if is_mac { "⌘," } else { "Ctrl+," }),
+                    (
+                        tr("Keyboard Shortcuts"),
+                        if is_mac { "⌘/ / ⌘⇧?" } else { "Ctrl+Shift+?" },
+                    ),
+                    (tr("Quit"), if is_mac { "⌘Q" } else { "Ctrl+Shift+Q" }),
+                ],
+            ),
+            (
+                tr("Terminal"),
+                &[
+                    (tr("Copy"), if is_mac { "⌘C" } else { "Ctrl+Shift+C" }),
+                    (tr("Paste"), if is_mac { "⌘V" } else { "Ctrl+Shift+V" }),
+                    (tr("Select All"), if is_mac { "⌘A" } else { "Ctrl+Shift+A" }),
+                    (tr("Find"), if is_mac { "⌘F" } else { "Ctrl+Shift+F" }),
+                    (tr("Zoom In"), if is_mac { "⌘+ / ⌘=" } else { "Ctrl++ / Ctrl+=" }),
+                    (tr("Zoom Out"), if is_mac { "⌘-" } else { "Ctrl+-" }),
+                    (tr("Reset Zoom"), if is_mac { "⌘0" } else { "Ctrl+0" }),
+                ],
+            ),
+            (
+                tr("Tabs"),
+                &[
+                    (
+                        tr("Previous Tab"),
+                        if is_mac {
+                            "Ctrl+Shift+Tab / ⌘⇧[ / Ctrl+PageUp"
+                        } else {
+                            "Ctrl+Shift+Tab / Ctrl+PageUp"
+                        },
+                    ),
+                    (
+                        tr("Next Tab"),
+                        if is_mac {
+                            "Ctrl+Tab / ⌘⇧] / Ctrl+PageDown"
+                        } else {
+                            "Ctrl+Tab / Ctrl+PageDown"
+                        },
+                    ),
+                    (tr("Last Active Tab"), "Ctrl+End"),
+                    (tr("Move Tab Left"), "Ctrl+Shift+PageUp"),
+                    (tr("Move Tab Right"), "Ctrl+Shift+PageDown"),
+                    (tr("Switch to Tab 1"), if is_mac { "⌘1 / ⌥1" } else { "Alt+1" }),
+                    (tr("Switch to Tab 2"), if is_mac { "⌘2 / ⌥2" } else { "Alt+2" }),
+                    (tr("Switch to Tab 3"), if is_mac { "⌘3 / ⌥3" } else { "Alt+3" }),
+                    (tr("Switch to Tab 4"), if is_mac { "⌘4 / ⌥4" } else { "Alt+4" }),
+                    (tr("Switch to Tab 5"), if is_mac { "⌘5 / ⌥5" } else { "Alt+5" }),
+                    (tr("Switch to Tab 6"), if is_mac { "⌘6 / ⌥6" } else { "Alt+6" }),
+                    (tr("Switch to Tab 7"), if is_mac { "⌘7 / ⌥7" } else { "Alt+7" }),
+                    (tr("Switch to Tab 8"), if is_mac { "⌘8 / ⌥8" } else { "Alt+8" }),
+                    (tr("Switch to Tab 9"), if is_mac { "⌘9 / ⌥9" } else { "Alt+9" }),
+                    (tr("Switch to Tab 10"), if is_mac { "⌥0" } else { "Alt+0" }),
+                ],
+            ),
+        ];
+
+        div()
+            .flex()
+            .flex_col()
+            .gap_5()
+            .children(sections.iter().flat_map(|(section_title, items)| {
+                [
+                    section_header(section_title, muted).into_any_element(),
+                    div()
+                        .rounded_lg()
+                        .bg(card_bg)
+                        .border_1()
+                        .border_color(border)
+                        .flex()
+                        .flex_col()
+                        .children(items.iter().enumerate().map(|(idx, (label, accel))| {
+                            div()
+                                .flex()
+                                .flex_col()
+                                .when(idx > 0, |d| d.child(div().h(px(1.0)).bg(border)))
+                                .child(
+                                    div()
+                                        .px_4()
+                                        .py_2p5()
+                                        .flex()
+                                        .items_center()
+                                        .justify_between()
+                                        .gap_4()
+                                        .child(div().text_sm().text_color(fg).child(*label))
+                                        .child(
+                                            div()
+                                                .px_2()
+                                                .py_0p5()
+                                                .rounded_sm()
+                                                .bg(kbd_bg)
+                                                .text_xs()
+                                                .text_color(muted)
+                                                .child(*accel),
+                                        ),
+                                )
+                        }))
+                        .into_any_element(),
+                ]
+            }))
+    }
 }
 
 impl Focusable for PreferencesWindow {
@@ -829,7 +957,16 @@ impl Render for PreferencesWindow {
                 "icons/prefs-scrolling.svg",
                 tr("Scrolling"),
             ),
-            (PrefsTab::Shell, "icons/prefs-shell.svg", tr("Shell")),
+            (
+                PrefsTab::Shell,
+                "icons/prefs-shell.svg",
+                tr("Shell"),
+            ),
+            (
+                PrefsTab::Shortcuts,
+                "icons/shortcuts.svg",
+                tr("Keyboard Shortcuts"),
+            ),
         ];
 
         let title = match self.active_tab {
@@ -837,6 +974,7 @@ impl Render for PreferencesWindow {
             PrefsTab::Windows => tr("Windows and Tabs"),
             PrefsTab::Scrolling => tr("Scrolling"),
             PrefsTab::Shell => tr("Shell"),
+            PrefsTab::Shortcuts => tr("Keyboard Shortcuts"),
         };
 
         let active_bg = if is_dark {
@@ -1080,6 +1218,9 @@ impl Render for PreferencesWindow {
                                 }
                                 PrefsTab::Shell => {
                                     self.render_shell(is_dark, cx).into_any_element()
+                                }
+                                PrefsTab::Shortcuts => {
+                                    self.render_shortcuts(is_dark).into_any_element()
                                 }
                             }),
                     ),

@@ -64,7 +64,6 @@ pub struct AppState {
     pub custom_tabs: CustomTabsStore,
     pub windows: Vec<WeakEntity<TermWindow>>,
     pub preferences_window: Option<gpui::WindowHandle<crate::preferences::PreferencesWindow>>,
-    pub shortcuts_window: Option<gpui::WindowHandle<crate::dialogs::ShortcutsWindow>>,
     pub about_window: Option<gpui::WindowHandle<crate::dialogs::AboutWindow>>,
     pub next_tab_id: u64,
     pub next_window_id: u64,
@@ -81,7 +80,6 @@ impl AppState {
             custom_tabs: CustomTabsStore::load(),
             windows: Vec::new(),
             preferences_window: None,
-            shortcuts_window: None,
             about_window: None,
             next_tab_id: 1,
             next_window_id: 1,
@@ -227,13 +225,9 @@ pub fn notify_all_windows_settings(cx: &mut App) {
 
 #[cfg(target_os = "macos")]
 pub fn refresh_system_accent_windows(cx: &mut App) {
-    let (prefs, shortcuts, about) = {
+    let (prefs, about) = {
         let state = cx.global::<AppState>();
-        (
-            state.preferences_window,
-            state.shortcuts_window,
-            state.about_window,
-        )
+        (state.preferences_window, state.about_window)
     };
     if let Some(prefs) = prefs {
         let _ = prefs.update(cx, |win, window, cx| {
@@ -243,9 +237,6 @@ pub fn refresh_system_accent_windows(cx: &mut App) {
             );
             cx.notify();
         });
-    }
-    if let Some(shortcuts) = shortcuts {
-        let _ = shortcuts.update(cx, |_, _, cx| cx.notify());
     }
     if let Some(about) = about {
         let _ = about.update(cx, |_, _, cx| cx.notify());
@@ -288,10 +279,17 @@ pub fn activate_and_deminiaturize(window: &mut gpui::Window) {
     window.activate_window();
 }
 
-pub fn open_preferences_window(cx: &mut App) {
+fn open_preferences_with_tab(
+    tab: crate::preferences::PrefsTab,
+    switch_if_open: bool,
+    cx: &mut App,
+) {
     if let Some(handle) = cx.global::<AppState>().preferences_window.clone()
         && handle
-            .update(cx, |_, window, _| {
+            .update(cx, |win, window, cx| {
+                if switch_if_open {
+                    win.set_tab(tab, cx);
+                }
                 activate_and_deminiaturize(window);
             })
             .is_ok()
@@ -318,10 +316,10 @@ pub fn open_preferences_window(cx: &mut App) {
             window_background: gpui::WindowBackgroundAppearance::Transparent,
             ..base_window_options()
         },
-        |window, cx| {
+        move |window, cx| {
             window.set_window_title(tr("Preferences"));
             apply_window_text_scale(window, cx);
-            cx.new(|cx| crate::preferences::PreferencesWindow::new(window, cx))
+            cx.new(|cx| crate::preferences::PreferencesWindow::new(tab, window, cx))
         },
     );
     cx.spawn(async move |cx| {
@@ -334,38 +332,12 @@ pub fn open_preferences_window(cx: &mut App) {
     .detach();
 }
 
+pub fn open_preferences_window(cx: &mut App) {
+    open_preferences_with_tab(crate::preferences::PrefsTab::Appearance, false, cx);
+}
+
 pub fn open_shortcuts_window(cx: &mut App) {
-    if let Some(handle) = cx.global::<AppState>().shortcuts_window.clone()
-        && handle
-            .update(cx, |_, window, _| {
-                activate_and_deminiaturize(window);
-            })
-            .is_ok()
-    {
-        return;
-    }
-    let bounds = Bounds::centered(None, size(px(500.0), px(640.0)), cx);
-    let task = cx.open_window(
-        WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            window_min_size: Some(size(px(440.0), px(480.0))),
-            kind: WindowKind::Normal,
-            ..base_window_options()
-        },
-        |window, cx| {
-            window.set_window_title(tr("Keyboard Shortcuts"));
-            apply_window_text_scale(window, cx);
-            cx.new(|cx| crate::dialogs::ShortcutsWindow::new(window, cx))
-        },
-    );
-    cx.spawn(async move |cx| {
-        if let Ok(handle) = task.await {
-            let _ = cx.update(|cx| {
-                cx.global_mut::<AppState>().shortcuts_window = Some(handle);
-            });
-        }
-    })
-    .detach();
+    open_preferences_with_tab(crate::preferences::PrefsTab::Shortcuts, true, cx);
 }
 
 pub fn open_about_window(cx: &mut App) {

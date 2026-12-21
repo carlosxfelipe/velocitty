@@ -163,21 +163,29 @@ velocitty [OPTIONS] [-- COMMAND...]
 
 ## Keyboard Shortcuts
 
-| Action                   | macOS                       | Linux / Windows                 |
-| ------------------------ | --------------------------- | ------------------------------- |
-| New Tab                  | `Cmd+T`                     | `Ctrl+Shift+T`                  |
-| New Window               | `Cmd+N`                     | `Ctrl+Shift+N`                  |
-| Close Tab                | `Cmd+W`                     | `Ctrl+Shift+W`                  |
-| Customize Tab            | `F2`                        | `F2`                            |
-| View Custom Tabs         | `F3`                        | `F3`                            |
-| View All Tabs (Overview) | `F4`                        | `F4`                            |
-| Main Menu                | `F10`                       | `F10`                           |
-| Full Screen              | `Ctrl+Cmd+F` / `F11`        | `F11`                           |
-| Preferences              | `Cmd+,`                     | `Ctrl+,`                        |
-| Keyboard Shortcuts       | `Cmd+/`                     | `Ctrl+Shift+?`                  |
-| Copy / Paste             | `Cmd+C` / `Cmd+V`           | `Ctrl+Shift+C` / `Ctrl+Shift+V` |
-| Find                     | `Cmd+F`                     | `Ctrl+Shift+F`                  |
-| Zoom In / Out / Reset    | `Cmd++` / `Cmd+-` / `Cmd+0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0`  |
+| Action                   | macOS                                  | Linux / Windows                    |
+| ------------------------ | -------------------------------------- | ---------------------------------- |
+| New Tab                  | `Cmd+T`                                | `Ctrl+Shift+T`                     |
+| New Window               | `Cmd+N`                                | `Ctrl+Shift+N`                     |
+| Close Tab                | `Cmd+W`                                | `Ctrl+Shift+W`                     |
+| Customize Tab            | `F2`                                   | `F2`                               |
+| View Custom Tabs         | `F3`                                   | `F3`                               |
+| View All Tabs (Overview) | `F4`                                   | `F4`                               |
+| Main Menu                | `F10`                                  | `F10`                              |
+| Full Screen              | `Ctrl+Cmd+F` / `F11`                   | `F11`                              |
+| Preferences              | `Cmd+,`                                | `Ctrl+,`                           |
+| Keyboard Shortcuts       | `Cmd+/` / `Cmd+Shift+?`                | `Ctrl+Shift+?`                     |
+| Quit                     | `Cmd+Q`                                | `Ctrl+Shift+Q`                     |
+| Copy / Paste             | `Cmd+C` / `Cmd+V`                      | `Ctrl+Shift+C` / `Ctrl+Shift+V`    |
+| Select All               | `Cmd+A`                                | `Ctrl+Shift+A`                     |
+| Find                     | `Cmd+F`                                | `Ctrl+Shift+F`                     |
+| Zoom In / Out / Reset    | `Cmd++` / `Cmd+=` / `Cmd+-` / `Cmd+0`  | `Ctrl++` / `Ctrl+=` / `Ctrl+-` / `Ctrl+0` |
+| Previous Tab             | `Ctrl+Shift+Tab` / `Cmd+Shift+[` / `Ctrl+PageUp`   | `Ctrl+Shift+Tab` / `Ctrl+PageUp`   |
+| Next Tab                 | `Ctrl+Tab` / `Cmd+Shift+]` / `Ctrl+PageDown`       | `Ctrl+Tab` / `Ctrl+PageDown`       |
+| Last Active Tab          | `Ctrl+End`                             | `Ctrl+End`                         |
+| Move Tab Left / Right    | `Ctrl+Shift+PageUp` / `Ctrl+Shift+PageDown`        | `Ctrl+Shift+PageUp` / `Ctrl+Shift+PageDown` |
+| Switch to Tab 1–9        | `Cmd+1..9` / `Alt+1..9`                | `Alt+1..9`                         |
+| Switch to Tab 10         | `Alt+0`                                | `Alt+0`                            |
 
 ## Known Limitations
 
