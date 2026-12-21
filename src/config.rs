@@ -75,6 +75,8 @@ pub struct Settings {
     pub default_columns: u16,
     pub default_rows: u16,
     pub zoom: f32,
+    pub window_blur: bool,
+    pub window_opacity: f32,
     pub scrollbars: ScrollbarVisibility,
     pub scroll_on_keystroke: bool,
     pub copy_on_select: bool,
@@ -127,6 +129,8 @@ impl Default for Settings {
             default_columns: 96,
             default_rows: 28,
             zoom: 1.0,
+            window_blur: false,
+            window_opacity: 0.85,
             scrollbars: ScrollbarVisibility::System,
             scroll_on_keystroke: true,
             copy_on_select: true,
@@ -189,6 +193,10 @@ impl Settings {
         self.default_columns = self.default_columns.clamp(20, 400);
         self.default_rows = self.default_rows.clamp(5, 200);
         self.zoom = self.zoom.clamp(0.5, 4.0);
+        if !self.window_opacity.is_finite() {
+            self.window_opacity = 0.85;
+        }
+        self.window_opacity = self.window_opacity.clamp(0.25, 0.95);
         self.scrollback_lines = self.scrollback_lines.min(1_000_000);
         self.ai_sidebar_width = self.ai_sidebar_width.clamp(200.0, 420.0);
     }
@@ -208,6 +216,18 @@ impl Settings {
             self.font_size
         };
         (base * self.zoom).clamp(5.0, 96.0)
+    }
+
+    pub fn effective_window_opacity(&self) -> f32 {
+        if self.window_blur {
+            if self.window_opacity.is_finite() {
+                self.window_opacity.clamp(0.25, 0.95)
+            } else {
+                0.85
+            }
+        } else {
+            1.0
+        }
     }
 
     pub fn next_zoom(&self, step: i32) -> f32 {
@@ -334,5 +354,31 @@ mod tests {
         assert!(s.disable_ligatures);
         assert_eq!(s.font_size, 16.0);
         assert_eq!(s.effective_font_size(), 16.0);
+    }
+
+    #[test]
+    fn window_blur_defaults_clamp_and_serde_backcompat() {
+        let mut s = Settings::default();
+        assert!(!s.window_blur);
+        assert_eq!(s.window_opacity, 0.85);
+        assert_eq!(s.effective_window_opacity(), 1.0);
+
+        s.window_blur = true;
+        s.window_opacity = 0.1;
+        s.clamp();
+        assert_eq!(s.window_opacity, 0.25);
+        assert_eq!(s.effective_window_opacity(), 0.25);
+
+        s.window_opacity = 1.5;
+        s.clamp();
+        assert_eq!(s.window_opacity, 0.95);
+
+        s.window_opacity = f32::NAN;
+        s.clamp();
+        assert_eq!(s.window_opacity, 0.85);
+
+        let parsed: Settings = serde_json::from_str("{}").expect("empty JSON should deserialize");
+        assert!(!parsed.window_blur);
+        assert_eq!(parsed.window_opacity, 0.85);
     }
 }

@@ -710,7 +710,8 @@ impl TermWindow {
         let max_w = (window_width - 280.0).clamp(200.0, 420.0);
         let sidebar_w = self.projects_sidebar.width.clamp(200.0, max_w);
 
-        let bg = self.scheme.overview_bg.to_hsla();
+        let window_opacity = cx.global::<AppState>().settings.effective_window_opacity();
+        let bg = self.scheme.overview_bg.to_rgba(window_opacity);
         let card_bg = self.scheme.background.to_hsla();
         let fg = self.scheme.foreground.to_hsla();
         let muted = fg.opacity(0.58);

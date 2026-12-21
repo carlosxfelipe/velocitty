@@ -829,3 +829,15 @@ msgstr "예: Auth, API, 리팩터링…"
 
 msgid "Save"
 msgstr "저장"
+
+msgid "Window"
+msgstr "창"
+
+msgid "Window Blur"
+msgstr "창 흐림 효과"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "터미널 창 뒤에 반투명 흐림 효과를 적용합니다"
+
+msgid "Background Opacity"
+msgstr "배경 불투명도"

@@ -834,3 +834,15 @@ msgstr "es.: Auth, API, Refactoring…"
 
 msgid "Save"
 msgstr "Salva"
+
+msgid "Window"
+msgstr "Finestra"
+
+msgid "Window Blur"
+msgstr "Sfocatura della finestra"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Applica un effetto di sfocatura traslucido dietro la finestra del terminale"
+
+msgid "Background Opacity"
+msgstr "Opacità dello sfondo"

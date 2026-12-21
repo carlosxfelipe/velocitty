@@ -831,3 +831,15 @@ msgstr "例: Auth, API, リファクタリング…"
 
 msgid "Save"
 msgstr "保存"
+
+msgid "Window"
+msgstr "ウィンドウ"
+
+msgid "Window Blur"
+msgstr "ウィンドウのぼかし"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "ターミナルウィンドウの背後に半透明のぼかし効果を適用します"
+
+msgid "Background Opacity"
+msgstr "背景の不透明度"

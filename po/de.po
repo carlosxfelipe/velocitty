@@ -829,3 +829,15 @@ msgstr "z. B. Auth, API, Refactoring…"
 
 msgid "Save"
 msgstr "Speichern"
+
+msgid "Window"
+msgstr "Fenster"
+
+msgid "Window Blur"
+msgstr "Fensterunschärfe"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Wendet einen durchscheinenden Unschärfeeffekt hinter dem Terminalfenster an"
+
+msgid "Background Opacity"
+msgstr "Hintergrunddeckkraft"

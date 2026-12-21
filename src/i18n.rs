@@ -322,6 +322,10 @@ mod tests {
                 "Detach Tab to Window",
                 "Search Projects",
                 "Session Subtopic",
+                "Window",
+                "Window Blur",
+                "Apply a translucent blur effect behind the terminal window",
+                "Background Opacity",
             ] {
                 assert!(
                     parsed.get(key).is_some_and(|v| !v.is_empty()),

@@ -829,3 +829,15 @@ msgstr "例如：Auth、API、重构…"
 
 msgid "Save"
 msgstr "保存"
+
+msgid "Window"
+msgstr "窗口"
+
+msgid "Window Blur"
+msgstr "窗口模糊"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "在终端窗口后方应用半透明模糊效果"
+
+msgid "Background Opacity"
+msgstr "背景不透明度"

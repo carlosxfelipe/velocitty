@@ -242,23 +242,45 @@ pub fn refresh_all_windows_text_scale(cx: &mut App) {
     }
 }
 
+pub fn desired_term_window_background(window_blur: bool) -> gpui::WindowBackgroundAppearance {
+    if window_blur {
+        gpui::WindowBackgroundAppearance::Blurred
+    } else {
+        #[cfg(target_os = "linux")]
+        {
+            gpui::WindowBackgroundAppearance::Transparent
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            gpui::WindowBackgroundAppearance::Opaque
+        }
+    }
+}
+
 pub fn notify_all_windows_settings(cx: &mut App) {
     apply_app_appearance(cx);
     cx.global_mut::<AppState>().settings.save();
     cx.defer(|cx| {
-        let (weak_windows, prefs, about) = {
+        let (blur, prefs, about) = {
             let state = cx.global_mut::<AppState>();
             state.prune_windows();
             (
-                state.windows.clone(),
+                state.settings.window_blur,
                 state.preferences_window.clone(),
                 state.about_window.clone(),
             )
         };
-        for weak in weak_windows {
-            let _ = weak.update(cx, |win, cx| {
-                win.on_settings_updated(cx);
-            });
+        let bg_appearance = desired_term_window_background(blur);
+        for handle in cx.windows() {
+            if let Some(wh) = handle.downcast::<TermWindow>() {
+                let _ = wh.update(cx, |win, window, cx| {
+                    if win.applied_window_blur != Some(blur) {
+                        win.applied_window_blur = Some(blur);
+                        window.set_background_appearance(bg_appearance);
+                    }
+                    win.on_settings_updated(cx);
+                });
+            }
         }
         if let Some(prefs) = prefs {
             let _ = prefs.update(cx, |win, window, cx| {
@@ -452,6 +474,7 @@ pub fn term_window_options(cols: u16, rows: u16, cx: &mut App) -> WindowOptions 
     let approx_w = (cols as f32 * 8.4 + 28.0).clamp(520.0, 1400.0);
     let approx_h = (rows as f32 * 18.0 + 82.0).clamp(360.0, 960.0);
     let bounds = Bounds::centered(None, size(px(approx_w), px(approx_h)), cx);
+    let window_blur = cx.global::<AppState>().settings.window_blur;
 
     WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -463,8 +486,7 @@ pub fn term_window_options(cols: u16, rows: u16, cx: &mut App) -> WindowOptions 
         }),
         #[cfg(target_os = "linux")]
         window_decorations: Some(gpui::WindowDecorations::Client),
-        #[cfg(target_os = "linux")]
-        window_background: gpui::WindowBackgroundAppearance::Transparent,
+        window_background: desired_term_window_background(window_blur),
         ..base_window_options()
     }
 }

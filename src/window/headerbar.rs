@@ -325,7 +325,8 @@ impl TermWindow {
         } else {
             (self.scheme.overview_bg, self.scheme.foreground)
         };
-        let header_bg = base_bg.to_hsla();
+        let window_opacity = cx.global::<AppState>().settings.effective_window_opacity();
+        let header_bg = base_bg.to_rgba(window_opacity);
         let header_fg = base_fg.to_hsla();
         let is_running = self.view_mode == ViewMode::Terminal
             && active_tab.is_some_and(|t| t.is_running_highlighted());
@@ -714,7 +715,11 @@ impl TermWindow {
     }
 
     pub(super) fn render_tab_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let tb = self.scheme.titlebar.to_hsla();
+        let (window_blur, window_opacity) = {
+            let s = &cx.global::<AppState>().settings;
+            (s.window_blur, s.effective_window_opacity())
+        };
+        let tb = self.scheme.titlebar.to_rgba(window_opacity);
         let tf = self.scheme.titlebar_text.to_hsla();
         let wash = self.scheme.active_wash();
 
@@ -722,7 +727,7 @@ impl TermWindow {
             .id("tab-bar")
             .w_full()
             .h(sp(32.0))
-            .bg(tb)
+            .when(!window_blur, |d| d.bg(tb))
             .border_b_1()
             .border_color(tf.opacity(0.10))
             .flex()
@@ -760,7 +765,7 @@ impl TermWindow {
                     .px_2p5()
                     .cursor_pointer()
                     .bg(if active {
-                        self.scheme.background.to_hsla()
+                        self.scheme.background.to_rgba(window_opacity)
                     } else {
                         tb
                     })

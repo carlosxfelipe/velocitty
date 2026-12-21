@@ -78,6 +78,7 @@ pub struct TermWindow {
     bell_flash: bool,
     bell_generation: u64,
     scheme: PaletteScheme,
+    pub(crate) applied_window_blur: Option<bool>,
 }
 
 impl TermWindow {
@@ -94,7 +95,13 @@ impl TermWindow {
     }
 
     fn new_with_mode(id: u64, tty_only: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let scheme = cx.global::<AppState>().scheme_for(window.appearance());
+        let (scheme, window_blur) = {
+            let state = cx.global::<AppState>();
+            (
+                state.scheme_for(window.appearance()),
+                state.settings.window_blur,
+            )
+        };
         let focus_handle = cx.focus_handle();
 
         cx.observe_window_appearance(window, |this, window, cx| {
@@ -144,6 +151,7 @@ impl TermWindow {
             bell_flash: false,
             bell_generation: 0,
             scheme,
+            applied_window_blur: Some(window_blur),
         };
         if !tty_only && win.projects_sidebar.open {
             win.start_projects_scan(cx);
@@ -899,7 +907,15 @@ impl Render for TermWindow {
         };
         let show_tab_bar = self.view_mode == ViewMode::Terminal && self.tabs.len() > 1;
         let viewport_w = f32::from(window.viewport_size().width);
-        let bg = self.scheme.background.to_hsla();
+        let (window_blur, window_opacity) = {
+            let s = &cx.global::<AppState>().settings;
+            (s.window_blur, s.effective_window_opacity())
+        };
+        let bg = if window_blur && (!self.tabs.is_empty() || self.view_mode != ViewMode::Terminal) {
+            gpui::transparent_black()
+        } else {
+            self.scheme.background.to_rgba(window_opacity)
+        };
         let client_tiling = client_tiling(window);
         let border_col = self.scheme.titlebar_text.to_rgba(0.14);
 

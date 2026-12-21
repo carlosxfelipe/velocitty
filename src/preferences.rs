@@ -314,6 +314,50 @@ impl PreferencesWindow {
                         grid
                     }),
             )
+            .child(section_header(tr("Window"), muted))
+            .child(
+                div()
+                    .rounded_lg()
+                    .bg(card_bg)
+                    .border_1()
+                    .border_color(border)
+                    .flex()
+                    .flex_col()
+                    .child(switch_row(
+                        "window-blur",
+                        tr("Window Blur"),
+                        Some(tr(
+                            "Apply a translucent blur effect behind the terminal window",
+                        )),
+                        settings.window_blur,
+                        fg,
+                        muted,
+                        accent,
+                        cx,
+                        |val, cx| {
+                            cx.global_mut::<AppState>().settings.window_blur = val;
+                            notify_all_windows_settings(cx);
+                        },
+                    ))
+                    .when(settings.window_blur, |d| {
+                        d.child(div().h(px(1.0)).bg(border)).child(stepper_row(
+                            "window-opacity",
+                            tr("Background Opacity"),
+                            format!("{:.0}%", (settings.window_opacity * 100.0).round()),
+                            fg,
+                            muted,
+                            cx,
+                            |delta, cx| {
+                                let s = &mut cx.global_mut::<AppState>().settings;
+                                s.window_opacity =
+                                    ((s.window_opacity + delta as f32 * 0.05) * 20.0).round()
+                                        / 20.0;
+                                s.clamp();
+                                notify_all_windows_settings(cx);
+                            },
+                        ))
+                    }),
+            )
             .child(section_header(tr("Text"), muted))
             .child(
                 div()

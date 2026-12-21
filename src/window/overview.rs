@@ -55,7 +55,8 @@ impl TermWindow {
     }
 
     pub(super) fn render_overview(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let ov_bg = self.scheme.overview_bg.to_hsla();
+        let window_opacity = cx.global::<AppState>().settings.effective_window_opacity();
+        let ov_bg = self.scheme.overview_bg.to_rgba(window_opacity);
         let fg = self.scheme.foreground.to_hsla();
         let muted = fg.opacity(0.58);
         let border = fg.opacity(0.14);

@@ -833,3 +833,15 @@ msgstr "ex.: Auth, API, Refatoração…"
 
 msgid "Save"
 msgstr "Salvar"
+
+msgid "Window"
+msgstr "Janela"
+
+msgid "Window Blur"
+msgstr "Desfoque da Janela"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Aplica um efeito de desfoque translúcido atrás da janela do terminal"
+
+msgid "Background Opacity"
+msgstr "Opacidade do Fundo"

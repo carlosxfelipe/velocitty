@@ -252,6 +252,7 @@ struct RenderFrame {
     font_size: Pixels,
     font_family: SharedString,
     disable_ligatures: bool,
+    window_blur: bool,
     bg_color: Hsla,
     fg_color: Hsla,
     rows_data: Vec<RowRenderData>,
@@ -1991,7 +1992,11 @@ impl TermTab {
             font_size,
             font_family,
             disable_ligatures: self.settings.disable_ligatures,
-            bg_color: default_bg,
+            window_blur: self.settings.window_blur,
+            bg_color: self
+                .scheme
+                .background
+                .to_rgba(self.settings.effective_window_opacity()),
             fg_color: default_fg,
             rows_data,
             cursor: cursor_vp,
@@ -2003,7 +2008,10 @@ impl TermTab {
     }
 
     fn render_search_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let tb = self.scheme.titlebar.to_hsla();
+        let tb = self
+            .scheme
+            .titlebar
+            .to_rgba(self.settings.effective_window_opacity());
         let tf = self.scheme.titlebar_text.to_hsla();
         let border = self.scheme.titlebar_text.to_rgba(0.14);
         let active_bg = self.scheme.remote.to_rgba(0.28);
@@ -2490,7 +2498,10 @@ impl EntityInputHandler for TermTab {
 impl Render for TermTab {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let entity = cx.entity().clone();
-        let bg = self.scheme.background.to_hsla();
+        let bg = self
+            .scheme
+            .background
+            .to_rgba(self.settings.effective_window_opacity());
         let fg = self.scheme.foreground.to_hsla();
         let cursor_style = if self.hovered_link.is_some() {
             CursorStyle::PointingHand
@@ -2588,7 +2599,9 @@ fn paint_terminal_frame(
     window: &mut Window,
     cx: &mut gpui::App,
 ) {
-    window.paint_quad(fill(bounds, frame.bg_color));
+    if !frame.window_blur {
+        window.paint_quad(fill(bounds, frame.bg_color));
+    }
 
     for row in &frame.rows_data {
         let y = bounds.top() + frame.line_height * row.row_idx as f32;
@@ -2697,7 +2710,7 @@ fn paint_terminal_frame(
             len: marked.len(),
             font: crate::fonts::terminal_font(frame.font_family.as_ref(), frame.disable_ligatures),
             color: frame.fg_color,
-            background_color: Some(frame.bg_color),
+            background_color: (!frame.window_blur).then_some(frame.bg_color),
             underline: Some(UnderlineStyle {
                 thickness: px(1.0),
                 color: Some(frame.fg_color),
