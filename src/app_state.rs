@@ -103,11 +103,12 @@ impl AppState {
         resolve_palette(&self.palettes, &self.settings.palette)
     }
 
+    pub fn is_dark_for(&self, appearance: WindowAppearance) -> bool {
+        resolve_is_dark(self.settings.color_scheme, appearance)
+    }
+
     pub fn scheme_for(&self, appearance: WindowAppearance) -> PaletteScheme {
-        let system_is_dark = matches!(
-            appearance,
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        let system_is_dark = crate::preferences::appearance_is_dark(appearance);
         self.active_palette()
             .variant(self.settings.color_scheme, system_is_dark)
             .clone()
@@ -133,6 +134,15 @@ impl AppState {
 
     pub fn prune_windows(&mut self) {
         self.windows.retain(|w| w.upgrade().is_some());
+    }
+}
+
+pub fn resolve_is_dark(scheme: crate::config::ColorScheme, appearance: WindowAppearance) -> bool {
+    let system_is_dark = crate::preferences::appearance_is_dark(appearance);
+    match scheme {
+        crate::config::ColorScheme::System => system_is_dark,
+        crate::config::ColorScheme::Light => false,
+        crate::config::ColorScheme::Dark => true,
     }
 }
 
@@ -201,10 +211,14 @@ pub fn notify_all_windows_settings(cx: &mut App) {
     apply_app_appearance(cx);
     cx.global_mut::<AppState>().settings.save();
     cx.defer(|cx| {
-        let (weak_windows, prefs) = {
+        let (weak_windows, prefs, about) = {
             let state = cx.global_mut::<AppState>();
             state.prune_windows();
-            (state.windows.clone(), state.preferences_window.clone())
+            (
+                state.windows.clone(),
+                state.preferences_window.clone(),
+                state.about_window.clone(),
+            )
         };
         for weak in weak_windows {
             let _ = weak.update(cx, |win, cx| {
@@ -213,10 +227,13 @@ pub fn notify_all_windows_settings(cx: &mut App) {
         }
         if let Some(prefs) = prefs {
             let _ = prefs.update(cx, |win, window, cx| {
-                win.sync_input_colors(
-                    crate::preferences::appearance_is_dark(window.appearance()),
-                    cx,
-                );
+                let is_dark = cx.global::<AppState>().is_dark_for(window.appearance());
+                win.sync_input_colors(is_dark, cx);
+                cx.notify();
+            });
+        }
+        if let Some(about) = about {
+            let _ = about.update(cx, |_, _, cx| {
                 cx.notify();
             });
         }
@@ -231,10 +248,8 @@ pub fn refresh_system_accent_windows(cx: &mut App) {
     };
     if let Some(prefs) = prefs {
         let _ = prefs.update(cx, |win, window, cx| {
-            win.sync_input_colors(
-                crate::preferences::appearance_is_dark(window.appearance()),
-                cx,
-            );
+            let is_dark = cx.global::<AppState>().is_dark_for(window.appearance());
+            win.sync_input_colors(is_dark, cx);
             cx.notify();
         });
     }
@@ -524,4 +539,26 @@ pub fn register_keybindings(cx: &mut App) {
     ];
 
     cx.bind_keys(bindings);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::ColorScheme;
+
+    #[test]
+    fn resolve_is_dark_respects_explicit_scheme_regardless_of_window_appearance() {
+        assert!(!resolve_is_dark(ColorScheme::Light, WindowAppearance::Dark));
+        assert!(!resolve_is_dark(
+            ColorScheme::Light,
+            WindowAppearance::VibrantDark
+        ));
+        assert!(resolve_is_dark(ColorScheme::Dark, WindowAppearance::Light));
+        assert!(!resolve_is_dark(ColorScheme::System, WindowAppearance::Light));
+        assert!(resolve_is_dark(ColorScheme::System, WindowAppearance::Dark));
+        assert!(resolve_is_dark(
+            ColorScheme::System,
+            WindowAppearance::VibrantDark
+        ));
+    }
 }

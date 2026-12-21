@@ -217,6 +217,7 @@ impl Palette {
     }
 
     /// Returns `true` when the palette defines distinct light and dark variants.
+    #[cfg(test)]
     pub fn has_variants(&self) -> bool {
         self.light != self.dark
     }

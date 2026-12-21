@@ -1,8 +1,6 @@
-use gpui::{
-    Context, FocusHandle, Focusable, KeyDownEvent, Window, WindowAppearance, div, img, prelude::*,
-};
+use gpui::{Context, FocusHandle, Focusable, KeyDownEvent, Window, div, img, prelude::*};
 
-use crate::app_state::sp;
+use crate::app_state::{AppState, sp};
 use crate::preferences::ui_theme;
 
 pub struct AboutWindow {
@@ -33,10 +31,7 @@ impl Focusable for AboutWindow {
 
 impl Render for AboutWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let is_dark = matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        let is_dark = cx.global::<AppState>().is_dark_for(window.appearance());
         let theme = ui_theme(is_dark);
         let bg = theme.content_bg;
         let fg = theme.fg;

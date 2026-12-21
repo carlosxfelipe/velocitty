@@ -47,7 +47,8 @@ impl PreferencesWindow {
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
         cx.observe_window_appearance(window, |this, window, cx| {
-            this.sync_input_colors(appearance_is_dark(window.appearance()), cx);
+            let is_dark = cx.global::<AppState>().is_dark_for(window.appearance());
+            this.sync_input_colors(is_dark, cx);
             cx.notify();
         })
         .detach();
@@ -66,7 +67,7 @@ impl PreferencesWindow {
         });
         available_fonts.dedup();
 
-        let is_dark = appearance_is_dark(window.appearance());
+        let is_dark = cx.global::<AppState>().is_dark_for(window.appearance());
         let (text_col, bg_col, border_col, focus_col) = input_theme(is_dark);
 
         let weak = cx.weak_entity();
@@ -156,7 +157,6 @@ impl PreferencesWindow {
         let state = cx.global::<AppState>();
         let settings = state.settings.clone();
         let palettes = state.palettes.clone();
-        let has_variants = state.active_palette().has_variants();
         let theme = ui_theme(is_dark);
         let (card_bg, fg, muted, border, accent, accent_fg) = (
             theme.card_bg,
@@ -183,27 +183,25 @@ impl PreferencesWindow {
                     .flex()
                     .flex_col()
                     .gap_3()
-                    .when(has_variants, |d| {
-                        d.child(choice_row(
-                            "scheme",
-                            tr("Follow System Style"),
-                            &[
-                                (ColorScheme::System, tr("Follow System")),
-                                (ColorScheme::Light, tr("Light Style")),
-                                (ColorScheme::Dark, tr("Dark Style")),
-                            ],
-                            settings.color_scheme,
-                            fg,
-                            muted,
-                            (accent, accent_fg),
-                            cx,
-                            |val, cx| {
-                                cx.global_mut::<AppState>().settings.color_scheme = val;
-                                notify_all_windows_settings(cx);
-                            },
-                        ))
-                        .child(div().h(px(1.0)).bg(border))
-                    })
+                    .child(choice_row(
+                        "scheme",
+                        tr("Follow System Style"),
+                        &[
+                            (ColorScheme::System, tr("Follow System")),
+                            (ColorScheme::Light, tr("Light Style")),
+                            (ColorScheme::Dark, tr("Dark Style")),
+                        ],
+                        settings.color_scheme,
+                        fg,
+                        muted,
+                        (accent, accent_fg),
+                        cx,
+                        |val, cx| {
+                            cx.global_mut::<AppState>().settings.color_scheme = val;
+                            notify_all_windows_settings(cx);
+                        },
+                    ))
+                    .child(div().h(px(1.0)).bg(border))
                     .child({
                         let mut grid = div().w_full().grid().grid_cols(3).gap_3();
                         for palette in palettes {
@@ -932,7 +930,7 @@ impl Focusable for PreferencesWindow {
 
 impl Render for PreferencesWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let is_dark = appearance_is_dark(window.appearance());
+        let is_dark = cx.global::<AppState>().is_dark_for(window.appearance());
         self.sync_input_colors(is_dark, cx);
         let theme = ui_theme(is_dark);
         let sidebar_bg = theme.sidebar_bg;
