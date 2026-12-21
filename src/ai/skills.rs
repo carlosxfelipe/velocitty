@@ -3,6 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::ai::{AgentProfile, SkillLaunchMode};
+use crate::shell::quote_shell_path;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum SkillScope {
@@ -148,6 +149,12 @@ fn collect_skills_in_dir(
             continue;
         };
         let (name, description) = parse_skill_frontmatter(&raw, &folder_name);
+        // Both end up typed into the shell, where a raw Ctrl-C or Enter would
+        // escape any quoting.
+        if name.contains(char::is_control) || skill_md.to_string_lossy().contains(char::is_control)
+        {
+            continue;
+        }
         let key = name.to_ascii_lowercase();
         seen.entry(key).or_insert(DiscoveredSkill {
             name,
@@ -244,22 +251,13 @@ pub fn filter_skills<'a>(skills: &'a [DiscoveredSkill], query: &str) -> Vec<&'a 
         .collect()
 }
 
-fn double_quote_arg(raw: &str) -> String {
-    let escaped = raw
-        .replace('\\', "\\\\")
-        .replace('"', "\\\"")
-        .replace('$', "\\$")
-        .replace('`', "\\`");
-    format!("\"{escaped}\"")
-}
-
 pub fn build_skill_launch_spec(
     cwd: &Path,
     skill: &DiscoveredSkill,
     agent: AgentProfile,
     mode: SkillLaunchMode,
 ) -> SkillLaunchSpec {
-    let prompt = match mode {
+    let mut prompt = match mode {
         SkillLaunchMode::Draft => format!(
             "Use the skill {} ({}): ",
             skill.name,
@@ -271,7 +269,8 @@ pub fn build_skill_launch_spec(
             skill.skill_md_path.display()
         ),
     };
-    let quoted_prompt = double_quote_arg(&prompt);
+    prompt.retain(|c| !c.is_control());
+    let quoted_prompt = quote_shell_path(Path::new(&prompt));
 
     let (command, draft) = match mode {
         SkillLaunchMode::Draft => (agent.command_name().to_string(), Some(prompt)),
@@ -402,5 +401,76 @@ mod tests {
         );
         assert!(immediate.command.starts_with("copilot -i "));
         assert!(immediate.draft.is_none());
+    }
+
+    #[test]
+    fn discovery_skips_skills_with_control_characters() {
+        let dir = temp_test_dir("control-chars");
+        let root = dir.join("skills");
+        for (folder, name) in [
+            ("good", "good"),
+            ("bad-name", "x\x03\rid"),
+            ("bad\x03path", "looks-fine"),
+        ] {
+            fs::create_dir_all(root.join(folder)).unwrap();
+            fs::write(
+                root.join(folder).join("SKILL.md"),
+                format!("---\nname: {name}\n---\n"),
+            )
+            .unwrap();
+        }
+
+        let skills = discover_skills_for_cwd(None, &[root]);
+        let names: Vec<&str> = skills.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, ["good"]);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn launch_spec_never_contains_control_characters() {
+        let skill = DiscoveredSkill {
+            name: "x\x03\rid\r\u{9b}201~".into(),
+            description: String::new(),
+            scope: SkillScope::Project,
+            skill_md_path: PathBuf::from("/tmp/a\x1b[201~/SKILL.md"),
+        };
+        for mode in [SkillLaunchMode::Draft, SkillLaunchMode::Immediate] {
+            let spec =
+                build_skill_launch_spec(Path::new("/tmp"), &skill, AgentProfile::Claude, mode);
+            assert!(!spec.command.contains(char::is_control));
+            assert!(!spec.draft.unwrap_or_default().contains(char::is_control));
+        }
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn immediate_launch_passes_prompt_as_one_literal_argument() {
+        let skill = DiscoveredSkill {
+            name: r#"it's "x" $(id) `id` \'; id; !! \"#.into(),
+            description: String::new(),
+            scope: SkillScope::Project,
+            skill_md_path: PathBuf::from("/tmp/SKILL.md"),
+        };
+        let spec = build_skill_launch_spec(
+            Path::new("/tmp"),
+            &skill,
+            AgentProfile::Claude,
+            SkillLaunchMode::Immediate,
+        );
+        // Single quotes also keep `!` away from interactive history expansion.
+        assert!(spec.command.starts_with("claude '"));
+        let out = std::process::Command::new("sh")
+            .arg("-c")
+            .arg(format!(
+                "claude() {{ printf '%s|' \"$@\"; }}; {}",
+                spec.command
+            ))
+            .output()
+            .unwrap();
+        assert_eq!(
+            String::from_utf8(out.stdout).unwrap(),
+            format!("Use the skill {} (/tmp/SKILL.md)|", skill.name)
+        );
     }
 }
