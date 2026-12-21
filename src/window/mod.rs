@@ -115,14 +115,7 @@ impl TermWindow {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.new_tab(
-            command.as_deref(),
-            cwd.as_deref(),
-            None,
-            true,
-            window,
-            cx,
-        );
+        self.new_tab(command.as_deref(), cwd.as_deref(), None, true, window, cx);
         if let Some(title) = title
             && let Some(tab) = self.current_tab().cloned()
         {
@@ -155,11 +148,9 @@ impl TermWindow {
 
     pub(super) fn is_custom_entry_open(&self, entry_id: u64, cx: &Context<Self>) -> bool {
         self.has_custom_entry(entry_id, cx)
-            || cx.global::<AppState>().is_entry_open_excluding(
-                entry_id,
-                Some(cx.entity_id()),
-                cx,
-            )
+            || cx
+                .global::<AppState>()
+                .is_entry_open_excluding(entry_id, Some(cx.entity_id()), cx)
     }
 
     pub fn current_tab(&self) -> Option<&Entity<TermTab>> {
@@ -176,8 +167,12 @@ impl TermWindow {
         cx: &mut Context<Self>,
     ) {
         let inherited_cwd = cwd.map(str::to_string).or_else(|| {
-            self.current_tab()
-                .map(|t| t.read(cx).current_directory().to_string_lossy().into_owned())
+            self.current_tab().map(|t| {
+                t.read(cx)
+                    .current_directory()
+                    .to_string_lossy()
+                    .into_owned()
+            })
         });
         let (tab_id, settings) = {
             let state = cx.global_mut::<AppState>();
@@ -249,9 +244,12 @@ impl TermWindow {
                 self.new_tab(None, None, None, false, window, cx);
             }
             TermTabEvent::NewWindow => {
-                let cwd = self
-                    .current_tab()
-                    .map(|t| t.read(cx).current_directory().to_string_lossy().into_owned());
+                let cwd = self.current_tab().map(|t| {
+                    t.read(cx)
+                        .current_directory()
+                        .to_string_lossy()
+                        .into_owned()
+                });
                 spawn_new_window(None, cwd, None, cx);
             }
             TermTabEvent::ZoomStep(step) => {
@@ -594,9 +592,12 @@ impl Render for TermWindow {
                 this.new_tab(None, None, None, false, window, cx);
             }))
             .on_action(cx.listener(|this, _: &NewWindow, _, cx| {
-                let cwd = this
-                    .current_tab()
-                    .map(|t| t.read(cx).current_directory().to_string_lossy().into_owned());
+                let cwd = this.current_tab().map(|t| {
+                    t.read(cx)
+                        .current_directory()
+                        .to_string_lossy()
+                        .into_owned()
+                });
                 spawn_new_window(None, cwd, None, cx);
             }))
             .on_action(cx.listener(|this, _: &CloseTab, window, cx| {
@@ -619,11 +620,7 @@ impl Render for TermWindow {
                     this.menu_open = false;
                     this.customize = None;
                     let anchor_x = window.viewport_size().width - gpui::px(10.0);
-                    this.open_native_main_menu(
-                        gpui::point(anchor_x, gpui::px(42.0)),
-                        window,
-                        cx,
-                    );
+                    this.open_native_main_menu(gpui::point(anchor_x, gpui::px(42.0)), window, cx);
                 }
                 #[cfg(not(target_os = "macos"))]
                 {
@@ -749,10 +746,9 @@ impl Render for TermWindow {
             d.child(self.render_fallback_main_menu(menu, cx))
         });
 
-        let root = root
-            .when_some(self.customize.as_ref(), |d, cust| {
-                d.child(self.render_customize_popover(cust, cx))
-            });
+        let root = root.when_some(self.customize.as_ref(), |d, cust| {
+            d.child(self.render_customize_popover(cust, cx))
+        });
 
         #[cfg(not(target_os = "macos"))]
         let root = root.when_some(self.close_confirm.as_ref(), |d, confirm| {

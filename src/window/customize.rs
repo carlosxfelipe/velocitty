@@ -27,10 +27,7 @@ impl TermWindow {
             (should, t.custom_entry_id, t.snapshot())
         });
         if should_save {
-            let new_id = cx
-                .global_mut::<AppState>()
-                .custom_tabs
-                .save_open(eid, snap);
+            let new_id = cx.global_mut::<AppState>().custom_tabs.save_open(eid, snap);
             tab.update(cx, |t, _| t.custom_entry_id = Some(new_id));
             notify_all_windows_custom_tabs(cx);
         }
@@ -297,7 +294,13 @@ impl TermWindow {
                             .flex()
                             .items_center()
                             .when(startup, |d| d.justify_end())
-                            .child(div().w(sp(16.0)).h(sp(16.0)).rounded_full().bg(gpui::white()))
+                            .child(
+                                div()
+                                    .w(sp(16.0))
+                                    .h(sp(16.0))
+                                    .rounded_full()
+                                    .bg(gpui::white()),
+                            )
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if let Some(t) =
                                     this.tabs.iter().find(|t| t.read(cx).id == tab_id).cloned()

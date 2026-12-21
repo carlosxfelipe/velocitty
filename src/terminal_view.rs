@@ -6,7 +6,9 @@ use alacritty_terminal::index::{Column, Line, Point as TermPoint, Side};
 use alacritty_terminal::selection::SelectionType;
 use alacritty_terminal::term::cell::Flags;
 use alacritty_terminal::term::{TermMode, point_to_viewport, viewport_to_point};
-use alacritty_terminal::vte::ansi::{Color as AnsiColor, CursorShape as AnsiCursorShape, NamedColor};
+use alacritty_terminal::vte::ansi::{
+    Color as AnsiColor, CursorShape as AnsiCursorShape, NamedColor,
+};
 use gpui::{
     Bounds, ClipboardItem, Context, CursorStyle, ElementInputHandler, Entity, EntityInputHandler,
     EventEmitter, ExternalPaths, FocusHandle, Focusable, Font, FontStyle, FontWeight, Hsla,
@@ -21,12 +23,12 @@ use crate::config::{CursorBlink, CursorShape, ScrollbarVisibility, Settings};
 use crate::custom_tabs::{CustomTabEntry, CustomTabSnapshot};
 use crate::i18n::tr;
 use crate::native_menu::MenuSpecItem;
+#[cfg(target_os = "macos")]
+use crate::native_menu::show_native_menu;
 #[cfg(not(target_os = "macos"))]
 use crate::native_menu::{
     FallbackMenuState, MenuTheme, dismiss_active_native_menu, render_fallback_menu, show_popup_menu,
 };
-#[cfg(target_os = "macos")]
-use crate::native_menu::show_native_menu;
 use crate::palette::{CustomColor, PaletteScheme, RgbColor};
 use crate::shell::{
     SessionKind, SessionState, classify_pty, existing_directory, format_with_tilde,
@@ -438,9 +440,7 @@ impl TermTab {
         let end = self.backend.cursor_grid_point().line.0 - 1;
         if end >= start {
             let clamped_start = start.max(end - MAX_LAST_OUTPUT_ROWS);
-            let text = self
-                .backend
-                .rows_text(Line(clamped_start), Line(end));
+            let text = self.backend.rows_text(Line(clamped_start), Line(end));
             if !text.trim().is_empty() {
                 self.last_output = Some(text);
             }
@@ -472,7 +472,10 @@ impl TermTab {
     pub fn recompute_titles(&mut self, cx: &mut Context<Self>) {
         let base = if let Some(osc) = self.osc_title.as_deref().filter(|t| !t.trim().is_empty()) {
             let stripped = strip_local_host(osc);
-            if matches!(self.session_state.kind, SessionKind::Idle | SessionKind::Active) {
+            if matches!(
+                self.session_state.kind,
+                SessionKind::Idle | SessionKind::Active
+            ) {
                 untrim_path(&stripped, self.backend.shell_pid)
             } else {
                 stripped
@@ -492,7 +495,11 @@ impl TermTab {
         self.auto_title = format!("{base}{suffix}");
         self.title = match &self.custom_title {
             Some(custom) => custom.clone(),
-            None => format!("{}{}", shorten_path(&base, self.settings.tab_folders), suffix),
+            None => format!(
+                "{}{}",
+                shorten_path(&base, self.settings.tab_folders),
+                suffix
+            ),
         };
         self.window_title = match &self.custom_title {
             Some(custom) => custom.clone(),
@@ -691,18 +698,17 @@ impl TermTab {
         }
         let rel_x = (pos.x - bounds.left()).max(px(0.0));
         let rel_y = (pos.y - bounds.top()).max(px(0.0));
-        let col = ((rel_x / cell_w).floor() as usize).min(self.backend.cols.saturating_sub(1) as usize);
-        let row = ((rel_y / line_h).floor() as usize).min(self.backend.rows.saturating_sub(1) as usize);
+        let col =
+            ((rel_x / cell_w).floor() as usize).min(self.backend.cols.saturating_sub(1) as usize);
+        let row =
+            ((rel_y / line_h).floor() as usize).min(self.backend.rows.saturating_sub(1) as usize);
         let side = if (rel_x - cell_w * col as f32) < cell_w * 0.5 {
             Side::Left
         } else {
             Side::Right
         };
         let display_offset = self.backend.term.lock().grid().display_offset();
-        let term_point = viewport_to_point(
-            display_offset,
-            TermPoint::new(row, Column(col)),
-        );
+        let term_point = viewport_to_point(display_offset, TermPoint::new(row, Column(col)));
         Some((term_point, side, col, row))
     }
 
@@ -836,10 +842,7 @@ impl TermTab {
         let link = self
             .grid_point_from_mouse(event.position)
             .and_then(|(pt, _, _, _)| self.link_at_point(pt));
-        let has_selection = self
-            .backend
-            .selection_text()
-            .is_some_and(|s| !s.is_empty());
+        let has_selection = self.backend.selection_text().is_some_and(|s| !s.is_empty());
         #[cfg(target_os = "macos")]
         {
             cx.stop_propagation();
@@ -990,7 +993,14 @@ impl TermTab {
             let seq = format!("\x1b[<{button};{c};{r}{suffix}");
             self.backend.write_bytes(seq.as_bytes());
         } else if pressed && c < 223 && r < 223 {
-            let seq = [27u8, b'[', b'M', button + 32, (c as u8) + 32, (r as u8) + 32];
+            let seq = [
+                27u8,
+                b'[',
+                b'M',
+                button + 32,
+                (c as u8) + 32,
+                (r as u8) + 32,
+            ];
             self.backend.write_bytes(&seq);
         }
     }
@@ -1368,13 +1378,13 @@ impl TermTab {
                 ),
             )
             .child(
-                toggle_chip("search-wrap", "↻", self.settings.search_wrap).on_click(
-                    cx.listener(|this, _, _, cx| {
+                toggle_chip("search-wrap", "↻", self.settings.search_wrap).on_click(cx.listener(
+                    |this, _, _, cx| {
                         this.settings.search_wrap = !this.settings.search_wrap;
                         this.settings.save();
                         cx.notify();
-                    }),
-                ),
+                    },
+                )),
             )
             .child(
                 div()
@@ -1556,7 +1566,10 @@ impl TermTab {
         cx.notify();
     }
 
-    fn ime_utf16_slice(s: &str, range_utf16: &std::ops::Range<usize>) -> (std::ops::Range<usize>, String) {
+    fn ime_utf16_slice(
+        s: &str,
+        range_utf16: &std::ops::Range<usize>,
+    ) -> (std::ops::Range<usize>, String) {
         let mut utf8_start = 0;
         let mut utf8_end = 0;
         let mut utf16_pos = 0;
@@ -1760,7 +1773,8 @@ impl Render for TermTab {
                     .child(
                         canvas(
                             move |bounds, window, cx| {
-                                entity.update(cx, |this, cx| this.snapshot_frame(bounds, window, cx))
+                                entity
+                                    .update(cx, |this, cx| this.snapshot_frame(bounds, window, cx))
                             },
                             move |bounds, frame, window, cx| {
                                 window.handle_input(
@@ -2006,11 +2020,7 @@ fn resolve_ansi_color(color: AnsiColor, scheme: &PaletteScheme, bold_bright: boo
 }
 
 fn indexed_color(idx: u8, scheme: &PaletteScheme, bold_bright: bool) -> Hsla {
-    let adjusted = if bold_bright && idx < 8 {
-        idx + 8
-    } else {
-        idx
-    };
+    let adjusted = if bold_bright && idx < 8 { idx + 8 } else { idx };
     scheme.indexed_rgb(adjusted).to_hsla()
 }
 
@@ -2025,8 +2035,7 @@ fn is_allowed_uri(uri: &str) -> bool {
 fn encode_keystroke(ks: &gpui::Keystroke, mode: TermMode) -> Option<Vec<u8>> {
     let app_cursor = mode.contains(TermMode::APP_CURSOR);
     let mods = &ks.modifiers;
-    let mod_param =
-        1 + (mods.shift as u8) + ((mods.alt as u8) * 2) + ((mods.control as u8) * 4);
+    let mod_param = 1 + (mods.shift as u8) + ((mods.alt as u8) * 2) + ((mods.control as u8) * 4);
 
     let key = ks.key.as_str();
 

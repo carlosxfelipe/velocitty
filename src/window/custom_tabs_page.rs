@@ -185,10 +185,16 @@ impl TermWindow {
                                             let _ = this;
                                         },
                                     ))
-                                    .child(div().text_xs().text_color(muted).cursor_move().child("⋮⋮"))
-                                    .child(div().w(sp(4.0)).h(sp(30.0)).rounded_sm().bg(
-                                        color_bar.unwrap_or(gpui::transparent_black()),
-                                    ))
+                                    .child(
+                                        div().text_xs().text_color(muted).cursor_move().child("⋮⋮"),
+                                    )
+                                    .child(
+                                        div()
+                                            .w(sp(4.0))
+                                            .h(sp(30.0))
+                                            .rounded_sm()
+                                            .bg(color_bar.unwrap_or(gpui::transparent_black())),
+                                    )
                                     .child(
                                         div()
                                             .id(("custom-check", eid))
@@ -231,13 +237,12 @@ impl TermWindow {
                                                     .child(entry.display_title()),
                                             )
                                             .child(
-                                                div()
-                                                    .text_xs()
-                                                    .text_color(muted)
-                                                    .child(subtitle),
+                                                div().text_xs().text_color(muted).child(subtitle),
                                             ),
                                     )
-                                    .child(div().text_xs().text_color(muted).child(tr("Startup Tab")))
+                                    .child(
+                                        div().text_xs().text_color(muted).child(tr("Startup Tab")),
+                                    )
                                     .child(
                                         div()
                                             .id(("custom-startup", eid))
@@ -246,11 +251,7 @@ impl TermWindow {
                                             .p(sp(2.0))
                                             .rounded_full()
                                             .cursor_pointer()
-                                            .bg(if startup {
-                                                accent
-                                            } else {
-                                                fg.opacity(0.20)
-                                            })
+                                            .bg(if startup { accent } else { fg.opacity(0.20) })
                                             .flex()
                                             .items_center()
                                             .when(startup, |d| d.justify_end())
@@ -265,7 +266,9 @@ impl TermWindow {
                                                 if let Some(tab) = this
                                                     .tabs
                                                     .iter()
-                                                    .find(|t| t.read(cx).custom_entry_id == Some(eid))
+                                                    .find(|t| {
+                                                        t.read(cx).custom_entry_id == Some(eid)
+                                                    })
                                                     .cloned()
                                                 {
                                                     tab.update(cx, |t, _| t.startup = !startup);

@@ -54,8 +54,7 @@ impl<T: 'static> MenuSpecItem<T> {
         sf_symbol: Option<&'static str>,
         mac_key: &'static str,
         mac_cmd: bool,
-        #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-        mac_shift: bool,
+        #[cfg_attr(not(target_os = "macos"), allow(dead_code))] mac_shift: bool,
         enabled: bool,
         callback: impl FnOnce(&mut T, &mut Window, &mut Context<T>) + 'static,
     ) -> Self {
@@ -317,9 +316,7 @@ mod desktop_menu {
     use std::cell::RefCell;
     use std::sync::Arc;
 
-    use gpui::popup::{
-        PopupAnchor, PopupConstraintAdjustment, PopupGravity, PopupOptions,
-    };
+    use gpui::popup::{PopupAnchor, PopupConstraintAdjustment, PopupGravity, PopupOptions};
     use gpui::{
         AnyElement, AnyWindowHandle, App, Bounds, Context, Entity, FocusHandle, Focusable, Hsla,
         KeyDownEvent, MouseButton, Pixels, Point, Render, SharedString, Size, Window,
@@ -778,11 +775,13 @@ mod desktop_menu {
                             has_leading,
                             theme,
                         )
-                        .on_hover(cx.listener(move |this, hovered, window, cx| {
-                            if *hovered {
-                                this.open_submenu_at(idx, items.clone(), window, cx);
-                            }
-                        }));
+                        .on_hover(cx.listener(
+                            move |this, hovered, window, cx| {
+                                if *hovered {
+                                    this.open_submenu_at(idx, items.clone(), window, cx);
+                                }
+                            },
+                        ));
                         container = container.child(row);
                     }
                     MenuEntry::Action {
@@ -1134,9 +1133,7 @@ mod desktop_menu {
                         theme,
                     )
                     .on_hover(cx.listener(move |this, hovered, _, cx| {
-                        if *hovered
-                            && let Some(st) = get_state(this).as_mut()
-                        {
+                        if *hovered && let Some(st) = get_state(this).as_mut() {
                             st.open_submenu = Some(idx);
                             cx.notify();
                         }
@@ -1263,8 +1260,7 @@ mod desktop_menu {
     #[cfg(test)]
     mod tests {
         use super::{
-            MenuSpecItem, convert_items, format_desktop_shortcut, map_sf_symbol,
-            measure_menu_size,
+            MenuSpecItem, convert_items, format_desktop_shortcut, map_sf_symbol, measure_menu_size,
         };
 
         #[test]

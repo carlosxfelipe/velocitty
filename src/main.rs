@@ -154,21 +154,16 @@ fn open_startup_tabs_window(cx: &mut App) -> bool {
     };
     let options = term_window_options(cols, rows, cx);
 
-    cx.open_window(
-        options,
-        move |window, cx| {
-            app_state::apply_window_text_scale(window, cx);
-            let entity = cx.new(|cx| {
-                let mut win = window::TermWindow::new(win_id, window, cx);
-                win.open_startup_entries(&entries, window, cx);
-                win
-            });
-            cx.global_mut::<AppState>()
-                .windows
-                .push(entity.downgrade());
-            entity
-        },
-    )
+    cx.open_window(options, move |window, cx| {
+        app_state::apply_window_text_scale(window, cx);
+        let entity = cx.new(|cx| {
+            let mut win = window::TermWindow::new(win_id, window, cx);
+            win.open_startup_entries(&entries, window, cx);
+            win
+        });
+        cx.global_mut::<AppState>().windows.push(entity.downgrade());
+        entity
+    })
     .detach_and_log_err(cx);
     true
 }
@@ -244,7 +239,12 @@ fn main() {
         });
 
         let opened_startup = open_startup_tabs_window(cx);
-        if !opened_startup || cli.new_window || cli.new_tab || cli.command.is_some() || cli.cwd.is_some() {
+        if !opened_startup
+            || cli.new_window
+            || cli.new_tab
+            || cli.command.is_some()
+            || cli.cwd.is_some()
+        {
             spawn_new_window(cli.command, cli.cwd, cli.title, cx);
         }
         cx.activate(true);

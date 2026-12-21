@@ -224,24 +224,45 @@ impl Palette {
 }
 
 const BUILTIN_PALETTES: &[(&str, &str)] = &[
-    ("01-Amber", include_str!("../data/palettes/01-Amber.palette")),
+    (
+        "01-Amber",
+        include_str!("../data/palettes/01-Amber.palette"),
+    ),
     ("01-Cyan", include_str!("../data/palettes/01-Cyan.palette")),
-    ("01-Green", include_str!("../data/palettes/01-Green.palette")),
+    (
+        "01-Green",
+        include_str!("../data/palettes/01-Green.palette"),
+    ),
     ("01-Red", include_str!("../data/palettes/01-Red.palette")),
-    ("01-White", include_str!("../data/palettes/01-White.palette")),
-    ("01-Yellow", include_str!("../data/palettes/01-Yellow.palette")),
-    ("Afterglow", include_str!("../data/palettes/Afterglow.palette")),
+    (
+        "01-White",
+        include_str!("../data/palettes/01-White.palette"),
+    ),
+    (
+        "01-Yellow",
+        include_str!("../data/palettes/01-Yellow.palette"),
+    ),
+    (
+        "Afterglow",
+        include_str!("../data/palettes/Afterglow.palette"),
+    ),
     (
         "Catppuccin Mocha",
         include_str!("../data/palettes/Catppuccin Mocha.palette"),
     ),
     ("Elio", include_str!("../data/palettes/Elio.palette")),
-    ("Espresso", include_str!("../data/palettes/Espresso.palette")),
+    (
+        "Espresso",
+        include_str!("../data/palettes/Espresso.palette"),
+    ),
     ("Mint", include_str!("../data/palettes/Mint.palette")),
     ("Monokai", include_str!("../data/palettes/Monokai.palette")),
     ("Morada", include_str!("../data/palettes/Morada.palette")),
     ("nord", include_str!("../data/palettes/nord.palette")),
-    ("solarized", include_str!("../data/palettes/solarized.palette")),
+    (
+        "solarized",
+        include_str!("../data/palettes/solarized.palette"),
+    ),
 ];
 
 pub fn palette_dirs() -> Vec<PathBuf> {
@@ -428,11 +449,17 @@ mod tests {
     fn all_builtin_palettes_parse_cleanly() {
         let palettes = load_all_palettes();
         assert!(palettes.len() >= BUILTIN_PALETTES.len());
-        let mint = palettes.iter().find(|p| p.id == "Mint").expect("Mint missing");
+        let mint = palettes
+            .iter()
+            .find(|p| p.id == "Mint")
+            .expect("Mint missing");
         assert!(!mint.light.is_dark);
         assert!(mint.dark.is_dark);
         assert!(mint.has_variants());
-        let nord = palettes.iter().find(|p| p.id == "nord").expect("nord missing");
+        let nord = palettes
+            .iter()
+            .find(|p| p.id == "nord")
+            .expect("nord missing");
         assert!(nord.has_variants());
         let solarized = palettes
             .iter()

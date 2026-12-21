@@ -277,7 +277,11 @@ impl TerminalBackend {
         let top = term.topmost_line();
         let bottom = term.bottommost_line();
         let last_col = term.last_column();
-        let mut sel = Selection::new(SelectionType::Simple, Point::new(top, Column(0)), Side::Left);
+        let mut sel = Selection::new(
+            SelectionType::Simple,
+            Point::new(top, Column(0)),
+            Side::Left,
+        );
         sel.update(Point::new(bottom, last_col), Side::Right);
         term.selection = Some(sel);
     }
@@ -505,7 +509,10 @@ mod tests {
         let palettes = crate::palette::load_all_palettes();
         let mint = palettes.iter().find(|p| p.id == "Mint").unwrap();
 
-        for (scheme, expected) in [(&mint.light, "COLORFGBG=0;15"), (&mint.dark, "COLORFGBG=15;0")] {
+        for (scheme, expected) in [
+            (&mint.light, "COLORFGBG=0;15"),
+            (&mint.dark, "COLORFGBG=15;0"),
+        ] {
             let cmd = vec![
                 "/bin/sh".to_string(),
                 "-c".to_string(),

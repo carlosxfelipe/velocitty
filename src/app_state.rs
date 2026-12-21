@@ -126,8 +126,7 @@ impl AppState {
     ) -> bool {
         self.windows.iter().any(|weak| {
             weak.upgrade().is_some_and(|w| {
-                exclude_window != Some(w.entity_id())
-                    && w.read(cx).has_custom_entry(entry_id, cx)
+                exclude_window != Some(w.entity_id()) && w.read(cx).has_custom_entry(entry_id, cx)
             })
         })
     }
@@ -180,13 +179,12 @@ pub fn apply_window_text_scale(window: &mut gpui::Window, _cx: &App) {
         let factor = if is_wayland {
             current
         } else {
-            let baseline = if std::env::var_os("GPUI_X11_SCALE_FACTOR")
-                .is_some_and(|v| !v.is_empty())
-            {
-                1.0
-            } else {
-                crate::preferences::initial_text_scale_factor()
-            };
+            let baseline =
+                if std::env::var_os("GPUI_X11_SCALE_FACTOR").is_some_and(|v| !v.is_empty()) {
+                    1.0
+                } else {
+                    crate::preferences::initial_text_scale_factor()
+                };
             (current / baseline).clamp(0.4, 3.0)
         };
         let target_rem = 16.0 * factor;
@@ -426,21 +424,16 @@ pub fn spawn_new_window(
     };
     let options = term_window_options(cols, rows, cx);
 
-    cx.open_window(
-        options,
-        move |window, cx| {
-            apply_window_text_scale(window, cx);
-            let entity = cx.new(|cx| {
-                let mut win = TermWindow::new(win_id, window, cx);
-                win.open_initial_tab(command, cwd, title, window, cx);
-                win
-            });
-            cx.global_mut::<AppState>()
-                .windows
-                .push(entity.downgrade());
-            entity
-        },
-    )
+    cx.open_window(options, move |window, cx| {
+        apply_window_text_scale(window, cx);
+        let entity = cx.new(|cx| {
+            let mut win = TermWindow::new(win_id, window, cx);
+            win.open_initial_tab(command, cwd, title, window, cx);
+            win
+        });
+        cx.global_mut::<AppState>().windows.push(entity.downgrade());
+        entity
+    })
     .detach_and_log_err(cx);
 }
 
@@ -554,7 +547,10 @@ mod tests {
             WindowAppearance::VibrantDark
         ));
         assert!(resolve_is_dark(ColorScheme::Dark, WindowAppearance::Light));
-        assert!(!resolve_is_dark(ColorScheme::System, WindowAppearance::Light));
+        assert!(!resolve_is_dark(
+            ColorScheme::System,
+            WindowAppearance::Light
+        ));
         assert!(resolve_is_dark(ColorScheme::System, WindowAppearance::Dark));
         assert!(resolve_is_dark(
             ColorScheme::System,

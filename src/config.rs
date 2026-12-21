@@ -200,7 +200,11 @@ pub fn default_monospace_family() -> &'static str {
 }
 
 pub fn default_font_size() -> f32 {
-    if cfg!(target_os = "macos") { 13.0 } else { 11.0 }
+    if cfg!(target_os = "macos") {
+        13.0
+    } else {
+        11.0
+    }
 }
 
 pub fn project_dirs() -> Option<ProjectDirs> {

@@ -413,8 +413,16 @@ impl TermWindow {
             Decorations::Client { tiling } if !is_fullscreen && !window.is_maximized() => {
                 let r = px(12.0);
                 (
-                    if !tiling.top && !tiling.left { r } else { px(0.0) },
-                    if !tiling.top && !tiling.right { r } else { px(0.0) },
+                    if !tiling.top && !tiling.left {
+                        r
+                    } else {
+                        px(0.0)
+                    },
+                    if !tiling.top && !tiling.right {
+                        r
+                    } else {
+                        px(0.0)
+                    },
                 )
             }
             _ => (px(0.0), px(0.0)),
@@ -491,11 +499,13 @@ impl TermWindow {
                             },
                         )))
                     })
-                    .child(icon_btn("hdr-new-tab", "icons/tab-new.svg").on_click(cx.listener(
-                        |this, _, window, cx| {
-                            this.new_tab(None, None, None, false, window, cx);
-                        },
-                    )))
+                    .child(
+                        icon_btn("hdr-new-tab", "icons/tab-new.svg").on_click(cx.listener(
+                            |this, _, window, cx| {
+                                this.new_tab(None, None, None, false, window, cx);
+                            },
+                        )),
+                    )
                     .when(has_custom_tabs, |d| {
                         d.child(
                             icon_btn("hdr-custom-tabs", "icons/bookmarks.svg")
@@ -692,7 +702,15 @@ impl TermWindow {
                     .gap_1p5()
                     .when(running, |d| d.child(div().absolute().inset_0().bg(wash)))
                     .when_some(accent, |d, col| {
-                        d.child(div().absolute().left_0().right_0().bottom_0().h(sp(3.0)).bg(col))
+                        d.child(
+                            div()
+                                .absolute()
+                                .left_0()
+                                .right_0()
+                                .bottom_0()
+                                .h(sp(3.0))
+                                .bg(col),
+                        )
                     })
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.select_tab(idx, window, cx);

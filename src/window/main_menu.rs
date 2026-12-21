@@ -1,6 +1,6 @@
-use gpui::{Context, Pixels, Point, Window};
 #[cfg(not(target_os = "macos"))]
 use gpui::AnyElement;
+use gpui::{Context, Pixels, Point, Window};
 
 use crate::app_state::{
     AppState, open_about_window, open_preferences_window, open_shortcuts_window, spawn_new_window,
@@ -82,9 +82,12 @@ impl TermWindow {
                 false,
                 true,
                 |this: &mut Self, _, cx| {
-                    let cwd = this
-                        .current_tab()
-                        .map(|t| t.read(cx).current_directory().to_string_lossy().into_owned());
+                    let cwd = this.current_tab().map(|t| {
+                        t.read(cx)
+                            .current_directory()
+                            .to_string_lossy()
+                            .into_owned()
+                    });
                     spawn_new_window(None, cwd, None, cx);
                 },
             ),
@@ -164,11 +167,6 @@ impl TermWindow {
         state: &FallbackMenuState<Self>,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        render_fallback_menu(
-            state,
-            |this| &mut this.fallback_menu,
-            |_, _, _| {},
-            cx,
-        )
+        render_fallback_menu(state, |this| &mut this.fallback_menu, |_, _, _| {}, cx)
     }
 }

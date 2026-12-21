@@ -403,8 +403,8 @@ impl PreferencesWindow {
                         cx,
                         |delta, cx| {
                             let s = &mut cx.global_mut::<AppState>().settings;
-                            s.default_columns = (s.default_columns as i32 + delta * 4)
-                                .clamp(20, 400) as u16;
+                            s.default_columns =
+                                (s.default_columns as i32 + delta * 4).clamp(20, 400) as u16;
                             notify_all_windows_settings(cx);
                         },
                     ))
@@ -494,7 +494,9 @@ impl PreferencesWindow {
                     .child(switch_row(
                         "highlight-running",
                         tr("Highlight Running Commands"),
-                        Some(tr("Color the tab and the headerbar while a command is running")),
+                        Some(tr(
+                            "Color the tab and the headerbar while a command is running",
+                        )),
                         settings.highlight_running,
                         fg,
                         muted,
@@ -509,7 +511,9 @@ impl PreferencesWindow {
                     .child(switch_row(
                         "highlight-sessions",
                         tr("Highlight Remote and Admin Sessions"),
-                        Some(tr("Color the tab and the headerbar for remote and admin sessions")),
+                        Some(tr(
+                            "Color the tab and the headerbar for remote and admin sessions",
+                        )),
                         settings.highlight_sessions,
                         fg,
                         muted,
@@ -636,9 +640,10 @@ impl PreferencesWindow {
                             cx,
                             |delta, cx| {
                                 let s = &mut cx.global_mut::<AppState>().settings;
-                                s.scrollback_lines =
-                                    (s.scrollback_lines as i64 + delta as i64 * 1000)
-                                        .clamp(0, 1_000_000) as usize;
+                                s.scrollback_lines = (s.scrollback_lines as i64
+                                    + delta as i64 * 1000)
+                                    .clamp(0, 1_000_000)
+                                    as usize;
                                 notify_all_windows_settings(cx);
                             },
                         ))
@@ -823,7 +828,11 @@ impl PreferencesWindow {
                     (tr("Preferences"), if is_mac { "⌘," } else { "Ctrl+," }),
                     (
                         tr("Keyboard Shortcuts"),
-                        if is_mac { "⌘/ / ⌘⇧?" } else { "Ctrl+Shift+?" },
+                        if is_mac {
+                            "⌘/ / ⌘⇧?"
+                        } else {
+                            "Ctrl+Shift+?"
+                        },
                     ),
                     (tr("Quit"), if is_mac { "⌘Q" } else { "Ctrl+Shift+Q" }),
                 ],
@@ -835,7 +844,14 @@ impl PreferencesWindow {
                     (tr("Paste"), if is_mac { "⌘V" } else { "Ctrl+Shift+V" }),
                     (tr("Select All"), if is_mac { "⌘A" } else { "Ctrl+Shift+A" }),
                     (tr("Find"), if is_mac { "⌘F" } else { "Ctrl+Shift+F" }),
-                    (tr("Zoom In"), if is_mac { "⌘+ / ⌘=" } else { "Ctrl++ / Ctrl+=" }),
+                    (
+                        tr("Zoom In"),
+                        if is_mac {
+                            "⌘+ / ⌘="
+                        } else {
+                            "Ctrl++ / Ctrl+="
+                        },
+                    ),
                     (tr("Zoom Out"), if is_mac { "⌘-" } else { "Ctrl+-" }),
                     (tr("Reset Zoom"), if is_mac { "⌘0" } else { "Ctrl+0" }),
                 ],
@@ -862,15 +878,42 @@ impl PreferencesWindow {
                     (tr("Last Active Tab"), "Ctrl+End"),
                     (tr("Move Tab Left"), "Ctrl+Shift+PageUp"),
                     (tr("Move Tab Right"), "Ctrl+Shift+PageDown"),
-                    (tr("Switch to Tab 1"), if is_mac { "⌘1 / ⌥1" } else { "Alt+1" }),
-                    (tr("Switch to Tab 2"), if is_mac { "⌘2 / ⌥2" } else { "Alt+2" }),
-                    (tr("Switch to Tab 3"), if is_mac { "⌘3 / ⌥3" } else { "Alt+3" }),
-                    (tr("Switch to Tab 4"), if is_mac { "⌘4 / ⌥4" } else { "Alt+4" }),
-                    (tr("Switch to Tab 5"), if is_mac { "⌘5 / ⌥5" } else { "Alt+5" }),
-                    (tr("Switch to Tab 6"), if is_mac { "⌘6 / ⌥6" } else { "Alt+6" }),
-                    (tr("Switch to Tab 7"), if is_mac { "⌘7 / ⌥7" } else { "Alt+7" }),
-                    (tr("Switch to Tab 8"), if is_mac { "⌘8 / ⌥8" } else { "Alt+8" }),
-                    (tr("Switch to Tab 9"), if is_mac { "⌘9 / ⌥9" } else { "Alt+9" }),
+                    (
+                        tr("Switch to Tab 1"),
+                        if is_mac { "⌘1 / ⌥1" } else { "Alt+1" },
+                    ),
+                    (
+                        tr("Switch to Tab 2"),
+                        if is_mac { "⌘2 / ⌥2" } else { "Alt+2" },
+                    ),
+                    (
+                        tr("Switch to Tab 3"),
+                        if is_mac { "⌘3 / ⌥3" } else { "Alt+3" },
+                    ),
+                    (
+                        tr("Switch to Tab 4"),
+                        if is_mac { "⌘4 / ⌥4" } else { "Alt+4" },
+                    ),
+                    (
+                        tr("Switch to Tab 5"),
+                        if is_mac { "⌘5 / ⌥5" } else { "Alt+5" },
+                    ),
+                    (
+                        tr("Switch to Tab 6"),
+                        if is_mac { "⌘6 / ⌥6" } else { "Alt+6" },
+                    ),
+                    (
+                        tr("Switch to Tab 7"),
+                        if is_mac { "⌘7 / ⌥7" } else { "Alt+7" },
+                    ),
+                    (
+                        tr("Switch to Tab 8"),
+                        if is_mac { "⌘8 / ⌥8" } else { "Alt+8" },
+                    ),
+                    (
+                        tr("Switch to Tab 9"),
+                        if is_mac { "⌘9 / ⌥9" } else { "Alt+9" },
+                    ),
                     (tr("Switch to Tab 10"), if is_mac { "⌥0" } else { "Alt+0" }),
                 ],
             ),
@@ -955,11 +998,7 @@ impl Render for PreferencesWindow {
                 "icons/prefs-scrolling.svg",
                 tr("Scrolling"),
             ),
-            (
-                PrefsTab::Shell,
-                "icons/prefs-shell.svg",
-                tr("Shell"),
-            ),
+            (PrefsTab::Shell, "icons/prefs-shell.svg", tr("Shell")),
             (
                 PrefsTab::Shortcuts,
                 "icons/shortcuts.svg",
@@ -1012,10 +1051,26 @@ impl Render for PreferencesWindow {
             Some(tiling) => {
                 let r = px(12.0);
                 (
-                    if !tiling.top && !tiling.left { r } else { px(0.0) },
-                    if !tiling.top && !tiling.right { r } else { px(0.0) },
-                    if !tiling.bottom && !tiling.left { r } else { px(0.0) },
-                    if !tiling.bottom && !tiling.right { r } else { px(0.0) },
+                    if !tiling.top && !tiling.left {
+                        r
+                    } else {
+                        px(0.0)
+                    },
+                    if !tiling.top && !tiling.right {
+                        r
+                    } else {
+                        px(0.0)
+                    },
+                    if !tiling.bottom && !tiling.left {
+                        r
+                    } else {
+                        px(0.0)
+                    },
+                    if !tiling.bottom && !tiling.right {
+                        r
+                    } else {
+                        px(0.0)
+                    },
                 )
             }
             None => (px(0.0), px(0.0), px(0.0), px(0.0)),
@@ -1061,11 +1116,7 @@ impl Render for PreferencesWindow {
                         let has_left_btns = !left_win_buttons.is_empty();
                         d.child(
                             div()
-                                .h(if has_left_btns {
-                                    sp(44.0)
-                                } else {
-                                    sp(12.0)
-                                })
+                                .h(if has_left_btns { sp(44.0) } else { sp(12.0) })
                                 .relative()
                                 .px_3()
                                 .flex()
@@ -1124,9 +1175,7 @@ impl Render for PreferencesWindow {
                                     } else {
                                         gpui::transparent_black()
                                     })
-                                    .hover(move |s| {
-                                        s.bg(if active { active_bg } else { hover_bg })
-                                    })
+                                    .hover(move |s| s.bg(if active { active_bg } else { hover_bg }))
                                     .child(
                                         svg()
                                             .path(icon)
@@ -1499,7 +1548,12 @@ pub fn observe_system_colors(tx: async_channel::Sender<SystemAppearanceEvent>) {
     });
     let name = unsafe { NSSystemColorsDidChangeNotification };
     let observer = unsafe {
-        center.addObserverForName_object_queue_usingBlock(Some(name), None, Some(&main_queue), &block)
+        center.addObserverForName_object_queue_usingBlock(
+            Some(name),
+            None,
+            Some(&main_queue),
+            &block,
+        )
     };
     std::mem::forget(observer);
 }
@@ -1534,7 +1588,10 @@ pub fn observe_system_colors(tx: async_channel::Sender<SystemAppearanceEvent>) {
                 && let Some(scale) = parse_text_scale_factor(rest)
             {
                 set_cached_text_scale_factor(scale);
-                if tx.try_send(SystemAppearanceEvent::TextScaleChanged).is_err() {
+                if tx
+                    .try_send(SystemAppearanceEvent::TextScaleChanged)
+                    .is_err()
+                {
                     break;
                 }
             }
@@ -1685,7 +1742,13 @@ fn switch_row(
                 .flex()
                 .items_center()
                 .when(value, |d| d.justify_end())
-                .child(div().w(sp(18.0)).h(sp(18.0)).rounded_full().bg(gpui::white()))
+                .child(
+                    div()
+                        .w(sp(18.0))
+                        .h(sp(18.0))
+                        .rounded_full()
+                        .bg(gpui::white()),
+                )
                 .on_click(cx.listener(move |_, _, _, cx| {
                     on_toggle(!value, cx);
                 })),
@@ -1829,12 +1892,10 @@ fn render_palette_card(
         .rounded_lg()
         .cursor_pointer()
         .border_2()
-        .border_color(if selected {
-            accent
-        } else {
-            fg.opacity(0.10)
+        .border_color(if selected { accent } else { fg.opacity(0.10) })
+        .when(!selected, |d| {
+            d.hover(|s| s.border_color(accent.opacity(0.6)))
         })
-        .when(!selected, |d| d.hover(|s| s.border_color(accent.opacity(0.6))))
         .flex()
         .flex_col()
         .gap_1p5()
@@ -1902,22 +1963,16 @@ fn render_palette_card(
                         .flex()
                         .flex_col()
                         .gap_1()
-                        .child(
-                            div()
-                                .flex()
-                                .gap_1()
-                                .children((0..8).map(|i| {
-                                    div().w(sp(12.0)).h(sp(12.0)).bg(scheme.ansi[i].to_hsla())
-                                })),
-                        )
-                        .child(
-                            div()
-                                .flex()
-                                .gap_1()
-                                .children((8..16).map(|i| {
-                                    div().w(sp(12.0)).h(sp(12.0)).bg(scheme.ansi[i].to_hsla())
-                                })),
-                        ),
+                        .child(div().flex().gap_1().children(
+                            (0..8).map(|i| {
+                                div().w(sp(12.0)).h(sp(12.0)).bg(scheme.ansi[i].to_hsla())
+                            }),
+                        ))
+                        .child(div().flex().gap_1().children(
+                            (8..16).map(|i| {
+                                div().w(sp(12.0)).h(sp(12.0)).bg(scheme.ansi[i].to_hsla())
+                            }),
+                        )),
                 ),
         )
         .child(
