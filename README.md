@@ -78,6 +78,32 @@ Or download the `.dmg` directly from [GitHub Releases](https://github.com/carlos
 xattr -cr /Applications/Velocitty.app
 ```
 
+### Fedora Linux (`.rpm`)
+
+Download `velocitty-<version>-1.<arch>.rpm` (e.g., `x86_64` or `aarch64`) from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases/latest) and install with `dnf`:
+
+```bash
+sudo dnf install ./velocitty-*.rpm
+```
+
+### Debian / Ubuntu / Linux Mint (`.deb`)
+
+Download `velocitty_<version>_<arch>.deb` (e.g., `amd64` or `arm64`) from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases/latest) and install with `apt`:
+
+```bash
+sudo apt install ./velocitty_*.deb
+```
+
+### Portable Linux Install (Any Distro — `~/.local`, No `sudo`)
+
+Download `Velocitty-<version>-linux-<arch>.tar.gz` from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases/latest), extract it, and run `install.sh` (installs the binary, `.desktop` launcher, and icons into `~/.local`):
+
+```bash
+tar -xzf Velocitty-*-linux-*.tar.gz
+cd Velocitty-*-linux-*
+./install.sh
+```
+
 ## Building and Running with Rust
 
 ### Prerequisites
