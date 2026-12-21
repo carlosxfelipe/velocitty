@@ -17,7 +17,9 @@ use super::TermWindow;
 
 impl TermWindow {
     fn build_main_menu_items(&self, cx: &Context<Self>) -> Vec<MenuSpecItem<Self>> {
-        let zoom = cx.global::<AppState>().settings.zoom;
+        let state = cx.global::<AppState>();
+        let zoom = state.settings.zoom;
+        let ai_enabled = state.settings.ai_enabled;
         let min_zoom = ZOOM_LEVELS[0];
         let max_zoom = ZOOM_LEVELS[ZOOM_LEVELS.len() - 1];
         let can_zoom_out = zoom > min_zoom + 0.001;
@@ -25,7 +27,7 @@ impl TermWindow {
         let can_reset_zoom = (zoom - 1.0).abs() > 0.001;
         let reset_label = format!("{} ({}%)", tr("Reset Zoom"), (zoom * 100.0).round() as i32);
 
-        vec![
+        let mut items = vec![
             MenuSpecItem::action(
                 tr("Zoom In"),
                 Some("plus.magnifyingglass"),
@@ -91,6 +93,23 @@ impl TermWindow {
                     spawn_new_window(None, cwd, None, cx);
                 },
             ),
+        ];
+
+        if ai_enabled {
+            items.push(MenuSpecItem::action(
+                tr("Skill Launcher"),
+                Some("sparkles"),
+                "S",
+                true,
+                false,
+                true,
+                |this: &mut Self, window, cx| {
+                    this.open_skill_launcher(window, cx);
+                },
+            ));
+        }
+
+        items.extend([
             MenuSpecItem::Divider,
             MenuSpecItem::action(
                 tr("Preferences"),
@@ -119,7 +138,9 @@ impl TermWindow {
                 true,
                 |_, _, cx| open_about_window(cx),
             ),
-        ]
+        ]);
+
+        items
     }
 
     #[cfg(target_os = "macos")]

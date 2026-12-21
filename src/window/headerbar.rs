@@ -7,7 +7,9 @@ use gpui::{
 
 use crate::app_state::{AppState, sp};
 use crate::i18n::tr;
+use crate::palette::{CustomColor, PaletteScheme};
 use crate::shell::SessionKind;
+use crate::terminal_view::AgentActivity;
 
 use super::{TermWindow, ViewMode};
 
@@ -299,6 +301,16 @@ pub(crate) fn render_resize_handles(tiling: Tiling) -> Vec<AnyElement> {
     handles
 }
 
+pub(super) fn activity_color(scheme: &PaletteScheme, activity: AgentActivity) -> Option<Hsla> {
+    match activity {
+        AgentActivity::Working => Some(scheme.custom_color(CustomColor::Blue).0.to_hsla()),
+        AgentActivity::Waiting => Some(scheme.custom_color(CustomColor::Yellow).0.to_hsla()),
+        AgentActivity::Done => Some(scheme.custom_color(CustomColor::Green).0.to_hsla()),
+        AgentActivity::Error => Some(scheme.custom_color(CustomColor::Red).0.to_hsla()),
+        AgentActivity::Idle => None,
+    }
+}
+
 impl TermWindow {
     pub(super) fn render_headerbar(
         &self,
@@ -333,6 +345,16 @@ impl TermWindow {
                 SessionKind::Remote => Some("SSH"),
                 SessionKind::Admin => Some("ROOT"),
                 _ => None,
+            })
+        } else {
+            None
+        };
+        let activity_badge = if self.view_mode == ViewMode::Terminal {
+            active_tab.and_then(|t| {
+                let activity = t.displayed_activity();
+                let color = activity_color(&self.scheme, activity)?;
+                let key = activity.label_key()?;
+                Some((color, tr(key)))
             })
         } else {
             None
@@ -548,6 +570,26 @@ impl TermWindow {
                                 .text_color(header_fg)
                                 .child(badge),
                         )
+                    })
+                    .when_some(activity_badge, |d, (dot_col, label)| {
+                        d.child(
+                            div()
+                                .px_1p5()
+                                .py_0p5()
+                                .rounded_full()
+                                .bg(header_fg.opacity(0.12))
+                                .flex()
+                                .items_center()
+                                .gap_1()
+                                .child(div().w(sp(6.0)).h(sp(6.0)).rounded_full().bg(dot_col))
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .font_weight(gpui::FontWeight::MEDIUM)
+                                        .text_color(header_fg)
+                                        .child(label),
+                                ),
+                        )
                     }),
             )
             .child(
@@ -676,7 +718,10 @@ impl TermWindow {
                 let active = idx == self.active_index;
                 let title: SharedString = tab.title.clone().into();
                 let startup = tab.startup;
+                let activity_dot = activity_color(&self.scheme, tab.displayed_activity());
                 let attention = tab.needs_attention;
+                let status_dot =
+                    activity_dot.or_else(|| attention.then(|| self.scheme.remote.to_hsla()));
                 let accent = tab.accent_color().map(|(bg, _)| bg.to_hsla());
                 let running = tab.is_running_highlighted();
                 let drag_info = DraggedTab { index: idx };
@@ -747,13 +792,14 @@ impl TermWindow {
                             .justify_center()
                             .gap_1p5()
                             .overflow_hidden()
-                            .when(attention, |d| {
+                            .when_some(status_dot, |d, dot_col| {
                                 d.child(
                                     div()
                                         .w(sp(6.0))
                                         .h(sp(6.0))
                                         .rounded_full()
-                                        .bg(self.scheme.remote.to_hsla()),
+                                        .flex_shrink_0()
+                                        .bg(dot_col),
                                 )
                             })
                             .child(

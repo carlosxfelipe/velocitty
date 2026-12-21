@@ -1,7 +1,9 @@
 use gpui::{Context, MouseButton, Window, div, font, prelude::*, rems, svg};
 
 use crate::app_state::sp;
+use crate::i18n::tr;
 
+use super::headerbar::activity_color;
 use super::{TermWindow, ViewMode};
 
 impl TermWindow {
@@ -44,6 +46,9 @@ impl TermWindow {
                             .map(|(b, f)| (b.to_hsla(), f.to_hsla()))
                             .unwrap_or((self.scheme.background.to_hsla(), fg));
                         let running = tab.is_running_highlighted();
+                        let activity = tab.displayed_activity();
+                        let activity_col = activity_color(&self.scheme, activity);
+                        let activity_label = activity.label_key().map(tr);
                         let preview = tab.preview_lines(8).join("\n");
 
                         div()
@@ -58,6 +63,8 @@ impl TermWindow {
                             .border_2()
                             .border_color(if active {
                                 self.scheme.remote.to_hsla()
+                            } else if let Some(col) = activity_col {
+                                col.opacity(0.68)
                             } else {
                                 fg.opacity(0.18)
                             })
@@ -89,37 +96,75 @@ impl TermWindow {
                                     .gap_2()
                                     .child(
                                         div()
-                                            .text_xs()
-                                            .font_weight(if tab.startup {
-                                                gpui::FontWeight::BOLD
-                                            } else {
-                                                gpui::FontWeight::SEMIBOLD
+                                            .flex_1()
+                                            .min_w_0()
+                                            .flex()
+                                            .items_center()
+                                            .gap_1p5()
+                                            .when_some(activity_col, |d, col| {
+                                                d.child(
+                                                    div()
+                                                        .w(sp(6.0))
+                                                        .h(sp(6.0))
+                                                        .rounded_full()
+                                                        .flex_shrink_0()
+                                                        .bg(col),
+                                                )
                                             })
-                                            .text_color(card_fg)
-                                            .truncate()
-                                            .child(tab.title.clone()),
+                                            .child(
+                                                div()
+                                                    .text_xs()
+                                                    .font_weight(if tab.startup {
+                                                        gpui::FontWeight::BOLD
+                                                    } else {
+                                                        gpui::FontWeight::SEMIBOLD
+                                                    })
+                                                    .text_color(card_fg)
+                                                    .truncate()
+                                                    .child(tab.title.clone()),
+                                            ),
                                     )
                                     .child(
                                         div()
-                                            .id(("ov-close", tab_id))
-                                            .w(sp(20.0))
-                                            .h(sp(20.0))
-                                            .rounded_full()
-                                            .bg(card_fg.opacity(0.15))
-                                            .hover(|s| s.bg(card_fg.opacity(0.30)))
                                             .flex()
                                             .items_center()
-                                            .justify_center()
+                                            .gap_1p5()
+                                            .when_some(activity_label, |d, label| {
+                                                d.child(
+                                                    div()
+                                                        .px_1p5()
+                                                        .py_0p5()
+                                                        .rounded_full()
+                                                        .bg(card_fg.opacity(0.12))
+                                                        .text_size(sp(10.0))
+                                                        .text_color(card_fg)
+                                                        .child(label),
+                                                )
+                                            })
                                             .child(
-                                                svg()
-                                                    .path("icons/close.svg")
-                                                    .size(sp(10.0))
-                                                    .text_color(card_fg),
-                                            )
-                                            .on_click(cx.listener(move |this, _, window, cx| {
-                                                cx.stop_propagation();
-                                                this.request_close_tab(idx, window, cx);
-                                            })),
+                                                div()
+                                                    .id(("ov-close", tab_id))
+                                                    .w(sp(20.0))
+                                                    .h(sp(20.0))
+                                                    .rounded_full()
+                                                    .bg(card_fg.opacity(0.15))
+                                                    .hover(|s| s.bg(card_fg.opacity(0.30)))
+                                                    .flex()
+                                                    .items_center()
+                                                    .justify_center()
+                                                    .child(
+                                                        svg()
+                                                            .path("icons/close.svg")
+                                                            .size(sp(10.0))
+                                                            .text_color(card_fg),
+                                                    )
+                                                    .on_click(cx.listener(
+                                                        move |this, _, window, cx| {
+                                                            cx.stop_propagation();
+                                                            this.request_close_tab(idx, window, cx);
+                                                        },
+                                                    )),
+                                            ),
                                     ),
                             )
                             .child(

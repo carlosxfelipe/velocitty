@@ -407,6 +407,7 @@ mod desktop_menu {
             "plus.square.on.square" => Some("icons/tab-new.svg"),
             "macwindow.badge.plus" => Some("icons/new-window.svg"),
             "gearshape" => Some("icons/settings.svg"),
+            "sparkles" => Some("icons/prefs-ai.svg"),
             "keyboard" => Some("icons/shortcuts.svg"),
             "info.circle" => Some("icons/info.svg"),
             "arrow.up.right.square" => Some("icons/open-link.svg"),

@@ -521,3 +521,111 @@ msgstr "Estilo escuro"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Fechar janela?"
+
+msgid "AI & Agents"
+msgstr "IA e Agentes"
+
+msgid "Enable AI Integration"
+msgstr "Habilitar Integração de IA"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Expõe variáveis de ambiente de hooks e recursos de status de agentes nas abas"
+
+msgid "Default Agent"
+msgstr "Agente Padrão"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Agente de linha de comando usado ao iniciar ações de IA"
+
+msgid "Activity & Titles"
+msgstr "Atividade e Títulos"
+
+msgid "Show Agent Activity"
+msgstr "Mostrar Atividade do Agente"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Exibir indicadores de execução, espera e conclusão nas abas"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Adotar Títulos do Agente nas Abas"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Usar títulos curtos da tarefa reportados pelos agentes em execução"
+
+msgid "Skills"
+msgstr "Skills"
+
+msgid "Skill Launch Mode"
+msgstr "Modo de Disparo de Skills"
+
+msgid "Stage Draft"
+msgstr "Preparar Rascunho"
+
+msgid "Run Immediately"
+msgstr "Executar Imediatamente"
+
+msgid "Agent Hooks"
+msgstr "Hooks de Agentes"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Update Available"
+msgstr "Atualização Disponível"
+
+msgid "Not Installed"
+msgstr "Não Instalado"
+
+msgid "Invalid Config"
+msgstr "Configuração Inválida"
+
+msgid "Working"
+msgstr "Trabalhando"
+
+msgid "Waiting"
+msgstr "Aguardando"
+
+msgid "Done"
+msgstr "Concluído"
+
+msgid "Error"
+msgstr "Erro"
+
+msgid "Skill Launcher"
+msgstr "Lançador de Skills"
+
+msgid "Filter skills…"
+msgstr "Filtrar skills…"
+
+msgid "Scanning skills…"
+msgstr "Buscando skills…"
+
+msgid "No matching skills found"
+msgstr "Nenhuma skill correspondente encontrada"
+
+msgid "Project"
+msgstr "Projeto"
+
+msgid "Shared"
+msgstr "Compartilhado"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Preparar"
+
+msgid "Run"
+msgstr "Executar"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: preparar rascunho · Shift+Enter: executar agora · Tab: trocar agente · Esc: fechar"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: executar agora · Shift+Enter: preparar rascunho · Tab: trocar agente · Esc: fechar"

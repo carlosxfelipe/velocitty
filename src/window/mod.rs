@@ -4,6 +4,7 @@ mod customize;
 mod headerbar;
 mod main_menu;
 mod overview;
+mod skill_launcher;
 
 use std::collections::HashSet;
 use std::time::Duration;
@@ -16,19 +17,20 @@ use gpui::{
 use crate::app_state::{
     AppState, CloseTab, CopyAction, CustomizeTab, FindAction, LastActiveTab, MoveTabLeft,
     MoveTabRight, NewTab, NewWindow, NextTab, OpenAbout, OpenPreferences, OpenShortcuts,
-    PasteAction, PrevTab, SelectAllAction, SwitchTab1, SwitchTab2, SwitchTab3, SwitchTab4,
-    SwitchTab5, SwitchTab6, SwitchTab7, SwitchTab8, SwitchTab9, SwitchTab10, ToggleCustomTabs,
-    ToggleFullscreen, ToggleMainMenu, ToggleOverview, ZoomIn, ZoomOut, ZoomReset,
+    OpenSkillLauncher, PasteAction, PrevTab, SelectAllAction, SwitchTab1, SwitchTab2, SwitchTab3,
+    SwitchTab4, SwitchTab5, SwitchTab6, SwitchTab7, SwitchTab8, SwitchTab9, SwitchTab10,
+    ToggleCustomTabs, ToggleFullscreen, ToggleMainMenu, ToggleOverview, ZoomIn, ZoomOut, ZoomReset,
     notify_all_windows_custom_tabs, notify_all_windows_settings, open_about_window,
     open_preferences_window, open_shortcuts_window, spawn_new_window,
 };
 use crate::custom_tabs::CustomTabEntry;
 use crate::palette::PaletteScheme;
 use crate::shell::SessionKind;
-use crate::terminal_view::{TermTab, TermTabEvent};
+use crate::terminal_view::{AiTabLaunch, TermTab, TermTabEvent};
 
 use close_confirm::CloseConfirm;
 use customize::CustomizeState;
+use skill_launcher::SkillLauncherState;
 
 pub(crate) use headerbar::{
     apply_csd_border_and_radii, client_tiling, render_csd_drag_layer, render_resize_handles,
@@ -55,6 +57,7 @@ pub struct TermWindow {
     #[cfg(not(target_os = "macos"))]
     fallback_menu: Option<crate::native_menu::FallbackMenuState<Self>>,
     customize: Option<CustomizeState>,
+    skill_launcher: Option<SkillLauncherState>,
     selected_custom_ids: HashSet<u64>,
     close_confirm: Option<CloseConfirm>,
     force_close: bool,
@@ -98,6 +101,7 @@ impl TermWindow {
             #[cfg(not(target_os = "macos"))]
             fallback_menu: None,
             customize: None,
+            skill_launcher: None,
             selected_custom_ids: HashSet::new(),
             close_confirm: None,
             force_close: false,
@@ -166,6 +170,19 @@ impl TermWindow {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.spawn_tab_internal(command, cwd, restore, None, at_end, window, cx);
+    }
+
+    pub(super) fn spawn_tab_internal(
+        &mut self,
+        command: Option<&[String]>,
+        cwd: Option<&str>,
+        restore: Option<&CustomTabEntry>,
+        ai_launch: Option<AiTabLaunch>,
+        at_end: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let inherited_cwd = cwd.map(str::to_string).or_else(|| {
             self.current_tab().map(|t| {
                 t.read(cx)
@@ -187,6 +204,7 @@ impl TermWindow {
                 command,
                 inherited_cwd.as_deref(),
                 restore,
+                ai_launch,
                 cx,
             )
             .expect("failed to create terminal tab")
@@ -298,6 +316,7 @@ impl TermWindow {
     pub(super) fn focus_active_terminal(&self, window: &mut Window, cx: &mut gpui::App) {
         if self.view_mode == ViewMode::Terminal
             && self.customize.is_none()
+            && self.skill_launcher.is_none()
             && self.close_confirm.is_none()
             && let Some(tab) = self.current_tab()
         {
@@ -353,6 +372,7 @@ impl TermWindow {
 
         let entry_id_and_snap = tab.update(cx, |t, _| {
             t.closing = true;
+            t.cleanup_hook_status();
             let eid = t.custom_entry_id.take();
             let snap = eid.map(|_| t.snapshot());
             t.backend.hangup();
@@ -389,6 +409,7 @@ impl TermWindow {
         for tab in &self.tabs {
             tab.update(cx, |t, _| {
                 t.closing = true;
+                t.cleanup_hook_status();
                 t.backend.hangup();
             });
         }
@@ -439,6 +460,7 @@ impl TermWindow {
             for tab in &self.tabs {
                 tab.update(cx, |t, _| {
                     t.closing = true;
+                    t.cleanup_hook_status();
                     t.backend.hangup();
                 });
             }
@@ -451,6 +473,7 @@ impl TermWindow {
     pub fn apply_appearance(&mut self, appearance: gpui::WindowAppearance, cx: &mut Context<Self>) {
         let scheme = cx.global::<AppState>().scheme_for(appearance);
         self.scheme = scheme.clone();
+        self.sync_skill_launcher_colors(cx);
         for tab in &self.tabs {
             tab.update(cx, |t, cx| t.apply_scheme(scheme.clone(), cx));
         }
@@ -463,6 +486,10 @@ impl TermWindow {
             (state.settings.clone(), state.scheme_for_app(cx))
         };
         self.scheme = scheme.clone();
+        if !settings.ai_enabled {
+            self.skill_launcher = None;
+        }
+        self.sync_skill_launcher_colors(cx);
         for tab in &self.tabs {
             tab.update(cx, |t, cx| {
                 t.apply_settings(settings.clone(), cx);
@@ -487,6 +514,7 @@ impl TermWindow {
             || next.foreground != self.scheme.foreground
         {
             self.scheme = next.clone();
+            self.sync_skill_launcher_colors(cx);
             for tab in &self.tabs {
                 tab.update(cx, |t, cx| t.apply_scheme(next.clone(), cx));
             }
@@ -524,6 +552,15 @@ impl TermWindow {
     }
 
     fn on_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.handle_skill_launcher_key(
+            event.keystroke.key.as_str(),
+            event.keystroke.modifiers.shift,
+            window,
+            cx,
+        ) {
+            cx.stop_propagation();
+            return;
+        }
         if event.keystroke.key == "escape" {
             #[cfg(not(target_os = "macos"))]
             if self.close_confirm.is_some() {
@@ -613,6 +650,9 @@ impl Render for TermWindow {
             }))
             .on_action(cx.listener(|this, _: &ToggleOverview, window, cx| {
                 this.toggle_overview(window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &OpenSkillLauncher, window, cx| {
+                this.open_skill_launcher(window, cx);
             }))
             .on_action(cx.listener(|this, _: &ToggleMainMenu, window, cx| {
                 #[cfg(target_os = "macos")]
@@ -748,6 +788,10 @@ impl Render for TermWindow {
 
         let root = root.when_some(self.customize.as_ref(), |d, cust| {
             d.child(self.render_customize_popover(cust, cx))
+        });
+
+        let root = root.when_some(self.skill_launcher.as_ref(), |d, launcher| {
+            d.child(self.render_skill_launcher(launcher, cx))
         });
 
         #[cfg(not(target_os = "macos"))]

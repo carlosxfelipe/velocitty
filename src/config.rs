@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 
+use crate::ai::{AgentProfile, SkillLaunchMode};
+
 pub const ZOOM_LEVELS: &[f32] = &[
     0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0,
 ];
@@ -82,6 +84,11 @@ pub struct Settings {
     pub search_whole_words: bool,
     pub search_regex: bool,
     pub search_wrap: bool,
+    pub ai_enabled: bool,
+    pub ai_default_agent: AgentProfile,
+    pub ai_show_activity: bool,
+    pub ai_adopt_agent_titles: bool,
+    pub ai_skill_launch_mode: SkillLaunchMode,
 }
 
 impl Default for Settings {
@@ -118,6 +125,11 @@ impl Default for Settings {
             search_whole_words: false,
             search_regex: false,
             search_wrap: true,
+            ai_enabled: true,
+            ai_default_agent: AgentProfile::Claude,
+            ai_show_activity: true,
+            ai_adopt_agent_titles: true,
+            ai_skill_launch_mode: SkillLaunchMode::Draft,
         }
     }
 }

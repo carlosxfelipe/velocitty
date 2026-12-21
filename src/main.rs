@@ -1,3 +1,4 @@
+mod ai;
 mod app_state;
 mod assets;
 mod config;
@@ -20,7 +21,8 @@ use gpui_platform::application;
 
 use crate::app_state::{
     APP_ID, AppState, CloseTab, NewTab, NewWindow, OpenAbout, OpenPreferences, OpenShortcuts,
-    QuitApp, apply_app_appearance, register_keybindings, spawn_new_window, term_window_options,
+    OpenSkillLauncher, QuitApp, apply_app_appearance, register_keybindings, spawn_new_window,
+    term_window_options,
 };
 use crate::assets::VelocittyAssets;
 use crate::config::home_dir;
@@ -120,6 +122,8 @@ fn setup_app_menus(cx: &mut App) {
             MenuItem::action(tr("New Tab"), NewTab),
             MenuItem::action(tr("New Window"), NewWindow),
             MenuItem::separator(),
+            MenuItem::action(tr("Skill Launcher"), OpenSkillLauncher),
+            MenuItem::separator(),
             MenuItem::action(tr("Close Tab"), CloseTab),
         ]),
     ]);
@@ -170,6 +174,9 @@ fn open_startup_tabs_window(cx: &mut App) -> bool {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("agent-hook") {
+        std::process::exit(ai::hooks::run_agent_hook_cli(&args));
+    }
     let cli = parse_cli(&args);
 
     let app = application().with_assets(VelocittyAssets);

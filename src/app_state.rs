@@ -18,6 +18,7 @@ actions!(
         CustomizeTab,
         ToggleCustomTabs,
         ToggleOverview,
+        OpenSkillLauncher,
         ToggleMainMenu,
         ToggleFullscreen,
         OpenPreferences,
@@ -349,6 +350,10 @@ pub fn open_preferences_window(cx: &mut App) {
     open_preferences_with_tab(crate::preferences::PrefsTab::Appearance, false, cx);
 }
 
+pub fn open_ai_preferences_window(cx: &mut App) {
+    open_preferences_with_tab(crate::preferences::PrefsTab::Ai, true, cx);
+}
+
 pub fn open_shortcuts_window(cx: &mut App) {
     open_preferences_with_tab(crate::preferences::PrefsTab::Shortcuts, true, cx);
 }
@@ -460,6 +465,8 @@ pub fn register_keybindings(cx: &mut App) {
         KeyBinding::new("f2", CustomizeTab, None),
         KeyBinding::new("f3", ToggleCustomTabs, None),
         KeyBinding::new("f4", ToggleOverview, None),
+        KeyBinding::new("f6", OpenSkillLauncher, None),
+        KeyBinding::new("cmd-shift-s", OpenSkillLauncher, None),
         KeyBinding::new("f10", ToggleMainMenu, None),
         KeyBinding::new("ctrl-tab", NextTab, None),
         KeyBinding::new("ctrl-shift-tab", PrevTab, None),
@@ -511,6 +518,8 @@ pub fn register_keybindings(cx: &mut App) {
         KeyBinding::new("f2", CustomizeTab, None),
         KeyBinding::new("f3", ToggleCustomTabs, None),
         KeyBinding::new("f4", ToggleOverview, None),
+        KeyBinding::new("f6", OpenSkillLauncher, None),
+        KeyBinding::new("ctrl-shift-s", OpenSkillLauncher, None),
         KeyBinding::new("f10", ToggleMainMenu, None),
         KeyBinding::new("ctrl-tab", NextTab, None),
         KeyBinding::new("ctrl-shift-tab", PrevTab, None),
