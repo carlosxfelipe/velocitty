@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Context, Corners, CursorStyle, Decorations, Hsla, MouseButton, ResizeEdge,
+    AnyElement, App, Context, CursorStyle, Decorations, Hsla, MouseButton, ResizeEdge,
     SharedString, Stateful, Tiling, Window, WindowButton, div, prelude::*, px, svg,
 };
 
@@ -59,7 +59,7 @@ pub(crate) fn sync_linux_client_corners(window: &mut Window, tiling: Option<Tili
     {
         window.set_client_inset(px(0.0));
         let corner_r = if tiling.is_some() { px(12.0) } else { px(0.0) };
-        window.set_client_corner_radii(Corners::all(corner_r));
+        window.set_client_corner_radii(gpui::Corners::all(corner_r));
     }
     #[cfg(not(target_os = "linux"))]
     let _ = (window, tiling);
