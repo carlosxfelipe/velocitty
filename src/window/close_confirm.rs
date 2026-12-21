@@ -45,7 +45,11 @@ impl TermWindow {
                 self.tabs
                     .iter()
                     .enumerate()
-                    .filter(|(_, t)| t.read(cx).session_state.kind != SessionKind::Idle)
+                    .filter(|(_, t)| {
+                        self.all_panes_for_tab(t, cx)
+                            .iter()
+                            .any(|p| p.read(cx).session_state.kind != SessionKind::Idle)
+                    })
                     .map(|(i, _)| i)
                     .collect(),
             ),

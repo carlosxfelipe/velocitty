@@ -521,3 +521,315 @@ msgstr "Estilo oscuro"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "¿Cerrar la ventana?"
+
+msgid "AI & Agents"
+msgstr "IA y Agentes"
+
+msgid "Enable AI Integration"
+msgstr "Habilitar integración de IA"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Exponer variables de entorno de hooks y estado de agentes en las pestañas"
+
+msgid "Default Agent"
+msgstr "Agente predeterminado"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Agente de línea de comandos usado al iniciar acciones de IA"
+
+msgid "Activity & Titles"
+msgstr "Actividad y Títulos"
+
+msgid "Show Agent Activity"
+msgstr "Mostrar actividad del agente"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Mostrar indicadores de trabajo, espera y finalización en las pestañas"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Adoptar títulos del agente en las pestañas"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Usar títulos concisos de la tarea informados por los agentes en ejecución"
+
+msgid "Skills"
+msgstr "Skills"
+
+msgid "Skill Launch Mode"
+msgstr "Modo de ejecución de skills"
+
+msgid "Stage Draft"
+msgstr "Preparar borrador"
+
+msgid "Run Immediately"
+msgstr "Ejecutar inmediatamente"
+
+msgid "Agent Hooks"
+msgstr "Hooks de agentes"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Update"
+msgstr "Actualizar"
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Update Available"
+msgstr "Actualización disponible"
+
+msgid "Not Installed"
+msgstr "No instalado"
+
+msgid "Invalid Config"
+msgstr "Configuración no válida"
+
+msgid "Working"
+msgstr "Trabajando"
+
+msgid "Waiting"
+msgstr "Esperando"
+
+msgid "Done"
+msgstr "Completado"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Skill Launcher"
+msgstr "Lanzador de skills"
+
+msgid "Filter skills…"
+msgstr "Filtrar skills…"
+
+msgid "Scanning skills…"
+msgstr "Buscando skills…"
+
+msgid "No matching skills found"
+msgstr "No se encontraron skills coincidentes"
+
+msgid "Project"
+msgstr "Proyecto"
+
+msgid "Shared"
+msgstr "Compartido"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Preparar"
+
+msgid "Run"
+msgstr "Ejecutar"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: preparar borrador · Shift+Enter: ejecutar ya · Tab: cambiar agente · Esc: cerrar"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: ejecutar ya · Shift+Enter: preparar borrador · Tab: cambiar agente · Esc: cerrar"
+
+msgid "Sessions"
+msgstr "Sesiones"
+
+msgid "Save AI Session History"
+msgstr "Guardar historial de sesiones de IA"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Recordar sesiones de agentes para reanudar o bifurcar después en la Vista general"
+
+msgid "Saved Sessions"
+msgstr "Sesiones guardadas"
+
+msgid "Recent AI Sessions"
+msgstr "Sesiones recientes de IA"
+
+msgid "Clear"
+msgstr "Limpiar"
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "Fork"
+msgstr "Bifurcar"
+
+msgid "Fork AI Session"
+msgstr "Bifurcar sesión de IA"
+
+msgid "Just now"
+msgstr "Ahora mismo"
+
+msgid "Projects Sidebar"
+msgstr "Barra lateral de proyectos"
+
+msgid "Enable Projects Sidebar"
+msgstr "Habilitar barra lateral de proyectos"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Mostrar una barra lateral plegable agrupando pestañas y sesiones de IA por proyecto"
+
+msgid "Open Sidebar on Startup"
+msgstr "Abrir barra lateral al iniciar"
+
+msgid "Only Show AI Context Folders"
+msgstr "Mostrar solo carpetas de contexto de IA"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtrar carpetas a *-Hub o directorios con AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Carpetas de trabajo"
+
+msgid "Parent directories scanned for projects"
+msgstr "Directorios principales analizados en busca de proyectos"
+
+msgid "Folder not found"
+msgstr "Carpeta no encontrada"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Filter projects…"
+msgstr "Filtrar proyectos…"
+
+msgid "All Tabs"
+msgstr "Todas las pestañas"
+
+msgid "Other Tabs"
+msgstr "Otras pestañas"
+
+msgid "No projects found"
+msgstr "No se encontraron proyectos"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Configure las carpetas de trabajo en Preferencias"
+
+msgid "Launch Default Agent"
+msgstr "Iniciar agente predeterminado"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Copiar texto al portapapeles al seleccionarlo"
+
+msgid "Drop Left"
+msgstr "Soltar a la izquierda"
+
+msgid "Drop Right"
+msgstr "Soltar a la derecha"
+
+msgid "Drop Above"
+msgstr "Soltar arriba"
+
+msgid "Drop Below"
+msgstr "Soltar abajo"
+
+msgid "New Split Pane"
+msgstr "Nuevo panel dividido"
+
+msgid "Split Tabs"
+msgstr "Dividir pestañas"
+
+msgid "panes"
+msgstr "paneles"
+
+msgid "Split Panes"
+msgstr "Paneles divididos"
+
+msgid "Split Vertically"
+msgstr "Dividir verticalmente"
+
+msgid "Split Horizontally"
+msgstr "Dividir horizontalmente"
+
+msgid "Close Active Pane / Tab"
+msgstr "Cerrar panel / pestaña activo"
+
+msgid "Focus Pane Up"
+msgstr "Enfocar panel superior"
+
+msgid "Focus Pane Down"
+msgstr "Enfocar panel inferior"
+
+msgid "Focus Pane Left"
+msgstr "Enfocar panel izquierdo"
+
+msgid "Focus Pane Right"
+msgstr "Enfocar panel derecho"
+
+msgid "Next Pane"
+msgstr "Panel siguiente"
+
+msgid "Previous Pane"
+msgstr "Panel anterior"
+
+msgid "Disable Ligatures"
+msgstr "Desactivar ligaduras"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Desactiva ligaduras de fuentes de programación como -> y != en el terminal"
+
+msgid "Detach Tab to Window"
+msgstr "Separar pestaña a nueva ventana"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Volver a acoplar pestaña a la ventana principal"
+
+msgid "Search Projects"
+msgstr "Buscar proyectos"
+
+msgid "New Project"
+msgstr "Nuevo proyecto"
+
+msgid "my-project"
+msgstr "mi-proyecto"
+
+msgid "No workspace folder configured."
+msgstr "No hay ninguna carpeta de trabajo configurada."
+
+msgid "No workspace folder"
+msgstr "Sin carpeta de trabajo"
+
+msgid "Workspace Folder"
+msgstr "Carpeta de trabajo"
+
+msgid "Folder Name"
+msgstr "Nombre de la carpeta"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Hide Hidden Projects"
+msgstr "Ocultar proyectos ocultos"
+
+msgid "Show Hidden Projects"
+msgstr "Mostrar proyectos ocultos"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Unhide"
+msgstr "Mostrar"
+
+msgid "File not found yet"
+msgstr "Archivo aún no encontrado"
+
+msgid "Create from Template"
+msgstr "Crear desde plantilla"
+
+msgid "Open in Editor"
+msgstr "Abrir en el editor"
+
+msgid "Reload"
+msgstr "Recargar"
+
+msgid "Session Subtopic"
+msgstr "Subtema de la sesión"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "p. ej.: Auth, API, Refactorización…"
+
+msgid "Save"
+msgstr "Guardar"

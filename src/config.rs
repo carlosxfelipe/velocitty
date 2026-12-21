@@ -1,8 +1,12 @@
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
+
+use crate::ai::projects::default_workspace_roots;
+use crate::ai::{AgentProfile, SkillLaunchMode};
 
 pub const ZOOM_LEVELS: &[f32] = &[
     0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0,
@@ -62,6 +66,7 @@ pub struct Settings {
     pub use_system_font: bool,
     pub font_family: String,
     pub font_size: f32,
+    pub disable_ligatures: bool,
     pub line_spacing: f32,
     pub column_spacing: f32,
     pub bold_is_bright: bool,
@@ -72,6 +77,7 @@ pub struct Settings {
     pub zoom: f32,
     pub scrollbars: ScrollbarVisibility,
     pub scroll_on_keystroke: bool,
+    pub copy_on_select: bool,
     pub scroll_on_output: bool,
     pub limit_scrollback: bool,
     pub scrollback_lines: usize,
@@ -82,6 +88,20 @@ pub struct Settings {
     pub search_whole_words: bool,
     pub search_regex: bool,
     pub search_wrap: bool,
+    pub ai_enabled: bool,
+    pub ai_default_agent: AgentProfile,
+    pub ai_show_activity: bool,
+    pub ai_adopt_agent_titles: bool,
+    pub ai_skill_launch_mode: SkillLaunchMode,
+    pub ai_save_sessions: bool,
+    pub ai_sidebar_enabled: bool,
+    pub ai_sidebar_open: bool,
+    pub ai_sidebar_width: f32,
+    pub ai_only_context_folders: bool,
+    pub ai_workspace_roots: Vec<String>,
+    pub ai_project_colors: HashMap<String, String>,
+    pub ai_project_order: Vec<String>,
+    pub ai_hidden_projects: Vec<String>,
 }
 
 impl Default for Settings {
@@ -98,6 +118,7 @@ impl Default for Settings {
             use_system_font: false,
             font_family: default_monospace_family().to_string(),
             font_size: 16.0,
+            disable_ligatures: true,
             line_spacing: 1.0,
             column_spacing: 1.0,
             bold_is_bright: true,
@@ -108,6 +129,7 @@ impl Default for Settings {
             zoom: 1.0,
             scrollbars: ScrollbarVisibility::System,
             scroll_on_keystroke: true,
+            copy_on_select: true,
             scroll_on_output: false,
             limit_scrollback: false,
             scrollback_lines: 10_000,
@@ -118,6 +140,24 @@ impl Default for Settings {
             search_whole_words: false,
             search_regex: false,
             search_wrap: true,
+            ai_enabled: true,
+            ai_default_agent: AgentProfile::Claude,
+            ai_show_activity: true,
+            ai_adopt_agent_titles: true,
+            ai_skill_launch_mode: SkillLaunchMode::Draft,
+            ai_save_sessions: true,
+            ai_sidebar_enabled: false,
+            ai_sidebar_open: true,
+            ai_sidebar_width: 256.0,
+            ai_only_context_folders: false,
+            ai_workspace_roots: if cfg!(test) {
+                Vec::new()
+            } else {
+                default_workspace_roots(&home_dir())
+            },
+            ai_project_colors: HashMap::new(),
+            ai_project_order: Vec::new(),
+            ai_hidden_projects: Vec::new(),
         }
     }
 }
@@ -150,6 +190,7 @@ impl Settings {
         self.default_rows = self.default_rows.clamp(5, 200);
         self.zoom = self.zoom.clamp(0.5, 4.0);
         self.scrollback_lines = self.scrollback_lines.min(1_000_000);
+        self.ai_sidebar_width = self.ai_sidebar_width.clamp(200.0, 420.0);
     }
 
     pub fn effective_font_family(&self) -> &str {
@@ -190,13 +231,7 @@ impl Settings {
 }
 
 pub fn default_monospace_family() -> &'static str {
-    if cfg!(target_os = "macos") {
-        "Menlo"
-    } else if cfg!(target_os = "windows") {
-        "Consolas"
-    } else {
-        "Monospace"
-    }
+    crate::fonts::TERMINAL_FAMILY
 }
 
 pub fn default_font_size() -> f32 {
@@ -296,6 +331,7 @@ mod tests {
     fn defaults_disable_system_font_with_size_16() {
         let s = Settings::default();
         assert!(!s.use_system_font);
+        assert!(s.disable_ligatures);
         assert_eq!(s.font_size, 16.0);
         assert_eq!(s.effective_font_size(), 16.0);
     }

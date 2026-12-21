@@ -38,25 +38,35 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 ## Features
 
 - **GPU-Accelerated Rendering**: Powered by GPUI (`gpui` + `gpui_platform`), `alacritty_terminal`, and `portable-pty`
-- **15 Built-in Palettes** (`.palette` INI format with Light / Dark / System variants & WCAG AA contrast):
-  - `Espresso`, `Mint`, `Nord`, `Solarized`, `Catppuccin Mocha`, `Monokai`, `Afterglow`, `Morada`, `Elio`, and `01-*` themes
+- **18 Built-in Palettes** (`.palette` INI format with Light / Dark / System variants & WCAG AA contrast):
+  - `Espresso`, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, `Catppuccin Mocha`, `Dracula`, `Monokai`, `Afterglow`, `Morada`, `Elio`, `iTerm2` (`BlackProfundo iTerm`), and `01-*` themes
   - Custom `.palette` files supported from your user data directory (`velocitty/palettes/`)
 - **Tab Organization & Restoration (`F2` / `F3`)**:
   - Press `F2` (or right-click a tab) to give a tab a custom name, color swatch, startup command, or mark it as a **Startup Tab**
   - Press `F3` to view, reorder, remove, and reopen saved Custom Tabs (`tabs.json`)
 - **Tab Overview (`F4`)**: Live grid preview of all open tabs
+- **Bundled Fira Code & Ligature Control**: Bundles **Fira Code** (`Regular`, `Medium`, `SemiBold`, `Bold`, `Light`) as the default terminal font on macOS and Linux (with pixel-snapped cells on Linux), plus a **Disable Ligatures** toggle in `Preferences → Text` (enabled by default)
+- **Split Panes**: Vertical/horizontal split panes (`Cmd+D` / `Cmd+Shift+D` on macOS, `Ctrl+Shift+D` / `Ctrl+Shift+E` on Linux/Windows), draggable split dividers (double-click to reset `50/50`), directional/cyclic focus navigation, and drag-a-tab onto the terminal canvas edges to split
+- **Detach / Reattach Tab Windows**: Pop a tab (or split group) out into a clean standalone terminal window (`Cmd+Alt+N` / `Ctrl+Alt+N`) and reattach it back to the main window (`Cmd+Alt+R` / `Ctrl+Alt+R`)
 - **Session & Activity Highlighting**:
   - Tints the tab and headerbar during **SSH/remote** sessions and **root/admin** sessions
   - Subtle wash over active tabs while a command is running
   - Visual bell flash & background tab attention indicator
 - **Terminal Extras**:
   - Regex / case-sensitive / whole-word / wrap-around **Find** bar (`Cmd+F` on macOS, `Ctrl+Shift+F` on Linux/Windows)
-  - **Copy Last Output** from the context menu
-  - Clickable links (`Cmd+Click` on macOS, `Ctrl+Click` on Linux/Windows) for OSC 8 hyperlinks and URLs
+  - **Copy on Select** toggle (`Preferences → Scrolling`), plus **Copy Last Output** from the context menu
+  - Full TUI mouse reporting (`?1000h`, `?1002h` drag, `?1003h` motion, `?1005h` UTF-8, `?1006h` SGR), focus reporting (`?1004h`), and `Option+Click` / `Alt+Click` prompt cursor positioning
+  - Clickable links (`Cmd+Click` on macOS, `Ctrl+Click` on Linux/Windows) for OSC 8 hyperlinks, URLs, `file://` URIs, and existing local file paths (including `:line:col`)
   - Drag-and-drop files/folders onto the terminal (quotes paths automatically and prepends `cd ` for a folder on an empty prompt)
   - Resize & zoom HUD indicator
 - **Internationalization (`po/*.po`)**:
   - Embeds all 46 upstream translation files from `po/` and automatically detects the system locale
+- **AI & Coding Agents Integration** *(inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty))*:
+  - **Dedicated Preferences Tab (`AI & Agents`)**: Enable/disable AI features, choose your default CLI agent (`Claude`, `Copilot`, `Agy`, `OpenCode`) with live `PATH` detection, and configure every behavior below from one place
+  - **Live Agent Activity & Smart Tab Titles**: Opt-in hook integration (`velocitty agent-hook`) for **Claude Code**, **GitHub Copilot CLI**, and **Agy** — plus heuristic PTY/title fallback — showing subtle `Working`, `Waiting`, `Done`, and `Error` status indicators in tabs, the headerbar, and `F4` Overview, and optionally adopting concise task titles without overriding custom tab names
+  - **Skill Launcher (`F6` / `Cmd+Shift+S` on macOS, `Ctrl+Shift+S` on Linux/Windows)**: Discovers `SKILL.md` skills across project, shared, and global directories (`~/.agents/skills`, `~/.claude/skills`, `~/.copilot/skills`) and launches them in **Stage Draft** (waits for the agent TUI and pastes the prompt via bracketed paste without submitting) or **Run Immediately** mode, reusing an idle tab in the same directory when available
+  - **AI Session History (`Resume` & `Fork`)**: Automatically tracks AI agent sessions (`ai_sessions.json`) so you can **Resume** (`--resume` / `--continue`), **Fork** (`--fork-session` for Claude), or **Pin** recent sessions directly from `F4` Overview or the terminal context menu
+  - **Optional Projects Sidebar (`Cmd+B` on macOS, `Ctrl+Shift+B` on Linux/Windows; Quick Search `Cmd+K` / `Ctrl+Shift+K` / `F5`)**: Off by default to keep the terminal minimal; enable it in `Preferences → AI & Agents` along with your **Workspace Folders** to group open tabs and recent AI sessions by project and collapsible **subtopics**, browse nested **sub-repositories** (`harness/` & `repos/`), reorder/color/hide projects, **create new projects**, and view/scaffold `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, and `README.md` docs (with CLI flags `--workspace-root`, `--context`, `--agent`)
 
 ### Themes & Palettes
 
@@ -190,6 +200,9 @@ velocitty [OPTIONS] [-- COMMAND...]
   -e, --command COMMAND         Run COMMAND instead of the shell
       --new-window              Open a new window
       --tab                     Open in a tab
+      --workspace-root DIR      Include DIR as a workspace root for projects
+      --context PROJECT         Select/open a matching project on startup
+      --agent NAME              Override default AI agent (claude, copilot, agy, opencode)
 ```
 
 ## Keyboard Shortcuts
@@ -198,10 +211,17 @@ velocitty [OPTIONS] [-- COMMAND...]
 | ------------------------ | -------------------------------------- | ---------------------------------- |
 | New Tab                  | `Cmd+T`                                | `Ctrl+Shift+T`                     |
 | New Window               | `Cmd+N`                                | `Ctrl+Shift+N`                     |
-| Close Tab                | `Cmd+W`                                | `Ctrl+Shift+W`                     |
+| Close Pane / Tab         | `Cmd+W`                                | `Ctrl+Shift+W`                     |
+| Split Vertically         | `Cmd+D`                                | `Ctrl+Shift+D`                     |
+| Split Horizontally       | `Cmd+Shift+D`                          | `Ctrl+Shift+E`                     |
+| Focus Pane (Directional) | `Cmd+Alt+Arrows`                       | `Ctrl+Alt+Arrows`                  |
+| Next / Previous Pane     | `Cmd+]` / `Cmd+[`                      | `Ctrl+Alt+]` / `Ctrl+Alt+[`        |
 | Customize Tab            | `F2`                                   | `F2`                               |
 | View Custom Tabs         | `F3`                                   | `F3`                               |
 | View All Tabs (Overview) | `F4`                                   | `F4`                               |
+| Projects Sidebar         | `Cmd+B`                                | `Ctrl+Shift+B`                     |
+| Search Projects          | `Cmd+K` / `F5`                         | `Ctrl+Shift+K` / `F5`              |
+| Skill Launcher           | `Cmd+Shift+S` / `F6`                   | `Ctrl+Shift+S` / `F6`              |
 | Main Menu                | `F10`                                  | `F10`                              |
 | Full Screen              | `Ctrl+Cmd+F` / `F11`                   | `F11`                              |
 | Preferences              | `Cmd+,`                                | `Ctrl+,`                           |
@@ -215,13 +235,14 @@ velocitty [OPTIONS] [-- COMMAND...]
 | Next Tab                 | `Ctrl+Tab` / `Cmd+Shift+]` / `Ctrl+PageDown`       | `Ctrl+Tab` / `Ctrl+PageDown`       |
 | Last Active Tab          | `Ctrl+End`                             | `Ctrl+End`                         |
 | Move Tab Left / Right    | `Ctrl+Shift+PageUp` / `Ctrl+Shift+PageDown`        | `Ctrl+Shift+PageUp` / `Ctrl+Shift+PageDown` |
+| Detach / Reattach Tab    | `Cmd+Alt+N` / `Cmd+Alt+R`                          | `Ctrl+Alt+N` / `Ctrl+Alt+R`        |
 | Switch to Tab 1–9        | `Cmd+1..9` / `Alt+1..9`                | `Alt+1..9`                         |
 | Switch to Tab 10         | `Alt+0`                                | `Alt+0`                            |
 
 ## Known Limitations
 
 - **Live Light/Dark Switching with Running TUI Apps**:
-  - Among the built-in palettes, only `Mint`, `Nord`, and `Solarized` include both `[Light]` and `[Dark]` variants; the remaining built-in palettes are dark-only.
+  - Among the built-in palettes, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, and `iTerm2` include both `[Light]` and `[Dark]` variants; the remaining built-in palettes are dark-only.
   - Velocitty exports `COLORFGBG` at shell startup, answers `OSC 10` / `OSC 11` color queries, and repaints default foreground/background cells immediately when you switch themes. However, because `alacritty_terminal` (`0.26.0`) does not yet natively support **Mode 2031** (`CSI ? 2031 h` / `CSI ? 996 n` / `CSI ? 997 ; 1/2 n`) color-scheme change notifications, already-running TUI applications—as well as previously printed scrollback lines using explicit TrueColor RGB escapes—retain the colors chosen when they started until the app is restarted (or native Mode 2031 support lands upstream).
 
 ## License

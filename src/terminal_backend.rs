@@ -105,6 +105,7 @@ impl TerminalBackend {
         scheme: &PaletteScheme,
         command: Option<&[String]>,
         cwd: Option<&str>,
+        extra_env: &[(&str, &str)],
     ) -> Result<Self, String> {
         let cols = settings.default_columns;
         let rows = settings.default_rows;
@@ -132,6 +133,9 @@ impl TerminalBackend {
         cmd.env("PROMPT_DIRTRIM", settings.prompt_folders.to_string());
         #[cfg(target_os = "macos")]
         cmd.env("TERM_PROGRAM", "Velocitty");
+        for (k, v) in extra_env {
+            cmd.env(k, v);
+        }
 
         let child = pair
             .slave
@@ -484,7 +488,7 @@ mod tests {
 
         let palettes = crate::palette::load_all_palettes();
         let mint = palettes.iter().find(|p| p.id == "Mint").unwrap();
-        let backend = TerminalBackend::spawn(&settings, &mint.dark, Some(&cmd), None)
+        let backend = TerminalBackend::spawn(&settings, &mint.dark, Some(&cmd), None, &[])
             .expect("PTY spawn should succeed");
 
         let deadline = Instant::now() + Duration::from_secs(3);
@@ -518,7 +522,7 @@ mod tests {
                 "-c".to_string(),
                 "printf 'COLORFGBG=%s\\n' \"$COLORFGBG\"".to_string(),
             ];
-            let backend = TerminalBackend::spawn(&settings, scheme, Some(&cmd), None)
+            let backend = TerminalBackend::spawn(&settings, scheme, Some(&cmd), None, &[])
                 .expect("PTY spawn should succeed");
 
             let deadline = Instant::now() + Duration::from_secs(3);

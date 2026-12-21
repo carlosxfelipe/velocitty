@@ -517,3 +517,315 @@ msgstr "暗色样式"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "关闭窗口吗？"
+
+msgid "AI & Agents"
+msgstr "AI 与智能体"
+
+msgid "Enable AI Integration"
+msgstr "启用 AI 集成"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "在标签页中提供 Hook 环境变量和智能体状态功能"
+
+msgid "Default Agent"
+msgstr "默认智能体"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "启动 AI 操作时使用的命令行智能体"
+
+msgid "Activity & Titles"
+msgstr "活动与标题"
+
+msgid "Show Agent Activity"
+msgstr "显示智能体活动状态"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "在标签页上显示运行中、等待和已完成状态指示器"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "采用智能体标签页标题"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "使用运行中的智能体上报的简洁任务标题"
+
+msgid "Skills"
+msgstr "技能"
+
+msgid "Skill Launch Mode"
+msgstr "技能启动模式"
+
+msgid "Stage Draft"
+msgstr "准备草稿"
+
+msgid "Run Immediately"
+msgstr "立即运行"
+
+msgid "Agent Hooks"
+msgstr "智能体 Hooks"
+
+msgid "Install"
+msgstr "安装"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Update Available"
+msgstr "有可用更新"
+
+msgid "Not Installed"
+msgstr "未安装"
+
+msgid "Invalid Config"
+msgstr "配置无效"
+
+msgid "Working"
+msgstr "运行中"
+
+msgid "Waiting"
+msgstr "等待中"
+
+msgid "Done"
+msgstr "已完成"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Skill Launcher"
+msgstr "技能启动器"
+
+msgid "Filter skills…"
+msgstr "筛选技能…"
+
+msgid "Scanning skills…"
+msgstr "正在扫描技能…"
+
+msgid "No matching skills found"
+msgstr "未找到匹配的技能"
+
+msgid "Project"
+msgstr "项目"
+
+msgid "Shared"
+msgstr "共享"
+
+msgid "Global"
+msgstr "全局"
+
+msgid "Stage"
+msgstr "草稿"
+
+msgid "Run"
+msgstr "运行"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter：准备草稿 · Shift+Enter：立即运行 · Tab：切换智能体 · Esc：关闭"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter：立即运行 · Shift+Enter：准备草稿 · Tab：切换智能体 · Esc：关闭"
+
+msgid "Sessions"
+msgstr "会话"
+
+msgid "Save AI Session History"
+msgstr "保存 AI 会话历史"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "记录智能体会话，以便稍后在概览中恢复或分叉"
+
+msgid "Saved Sessions"
+msgstr "已保存会话"
+
+msgid "Recent AI Sessions"
+msgstr "最近 AI 会话"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Resume"
+msgstr "恢复"
+
+msgid "Fork"
+msgstr "分叉"
+
+msgid "Fork AI Session"
+msgstr "分叉 AI 会话"
+
+msgid "Just now"
+msgstr "刚刚"
+
+msgid "Projects Sidebar"
+msgstr "项目侧边栏"
+
+msgid "Enable Projects Sidebar"
+msgstr "启用项目侧边栏"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "显示按项目分组标签页与 AI 会话的可折叠侧边栏"
+
+msgid "Open Sidebar on Startup"
+msgstr "启动时打开侧边栏"
+
+msgid "Only Show AI Context Folders"
+msgstr "仅显示 AI 上下文文件夹"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "筛选为 *-Hub 或包含 AGENTS.md / CLAUDE.md 的目录"
+
+msgid "Workspace Folders"
+msgstr "工作区文件夹"
+
+msgid "Parent directories scanned for projects"
+msgstr "用于扫描项目的上级目录"
+
+msgid "Folder not found"
+msgstr "未找到文件夹"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Filter projects…"
+msgstr "筛选项目…"
+
+msgid "All Tabs"
+msgstr "全部标签页"
+
+msgid "Other Tabs"
+msgstr "其他标签页"
+
+msgid "No projects found"
+msgstr "未找到项目"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "请在偏好设置中配置工作区文件夹"
+
+msgid "Launch Default Agent"
+msgstr "启动默认智能体"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "选中文本时自动复制到剪贴板"
+
+msgid "Drop Left"
+msgstr "拖放至左侧"
+
+msgid "Drop Right"
+msgstr "拖放至右侧"
+
+msgid "Drop Above"
+msgstr "拖放至上方"
+
+msgid "Drop Below"
+msgstr "拖放至下方"
+
+msgid "New Split Pane"
+msgstr "新建分屏窗格"
+
+msgid "Split Tabs"
+msgstr "分屏合并标签页"
+
+msgid "panes"
+msgstr "个窗格"
+
+msgid "Split Panes"
+msgstr "分屏窗格"
+
+msgid "Split Vertically"
+msgstr "垂直分屏"
+
+msgid "Split Horizontally"
+msgstr "水平分屏"
+
+msgid "Close Active Pane / Tab"
+msgstr "关闭当前窗格 / 标签页"
+
+msgid "Focus Pane Up"
+msgstr "聚焦上方窗格"
+
+msgid "Focus Pane Down"
+msgstr "聚焦下方窗格"
+
+msgid "Focus Pane Left"
+msgstr "聚焦左侧窗格"
+
+msgid "Focus Pane Right"
+msgstr "聚焦右侧窗格"
+
+msgid "Next Pane"
+msgstr "下一个窗格"
+
+msgid "Previous Pane"
+msgstr "上一个窗格"
+
+msgid "Disable Ligatures"
+msgstr "禁用连字"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "关闭终端中编程字体的连字显示（如 -> 和 !=）"
+
+msgid "Detach Tab to Window"
+msgstr "将标签页分离到新窗口"
+
+msgid "Reattach Tab to Main Window"
+msgstr "将标签页重新附加回主窗口"
+
+msgid "Search Projects"
+msgstr "搜索项目"
+
+msgid "New Project"
+msgstr "新建项目"
+
+msgid "my-project"
+msgstr "my-project"
+
+msgid "No workspace folder configured."
+msgstr "尚未配置工作区文件夹。"
+
+msgid "No workspace folder"
+msgstr "无工作区文件夹"
+
+msgid "Workspace Folder"
+msgstr "工作区文件夹"
+
+msgid "Folder Name"
+msgstr "文件夹名称"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Create"
+msgstr "创建"
+
+msgid "Hide Hidden Projects"
+msgstr "隐藏已隐藏项目"
+
+msgid "Show Hidden Projects"
+msgstr "显示已隐藏项目"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Unhide"
+msgstr "取消隐藏"
+
+msgid "File not found yet"
+msgstr "文件尚未创建"
+
+msgid "Create from Template"
+msgstr "从模板创建"
+
+msgid "Open in Editor"
+msgstr "在编辑器中打开"
+
+msgid "Reload"
+msgstr "重新加载"
+
+msgid "Session Subtopic"
+msgstr "会话子主题"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "例如：Auth、API、重构…"
+
+msgid "Save"
+msgstr "保存"

@@ -1,26 +1,28 @@
+mod ai;
 mod app_state;
 mod assets;
 mod config;
 mod custom_tabs;
 mod dialogs;
+mod fonts;
 mod i18n;
 mod native_menu;
 mod palette;
 mod preferences;
 mod shell;
+mod split_pane;
 mod terminal_backend;
 mod terminal_view;
 mod text_input;
 mod window;
-
-use std::path::PathBuf;
 
 use gpui::{App, AppContext, Menu, MenuItem, SystemMenuType, prelude::*};
 use gpui_platform::application;
 
 use crate::app_state::{
     APP_ID, AppState, CloseTab, NewTab, NewWindow, OpenAbout, OpenPreferences, OpenShortcuts,
-    QuitApp, apply_app_appearance, register_keybindings, spawn_new_window, term_window_options,
+    OpenSkillLauncher, QuitApp, apply_app_appearance, register_keybindings, spawn_new_window,
+    term_window_options,
 };
 use crate::assets::VelocittyAssets;
 use crate::config::home_dir;
@@ -33,6 +35,22 @@ struct CliOptions {
     command: Option<Vec<String>>,
     new_window: bool,
     new_tab: bool,
+    workspace_roots: Vec<String>,
+    context: Option<String>,
+    agent: Option<String>,
+}
+
+fn resolve_cli_path(raw: &str) -> String {
+    let p = crate::ai::projects::expand_tilde(raw);
+    if p.is_absolute() {
+        p.to_string_lossy().into_owned()
+    } else {
+        std::env::current_dir()
+            .unwrap_or_else(|_| home_dir())
+            .join(p)
+            .to_string_lossy()
+            .into_owned()
+    }
 }
 
 fn parse_cli(args: &[String]) -> CliOptions {
@@ -41,6 +59,9 @@ fn parse_cli(args: &[String]) -> CliOptions {
     let mut command: Option<Vec<String>> = None;
     let mut new_window = false;
     let mut new_tab = false;
+    let mut workspace_roots: Vec<String> = Vec::new();
+    let mut context: Option<String> = None;
+    let mut agent: Option<String> = None;
 
     let mut i = 1;
     while i < args.len() {
@@ -74,6 +95,30 @@ fn parse_cli(args: &[String]) -> CliOptions {
             continue;
         } else if let Some(val) = arg.strip_prefix("--title=") {
             title = Some(val.to_string());
+        } else if (arg == "--workspace-root" || arg == "--contexts-root") && i + 1 < args.len() {
+            workspace_roots.push(resolve_cli_path(&args[i + 1]));
+            i += 2;
+            continue;
+        } else if let Some(val) = arg
+            .strip_prefix("--workspace-root=")
+            .or_else(|| arg.strip_prefix("--contexts-root="))
+        {
+            workspace_roots.push(resolve_cli_path(val));
+        } else if (arg == "--context" || arg == "--project") && i + 1 < args.len() {
+            context = Some(args[i + 1].clone());
+            i += 2;
+            continue;
+        } else if let Some(val) = arg
+            .strip_prefix("--context=")
+            .or_else(|| arg.strip_prefix("--project="))
+        {
+            context = Some(val.to_string());
+        } else if arg == "--agent" && i + 1 < args.len() {
+            agent = Some(args[i + 1].clone());
+            i += 2;
+            continue;
+        } else if let Some(val) = arg.strip_prefix("--agent=") {
+            agent = Some(val.to_string());
         } else if arg == "--new-window" {
             new_window = true;
         } else if arg == "--tab" {
@@ -82,18 +127,7 @@ fn parse_cli(args: &[String]) -> CliOptions {
         i += 1;
     }
 
-    let resolved_cwd = cwd.map(|c| {
-        let p = PathBuf::from(&c);
-        if p.is_absolute() {
-            c
-        } else {
-            std::env::current_dir()
-                .unwrap_or_else(|_| home_dir())
-                .join(p)
-                .to_string_lossy()
-                .into_owned()
-        }
-    });
+    let resolved_cwd = cwd.map(|c| resolve_cli_path(&c));
 
     CliOptions {
         cwd: resolved_cwd,
@@ -101,6 +135,9 @@ fn parse_cli(args: &[String]) -> CliOptions {
         command,
         new_window,
         new_tab,
+        workspace_roots,
+        context,
+        agent,
     }
 }
 
@@ -119,6 +156,8 @@ fn setup_app_menus(cx: &mut App) {
         Menu::new(tr("Shell")).items([
             MenuItem::action(tr("New Tab"), NewTab),
             MenuItem::action(tr("New Window"), NewWindow),
+            MenuItem::separator(),
+            MenuItem::action(tr("Skill Launcher"), OpenSkillLauncher),
             MenuItem::separator(),
             MenuItem::action(tr("Close Tab"), CloseTab),
         ]),
@@ -170,6 +209,9 @@ fn open_startup_tabs_window(cx: &mut App) -> bool {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("agent-hook") {
+        std::process::exit(ai::hooks::run_agent_hook_cli(&args));
+    }
     let cli = parse_cli(&args);
 
     let app = application().with_assets(VelocittyAssets);
@@ -188,7 +230,17 @@ fn main() {
     });
     app.run(move |cx: &mut App| {
         cx.set_app_identity(APP_ID, "Velocitty");
-        cx.set_global(AppState::new());
+        fonts::setup(cx);
+        let mut state = AppState::new();
+        state.cli_workspace_roots = cli.workspace_roots;
+        state.cli_project_query = cli.context;
+        state.cli_agent_override = cli.agent.as_deref().and_then(ai::AgentProfile::parse);
+        if !state.cli_workspace_roots.is_empty() || state.cli_project_query.is_some() {
+            state.settings.ai_enabled = true;
+            state.settings.ai_sidebar_enabled = true;
+            state.settings.ai_sidebar_open = true;
+        }
+        cx.set_global(state);
         apply_app_appearance(cx);
         let (tx, rx) = async_channel::unbounded();
         preferences::observe_system_colors(tx);

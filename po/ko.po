@@ -517,3 +517,315 @@ msgstr "어두운 스타일"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "창을 닫을까요?"
+
+msgid "AI & Agents"
+msgstr "AI 및 에이전트"
+
+msgid "Enable AI Integration"
+msgstr "AI 통합 사용"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "탭에서 훅 환경 변수 및 에이전트 상태 기능 제공"
+
+msgid "Default Agent"
+msgstr "기본 에이전트"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "AI 작업 실행 시 사용할 CLI 에이전트"
+
+msgid "Activity & Titles"
+msgstr "활동 및 제목"
+
+msgid "Show Agent Activity"
+msgstr "에이전트 활동 표시"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "탭에 작업 중, 대기 중, 완료 표시기 표시"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "에이전트 탭 제목 사용"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "실행 중인 에이전트가 보고하는 간결한 작업 제목 사용"
+
+msgid "Skills"
+msgstr "스킬"
+
+msgid "Skill Launch Mode"
+msgstr "스킬 실행 모드"
+
+msgid "Stage Draft"
+msgstr "초안 준비"
+
+msgid "Run Immediately"
+msgstr "즉시 실행"
+
+msgid "Agent Hooks"
+msgstr "에이전트 훅"
+
+msgid "Install"
+msgstr "설치"
+
+msgid "Update"
+msgstr "업데이트"
+
+msgid "Installed"
+msgstr "설치됨"
+
+msgid "Update Available"
+msgstr "업데이트 가능"
+
+msgid "Not Installed"
+msgstr "설치되지 않음"
+
+msgid "Invalid Config"
+msgstr "잘못된 설정"
+
+msgid "Working"
+msgstr "작업 중"
+
+msgid "Waiting"
+msgstr "대기 중"
+
+msgid "Done"
+msgstr "완료"
+
+msgid "Error"
+msgstr "오류"
+
+msgid "Skill Launcher"
+msgstr "스킬 런처"
+
+msgid "Filter skills…"
+msgstr "스킬 필터…"
+
+msgid "Scanning skills…"
+msgstr "스킬 검색 중…"
+
+msgid "No matching skills found"
+msgstr "일치하는 스킬을 찾을 수 없습니다"
+
+msgid "Project"
+msgstr "프로젝트"
+
+msgid "Shared"
+msgstr "공유"
+
+msgid "Global"
+msgstr "전역"
+
+msgid "Stage"
+msgstr "준비"
+
+msgid "Run"
+msgstr "실행"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: 초안 준비 · Shift+Enter: 즉시 실행 · Tab: 에이전트 전환 · Esc: 닫기"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: 즉시 실행 · Shift+Enter: 초안 준비 · Tab: 에이전트 전환 · Esc: 닫기"
+
+msgid "Sessions"
+msgstr "세션"
+
+msgid "Save AI Session History"
+msgstr "AI 세션 기록 저장"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "나중에 개요에서 재개하거나 포크할 수 있도록 에이전트 세션 저장"
+
+msgid "Saved Sessions"
+msgstr "저장된 세션"
+
+msgid "Recent AI Sessions"
+msgstr "최근 AI 세션"
+
+msgid "Clear"
+msgstr "지우기"
+
+msgid "Resume"
+msgstr "재개"
+
+msgid "Fork"
+msgstr "포크"
+
+msgid "Fork AI Session"
+msgstr "AI 세션 포크"
+
+msgid "Just now"
+msgstr "방금 전"
+
+msgid "Projects Sidebar"
+msgstr "프로젝트 사이드바"
+
+msgid "Enable Projects Sidebar"
+msgstr "프로젝트 사이드바 사용"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "프로젝트별로 탭과 AI 세션을 묶어주는 접이식 사이드바 표시"
+
+msgid "Open Sidebar on Startup"
+msgstr "시작 시 사이드바 열기"
+
+msgid "Only Show AI Context Folders"
+msgstr "AI 컨텍스트 폴더만 표시"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "*-Hub 또는 AGENTS.md / CLAUDE.md가 있는 디렉터리만 필터링"
+
+msgid "Workspace Folders"
+msgstr "작업 공간 폴더"
+
+msgid "Parent directories scanned for projects"
+msgstr "프로젝트를 검색할 상위 디렉터리"
+
+msgid "Folder not found"
+msgstr "폴더를 찾을 수 없음"
+
+msgid "Add"
+msgstr "추가"
+
+msgid "Filter projects…"
+msgstr "프로젝트 필터…"
+
+msgid "All Tabs"
+msgstr "모든 탭"
+
+msgid "Other Tabs"
+msgstr "기타 탭"
+
+msgid "No projects found"
+msgstr "프로젝트를 찾을 수 없습니다"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "환경설정에서 작업 공간 폴더를 구성하세요"
+
+msgid "Launch Default Agent"
+msgstr "기본 에이전트 실행"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "텍스트 선택 시 클립보드로 자동 복사"
+
+msgid "Drop Left"
+msgstr "왼쪽에 놓기"
+
+msgid "Drop Right"
+msgstr "오른쪽에 놓기"
+
+msgid "Drop Above"
+msgstr "위쪽에 놓기"
+
+msgid "Drop Below"
+msgstr "아래쪽에 놓기"
+
+msgid "New Split Pane"
+msgstr "새 분할 창"
+
+msgid "Split Tabs"
+msgstr "탭 분할"
+
+msgid "panes"
+msgstr "개 창"
+
+msgid "Split Panes"
+msgstr "분할 창"
+
+msgid "Split Vertically"
+msgstr "수직 분할"
+
+msgid "Split Horizontally"
+msgstr "수평 분할"
+
+msgid "Close Active Pane / Tab"
+msgstr "현재 창 / 탭 닫기"
+
+msgid "Focus Pane Up"
+msgstr "위쪽 창으로 이동"
+
+msgid "Focus Pane Down"
+msgstr "아래쪽 창으로 이동"
+
+msgid "Focus Pane Left"
+msgstr "왼쪽 창으로 이동"
+
+msgid "Focus Pane Right"
+msgstr "오른쪽 창으로 이동"
+
+msgid "Next Pane"
+msgstr "다음 창"
+
+msgid "Previous Pane"
+msgstr "이전 창"
+
+msgid "Disable Ligatures"
+msgstr "합자 비활성화"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "터미널에서 -> 및 != 같은 프로그래밍 글꼴 합자 비활성화"
+
+msgid "Detach Tab to Window"
+msgstr "탭을 새 창으로 분리"
+
+msgid "Reattach Tab to Main Window"
+msgstr "탭을 기본 창에 다시 연결"
+
+msgid "Search Projects"
+msgstr "프로젝트 검색"
+
+msgid "New Project"
+msgstr "새 프로젝트"
+
+msgid "my-project"
+msgstr "my-project"
+
+msgid "No workspace folder configured."
+msgstr "작업 공간 폴더가 구성되지 않았습니다."
+
+msgid "No workspace folder"
+msgstr "작업 공간 폴더 없음"
+
+msgid "Workspace Folder"
+msgstr "작업 공간 폴더"
+
+msgid "Folder Name"
+msgstr "폴더 이름"
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Create"
+msgstr "만들기"
+
+msgid "Hide Hidden Projects"
+msgstr "숨긴 프로젝트 가리기"
+
+msgid "Show Hidden Projects"
+msgstr "숨긴 프로젝트 표시"
+
+msgid "Hide"
+msgstr "숨기기"
+
+msgid "Unhide"
+msgstr "숨기기 해제"
+
+msgid "File not found yet"
+msgstr "파일이 아직 없습니다"
+
+msgid "Create from Template"
+msgstr "템플릿에서 만들기"
+
+msgid "Open in Editor"
+msgstr "편집기에서 열기"
+
+msgid "Reload"
+msgstr "새로고침"
+
+msgid "Session Subtopic"
+msgstr "세션 하위 주제"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "예: Auth, API, 리팩터링…"
+
+msgid "Save"
+msgstr "저장"

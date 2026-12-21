@@ -22,7 +22,7 @@ msgstr ""
 #: velocitty/tab.py:391 velocitty/window.py:49 velocitty/window.py:68
 #: velocitty/window.py:128 velocitty/window.py:175
 msgid "Terminal"
-msgstr ""
+msgstr "Terminal"
 
 #: data/org.x.velocitty.desktop.in:3
 msgid "Terminal Emulator"
@@ -39,20 +39,20 @@ msgstr ""
 #: data/org.x.velocitty.desktop.in:18 velocitty/shortcuts.py:15
 #: velocitty/tab.py:495 velocitty/window.py:95
 msgid "New Window"
-msgstr ""
+msgstr "Neues Fenster"
 
 #: data/org.x.velocitty.desktop.in:22 velocitty/shortcuts.py:14
 #: velocitty/tab.py:494 velocitty/window.py:70 velocitty/window.py:94
 msgid "New Tab"
-msgstr ""
+msgstr "Neuer Tab"
 
 #: velocitty/customize.py:24
 msgid "Name"
-msgstr ""
+msgstr "Name"
 
 #: velocitty/customize.py:29
 msgid "Command to run"
-msgstr ""
+msgstr "Auszuführender Befehl"
 
 #: velocitty/customize.py:36
 msgid "No Color"
@@ -60,24 +60,24 @@ msgstr ""
 
 #: velocitty/customize.py:49 velocitty/custom_tabs_page.py:87
 msgid "Startup Tab"
-msgstr ""
+msgstr "Start-Tab"
 
 #: velocitty/customize.py:50 velocitty/custom_tabs_page.py:85
 msgid "Opens when the terminal launches"
-msgstr ""
+msgstr "Öffnet beim Start des Terminals"
 
 #: velocitty/custom_tabs_page.py:19 velocitty/window.py:73
 msgid "Custom Tabs"
-msgstr ""
+msgstr "Benutzerdefinierte Tabs"
 
 #: velocitty/custom_tabs_page.py:30
 msgid "Open"
-msgstr ""
+msgstr "Öffnen"
 
 #: velocitty/custom_tabs_page.py:32 velocitty/custom_tabs_page.py:131
 #: velocitty/shortcuts.py:29 velocitty/tab.py:503
 msgid "Select All"
-msgstr ""
+msgstr "Alles auswählen"
 
 #: velocitty/custom_tabs_page.py:78
 msgid "Already open"
@@ -85,101 +85,101 @@ msgstr ""
 
 #: velocitty/custom_tabs_page.py:90
 msgid "Remove"
-msgstr ""
+msgstr "Entfernen"
 
 #: velocitty/custom_tabs_page.py:131
 msgid "Select None"
-msgstr ""
+msgstr "Nichts auswählen"
 
 #: velocitty/preferences.py:75 velocitty/preferences.py:85
 #: velocitty/shortcuts.py:22 velocitty/window.py:98
 msgid "Preferences"
-msgstr ""
+msgstr "Einstellungen"
 
 #: velocitty/preferences.py:101
 msgid "Appearance"
-msgstr ""
+msgstr "Erscheinungsbild"
 
 #: velocitty/preferences.py:103
 msgid "Palette"
-msgstr ""
+msgstr "Palette"
 
 #: velocitty/preferences.py:107
 msgid "Text"
-msgstr ""
+msgstr "Text"
 
 #: velocitty/preferences.py:109
 msgid "Line Spacing"
-msgstr ""
+msgstr "Zeilenabstand"
 
 #: velocitty/preferences.py:110
 msgid "Column Spacing"
-msgstr ""
+msgstr "Spaltenabstand"
 
 #: velocitty/preferences.py:111
 msgid "Bright Colors for Bold"
-msgstr ""
+msgstr "Helle Farben für Fett"
 
 #: velocitty/preferences.py:116
 msgid "Windows and Tabs"
-msgstr ""
+msgstr "Fenster und Tabs"
 
 #: velocitty/preferences.py:117
 msgid "Windows"
-msgstr ""
+msgstr "Fenster"
 
 #: velocitty/preferences.py:118
 msgid "Columns"
-msgstr ""
+msgstr "Spalten"
 
 #: velocitty/preferences.py:119
 msgid "Rows"
-msgstr ""
+msgstr "Zeilen"
 
 #: velocitty/preferences.py:120
 msgid "New Terminal Opens"
-msgstr ""
+msgstr "Neues Terminal öffnet"
 
 #: velocitty/preferences.py:121
 msgid "In a Tab"
-msgstr ""
+msgstr "In einem Tab"
 
 #: velocitty/preferences.py:121
 msgid "In a Window"
-msgstr ""
+msgstr "In einem Fenster"
 
 #: velocitty/preferences.py:122 velocitty/preferences.py:128
 #: velocitty/preferences.py:171
 msgid "Shorten Paths"
-msgstr ""
+msgstr "Pfade kürzen"
 
 #: velocitty/preferences.py:123 velocitty/preferences.py:129
 #: velocitty/preferences.py:172
 msgid "Don't Shorten"
-msgstr ""
+msgstr "Nicht kürzen"
 
 #: velocitty/preferences.py:123 velocitty/preferences.py:129
 #: velocitty/preferences.py:172
 msgid "Last Folder"
-msgstr ""
+msgstr "Letzter Ordner"
 
 #: velocitty/preferences.py:123 velocitty/preferences.py:129
 #: velocitty/preferences.py:172
 msgid "Last Two Folders"
-msgstr ""
+msgstr "Letzte zwei Ordner"
 
 #: velocitty/preferences.py:124 velocitty/preferences.py:130
 #: velocitty/preferences.py:173
 msgid "Last Three Folders"
-msgstr ""
+msgstr "Letzte drei Ordner"
 
 #: velocitty/preferences.py:127 velocitty/shortcuts.py:36
 msgid "Tabs"
-msgstr ""
+msgstr "Tabs"
 
 #: velocitty/preferences.py:131
 msgid "Highlight Running Commands"
-msgstr ""
+msgstr "Laufende Befehle hervorheben"
 
 #: velocitty/preferences.py:132
 msgid "Color the tab and the headerbar while a command is running"
@@ -187,7 +187,7 @@ msgstr ""
 
 #: velocitty/preferences.py:133
 msgid "Highlight Remote and Admin Sessions"
-msgstr ""
+msgstr "Remote- und Admin-Sitzungen hervorheben"
 
 #: velocitty/preferences.py:134
 msgid "Color the tab and the headerbar for remote and admin sessions"
@@ -195,100 +195,100 @@ msgstr ""
 
 #: velocitty/preferences.py:135
 msgid "Visual Bell"
-msgstr ""
+msgstr "Visuelle Glocke"
 
 #: velocitty/preferences.py:136
 msgid "Flash the headerbar when a program rings the bell"
-msgstr ""
+msgstr "Titelleiste aufblinken lassen, wenn ein Programm die Glocke auslöst"
 
 #: velocitty/preferences.py:140 velocitty/preferences.py:141
 msgid "Scrolling"
-msgstr ""
+msgstr "Bildlauf"
 
 #: velocitty/preferences.py:142
 msgid "Scrollbars"
-msgstr ""
+msgstr "Bildlaufleisten"
 
 #: velocitty/preferences.py:143
 msgid "Use System Scrollbars"
-msgstr ""
+msgstr "System-Bildlaufleisten verwenden"
 
 #: velocitty/preferences.py:143
 msgid "Always Visible"
-msgstr ""
+msgstr "Immer sichtbar"
 
 #: velocitty/preferences.py:143
 msgid "Hidden"
-msgstr ""
+msgstr "Ausgeblendet"
 
 #: velocitty/preferences.py:144
 msgid "Scroll to the bottom when you press a key"
-msgstr ""
+msgstr "Bei Tastendruck nach unten scrollen"
 
 #: velocitty/preferences.py:145
 msgid "Scroll to the bottom when new output is printed"
-msgstr ""
+msgstr "Bei neuer Ausgabe nach unten scrollen"
 
 #: velocitty/preferences.py:146
 msgid "Limit the number of printed lines"
-msgstr ""
+msgstr "Anzahl der ausgegebenen Zeilen begrenzen"
 
 #: velocitty/preferences.py:148
 msgid "Lines"
-msgstr ""
+msgstr "Zeilen"
 
 #: velocitty/preferences.py:153 velocitty/preferences.py:154
 #: velocitty/preferences.py:159
 msgid "Shell"
-msgstr ""
+msgstr "Shell"
 
 #: velocitty/preferences.py:155
 msgid "System Default"
-msgstr ""
+msgstr "Systemstandard"
 
 #: velocitty/preferences.py:161
 msgid "Startup Command"
-msgstr ""
+msgstr "Startbefehl"
 
 #: velocitty/preferences.py:162
 msgid "Command to run at start"
-msgstr ""
+msgstr "Befehl beim Start"
 
 #: velocitty/preferences.py:166
 msgid "Prompt"
-msgstr ""
+msgstr "Eingabeaufforderung"
 
 #: velocitty/preferences.py:167
 msgid "Cursor Shape"
-msgstr ""
+msgstr "Cursorform"
 
 #: velocitty/preferences.py:168
 msgid "Block"
-msgstr ""
+msgstr "Block"
 
 #: velocitty/preferences.py:168
 msgid "I-Beam"
-msgstr ""
+msgstr "Strich (I-Beam)"
 
 #: velocitty/preferences.py:168
 msgid "Underline"
-msgstr ""
+msgstr "Unterstrich"
 
 #: velocitty/preferences.py:169
 msgid "Cursor Blinking"
-msgstr ""
+msgstr "Cursorblinken"
 
 #: velocitty/preferences.py:170
 msgid "Follow System"
-msgstr ""
+msgstr "System folgen"
 
 #: velocitty/preferences.py:170
 msgid "Enabled"
-msgstr ""
+msgstr "Aktiviert"
 
 #: velocitty/preferences.py:170
 msgid "Disabled"
-msgstr ""
+msgstr "Deaktiviert"
 
 #: velocitty/preferences.py:174
 msgid "Only in new tabs"
@@ -296,11 +296,11 @@ msgstr ""
 
 #: velocitty/preferences.py:182
 msgid "Use System _Font"
-msgstr ""
+msgstr "_Systemschriftart verwenden"
 
 #: velocitty/preferences.py:195
 msgid "Font"
-msgstr ""
+msgstr "Schriftart"
 
 #: velocitty/preferences.py:202
 msgid "Select Font"
@@ -308,7 +308,7 @@ msgstr ""
 
 #: velocitty/searchbar.py:26
 msgid "Search"
-msgstr ""
+msgstr "Suchen"
 
 #: velocitty/searchbar.py:27
 msgid "Previous Match"
@@ -344,51 +344,51 @@ msgstr ""
 
 #: velocitty/shortcuts.py:13
 msgid "General"
-msgstr ""
+msgstr "Allgemein"
 
 #: velocitty/shortcuts.py:16
 msgid "Close Tab"
-msgstr ""
+msgstr "Tab schließen"
 
 #: velocitty/shortcuts.py:17
 msgid "Customize Tab"
-msgstr ""
+msgstr "Tab anpassen"
 
 #: velocitty/shortcuts.py:18
 msgid "View Custom Tabs"
-msgstr ""
+msgstr "Benutzerdefinierte Tabs anzeigen"
 
 #: velocitty/shortcuts.py:19
 msgid "View All Tabs"
-msgstr ""
+msgstr "Alle Tabs anzeigen"
 
 #: velocitty/shortcuts.py:20
 msgid "Main Menu"
-msgstr ""
+msgstr "Hauptmenü"
 
 #: velocitty/shortcuts.py:21
 msgid "Full Screen"
-msgstr ""
+msgstr "Vollbild"
 
 #: velocitty/shortcuts.py:23 velocitty/shortcuts.py:60 velocitty/window.py:99
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "Tastenkombinationen"
 
 #: velocitty/shortcuts.py:24
 msgid "Quit"
-msgstr ""
+msgstr "Beenden"
 
 #: velocitty/shortcuts.py:27 velocitty/tab.py:498
 msgid "Copy"
-msgstr ""
+msgstr "Kopieren"
 
 #: velocitty/shortcuts.py:28 velocitty/tab.py:500
 msgid "Paste"
-msgstr ""
+msgstr "Einfügen"
 
 #: velocitty/shortcuts.py:30
 msgid "Find"
-msgstr ""
+msgstr "Suchen"
 
 #: velocitty/shortcuts.py:31
 msgid "Context Menu"
@@ -396,87 +396,87 @@ msgstr ""
 
 #: velocitty/shortcuts.py:32 velocitty/window.py:432
 msgid "Zoom In"
-msgstr ""
+msgstr "Vergrößern"
 
 #: velocitty/shortcuts.py:33 velocitty/window.py:430
 msgid "Zoom Out"
-msgstr ""
+msgstr "Verkleinern"
 
 #: velocitty/shortcuts.py:34 velocitty/window.py:434
 msgid "Reset Zoom"
-msgstr ""
+msgstr "Zoom zurücksetzen"
 
 #: velocitty/shortcuts.py:37
 msgid "Previous Tab"
-msgstr ""
+msgstr "Vorheriger Tab"
 
 #: velocitty/shortcuts.py:38
 msgid "Next Tab"
-msgstr ""
+msgstr "Nächster Tab"
 
 #: velocitty/shortcuts.py:39
 msgid "Last Active Tab"
-msgstr ""
+msgstr "Zuletzt aktiver Tab"
 
 #: velocitty/shortcuts.py:40
 msgid "Move Tab Left"
-msgstr ""
+msgstr "Tab nach links verschieben"
 
 #: velocitty/shortcuts.py:41
 msgid "Move Tab Right"
-msgstr ""
+msgstr "Tab nach rechts verschieben"
 
 #: velocitty/shortcuts.py:42
 msgid "Switch to Tab 1"
-msgstr ""
+msgstr "Zu Tab 1 wechseln"
 
 #: velocitty/shortcuts.py:43
 msgid "Switch to Tab 2"
-msgstr ""
+msgstr "Zu Tab 2 wechseln"
 
 #: velocitty/shortcuts.py:44
 msgid "Switch to Tab 3"
-msgstr ""
+msgstr "Zu Tab 3 wechseln"
 
 #: velocitty/shortcuts.py:45
 msgid "Switch to Tab 4"
-msgstr ""
+msgstr "Zu Tab 4 wechseln"
 
 #: velocitty/shortcuts.py:46
 msgid "Switch to Tab 5"
-msgstr ""
+msgstr "Zu Tab 5 wechseln"
 
 #: velocitty/shortcuts.py:47
 msgid "Switch to Tab 6"
-msgstr ""
+msgstr "Zu Tab 6 wechseln"
 
 #: velocitty/shortcuts.py:48
 msgid "Switch to Tab 7"
-msgstr ""
+msgstr "Zu Tab 7 wechseln"
 
 #: velocitty/shortcuts.py:49
 msgid "Switch to Tab 8"
-msgstr ""
+msgstr "Zu Tab 8 wechseln"
 
 #: velocitty/shortcuts.py:50
 msgid "Switch to Tab 9"
-msgstr ""
+msgstr "Zu Tab 9 wechseln"
 
 #: velocitty/shortcuts.py:51
 msgid "Switch to Tab 10"
-msgstr ""
+msgstr "Zu Tab 10 wechseln"
 
 #: velocitty/tab.py:491
 msgid "Open Link"
-msgstr ""
+msgstr "Link öffnen"
 
 #: velocitty/tab.py:499
 msgid "Copy Last Output"
-msgstr ""
+msgstr "Letzte Ausgabe kopieren"
 
 #: velocitty/tab.py:504
 msgid "Find…"
-msgstr ""
+msgstr "Suchen…"
 
 #: velocitty/window.py:79
 msgid "Leave Full Screen"
@@ -484,36 +484,348 @@ msgstr ""
 
 #: velocitty/window.py:100
 msgid "About"
-msgstr ""
+msgstr "Über"
 
 #: velocitty/window.py:244
 msgid "Close Tab?"
-msgstr ""
+msgstr "Tab schließen?"
 
 #: velocitty/window.py:258
 msgid "Some processes are still running."
-msgstr ""
+msgstr "Einige Prozesse laufen noch."
 
 #: velocitty/window.py:259
 msgid "_Cancel"
-msgstr ""
+msgstr "_Abbrechen"
 
 #: velocitty/window.py:260
 msgid "_Close"
-msgstr ""
+msgstr "_Schließen"
 
 #: velocitty/window.py:404
 msgid "Follow System Style"
-msgstr ""
+msgstr "Systemstil folgen"
 
 #: velocitty/window.py:405
 msgid "Light Style"
-msgstr ""
+msgstr "Heller Stil"
 
 #: velocitty/window.py:406
 msgid "Dark Style"
-msgstr ""
+msgstr "Dunkler Stil"
 
 #: velocitty/window.py:610
 msgid "Close Window?"
-msgstr ""
+msgstr "Fenster schließen?"
+
+msgid "AI & Agents"
+msgstr "KI & Agenten"
+
+msgid "Enable AI Integration"
+msgstr "KI-Integration aktivieren"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Hook-Umgebungsvariablen und Agentenstatus-Funktionen in Tabs bereitstellen"
+
+msgid "Default Agent"
+msgstr "Standard-Agent"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI-Agent zum Starten von KI-Aktionen"
+
+msgid "Activity & Titles"
+msgstr "Aktivität & Titel"
+
+msgid "Show Agent Activity"
+msgstr "Agentenaktivität anzeigen"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Arbeits-, Warte- und Fertig-Indikatoren auf Tabs anzeigen"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Agententitel für Tabs übernehmen"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Kurze Aufgabentitel laufender Agenten als Tab-Titel verwenden"
+
+msgid "Skills"
+msgstr "Skills"
+
+msgid "Skill Launch Mode"
+msgstr "Skill-Startmodus"
+
+msgid "Stage Draft"
+msgstr "Entwurf vorbereiten"
+
+msgid "Run Immediately"
+msgstr "Sofort ausführen"
+
+msgid "Agent Hooks"
+msgstr "Agenten-Hooks"
+
+msgid "Install"
+msgstr "Installieren"
+
+msgid "Update"
+msgstr "Aktualisieren"
+
+msgid "Installed"
+msgstr "Installiert"
+
+msgid "Update Available"
+msgstr "Update verfügbar"
+
+msgid "Not Installed"
+msgstr "Nicht installiert"
+
+msgid "Invalid Config"
+msgstr "Ungültige Konfiguration"
+
+msgid "Working"
+msgstr "Arbeitet"
+
+msgid "Waiting"
+msgstr "Wartet"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Skill Launcher"
+msgstr "Skill-Starter"
+
+msgid "Filter skills…"
+msgstr "Skills filtern…"
+
+msgid "Scanning skills…"
+msgstr "Skills werden gesucht…"
+
+msgid "No matching skills found"
+msgstr "Keine passenden Skills gefunden"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Shared"
+msgstr "Geteilt"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Vorbereiten"
+
+msgid "Run"
+msgstr "Ausführen"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Eingabe: Entwurf · Umschalt+Eingabe: sofort ausführen · Tab: Agent wechseln · Esc: schließen"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Eingabe: sofort ausführen · Umschalt+Eingabe: Entwurf · Tab: Agent wechseln · Esc: schließen"
+
+msgid "Sessions"
+msgstr "Sitzungen"
+
+msgid "Save AI Session History"
+msgstr "KI-Sitzungsverlauf speichern"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Agentensitzungen merken, um sie in der Übersicht fortzusetzen oder zu forken"
+
+msgid "Saved Sessions"
+msgstr "Gespeicherte Sitzungen"
+
+msgid "Recent AI Sessions"
+msgstr "Letzte KI-Sitzungen"
+
+msgid "Clear"
+msgstr "Leeren"
+
+msgid "Resume"
+msgstr "Fortsetzen"
+
+msgid "Fork"
+msgstr "Forken"
+
+msgid "Fork AI Session"
+msgstr "KI-Sitzung forken"
+
+msgid "Just now"
+msgstr "Gerade eben"
+
+msgid "Projects Sidebar"
+msgstr "Projekt-Seitenleiste"
+
+msgid "Enable Projects Sidebar"
+msgstr "Projekt-Seitenleiste aktivieren"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Einklappbare Seitenleiste anzeigen, die Tabs und KI-Sitzungen nach Projekt gruppiert"
+
+msgid "Open Sidebar on Startup"
+msgstr "Seitenleiste beim Start öffnen"
+
+msgid "Only Show AI Context Folders"
+msgstr "Nur KI-Kontextordner anzeigen"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Ordner auf *-Hub oder Verzeichnisse mit AGENTS.md / CLAUDE.md filtern"
+
+msgid "Workspace Folders"
+msgstr "Arbeitsbereichsordner"
+
+msgid "Parent directories scanned for projects"
+msgstr "Übergeordnete Verzeichnisse, die nach Projekten durchsucht werden"
+
+msgid "Folder not found"
+msgstr "Ordner nicht gefunden"
+
+msgid "Add"
+msgstr "Hinzufügen"
+
+msgid "Filter projects…"
+msgstr "Projekte filtern…"
+
+msgid "All Tabs"
+msgstr "Alle Tabs"
+
+msgid "Other Tabs"
+msgstr "Andere Tabs"
+
+msgid "No projects found"
+msgstr "Keine Projekte gefunden"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Arbeitsbereichsordner in den Einstellungen konfigurieren"
+
+msgid "Launch Default Agent"
+msgstr "Standard-Agent starten"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Text beim Auswählen in die Zwischenablage kopieren"
+
+msgid "Drop Left"
+msgstr "Links ablegen"
+
+msgid "Drop Right"
+msgstr "Rechts ablegen"
+
+msgid "Drop Above"
+msgstr "Oben ablegen"
+
+msgid "Drop Below"
+msgstr "Unten ablegen"
+
+msgid "New Split Pane"
+msgstr "Neuer geteilter Bereich"
+
+msgid "Split Tabs"
+msgstr "Tabs teilen"
+
+msgid "panes"
+msgstr "Bereiche"
+
+msgid "Split Panes"
+msgstr "Geteilte Bereiche"
+
+msgid "Split Vertically"
+msgstr "Vertikal teilen"
+
+msgid "Split Horizontally"
+msgstr "Horizontal teilen"
+
+msgid "Close Active Pane / Tab"
+msgstr "Aktiven Bereich / Tab schließen"
+
+msgid "Focus Pane Up"
+msgstr "Bereich oben fokussieren"
+
+msgid "Focus Pane Down"
+msgstr "Bereich unten fokussieren"
+
+msgid "Focus Pane Left"
+msgstr "Bereich links fokussieren"
+
+msgid "Focus Pane Right"
+msgstr "Bereich rechts fokussieren"
+
+msgid "Next Pane"
+msgstr "Nächster Bereich"
+
+msgid "Previous Pane"
+msgstr "Vorheriger Bereich"
+
+msgid "Disable Ligatures"
+msgstr "Ligaturen deaktivieren"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Programmier-Ligaturen wie -> und != im Terminal deaktivieren"
+
+msgid "Detach Tab to Window"
+msgstr "Tab in eigenes Fenster lösen"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Tab wieder an Hauptfenster anheften"
+
+msgid "Search Projects"
+msgstr "Projekte suchen"
+
+msgid "New Project"
+msgstr "Neues Projekt"
+
+msgid "my-project"
+msgstr "mein-projekt"
+
+msgid "No workspace folder configured."
+msgstr "Kein Arbeitsbereichsordner konfiguriert."
+
+msgid "No workspace folder"
+msgstr "Kein Arbeitsbereichsordner"
+
+msgid "Workspace Folder"
+msgstr "Arbeitsbereichsordner"
+
+msgid "Folder Name"
+msgstr "Ordnername"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "Hide Hidden Projects"
+msgstr "Ausgeblendete Projekte verbergen"
+
+msgid "Show Hidden Projects"
+msgstr "Ausgeblendete Projekte anzeigen"
+
+msgid "Hide"
+msgstr "Ausblenden"
+
+msgid "Unhide"
+msgstr "Einblenden"
+
+msgid "File not found yet"
+msgstr "Datei noch nicht vorhanden"
+
+msgid "Create from Template"
+msgstr "Aus Vorlage erstellen"
+
+msgid "Open in Editor"
+msgstr "Im Editor öffnen"
+
+msgid "Reload"
+msgstr "Neu laden"
+
+msgid "Session Subtopic"
+msgstr "Sitzungs-Unterthema"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "z. B. Auth, API, Refactoring…"
+
+msgid "Save"
+msgstr "Speichern"

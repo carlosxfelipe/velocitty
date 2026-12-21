@@ -7,13 +7,15 @@ use gpui::{
 
 use crate::app_state::{AppState, sp};
 use crate::i18n::tr;
+use crate::palette::{CustomColor, PaletteScheme};
 use crate::shell::SessionKind;
+use crate::terminal_view::AgentActivity;
 
 use super::{TermWindow, ViewMode};
 
 #[derive(Clone)]
-struct DraggedTab {
-    index: usize,
+pub(super) struct DraggedTab {
+    pub(super) index: usize,
 }
 
 struct DragTabPreview {
@@ -299,13 +301,23 @@ pub(crate) fn render_resize_handles(tiling: Tiling) -> Vec<AnyElement> {
     handles
 }
 
+pub(super) fn activity_color(scheme: &PaletteScheme, activity: AgentActivity) -> Option<Hsla> {
+    match activity {
+        AgentActivity::Working => Some(scheme.custom_color(CustomColor::Blue).0.to_hsla()),
+        AgentActivity::Waiting => Some(scheme.custom_color(CustomColor::Yellow).0.to_hsla()),
+        AgentActivity::Done => Some(scheme.custom_color(CustomColor::Green).0.to_hsla()),
+        AgentActivity::Error => Some(scheme.custom_color(CustomColor::Red).0.to_hsla()),
+        AgentActivity::Idle => None,
+    }
+}
+
 impl TermWindow {
     pub(super) fn render_headerbar(
         &self,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        let active_tab = self.current_tab().map(|t| t.read(cx));
+        let active_tab = self.active_focused_pane(cx).map(|t| t.read(cx));
         let (base_bg, base_fg) = if self.view_mode == ViewMode::Terminal {
             active_tab
                 .and_then(|t| t.accent_color())
@@ -337,7 +349,24 @@ impl TermWindow {
         } else {
             None
         };
+        let activity_badge = if self.view_mode == ViewMode::Terminal {
+            active_tab.and_then(|t| {
+                let activity = t.displayed_activity();
+                let color = activity_color(&self.scheme, activity)?;
+                let key = activity.label_key()?;
+                Some((color, tr(key)))
+            })
+        } else {
+            None
+        };
 
+        let (show_sidebar_toggle, sidebar_open) = {
+            let s = &cx.global::<AppState>().settings;
+            (
+                s.ai_enabled && s.ai_sidebar_enabled,
+                self.projects_sidebar.open,
+            )
+        };
         let has_custom_tabs = !cx.global::<AppState>().custom_tabs.entries.is_empty();
         let is_mac = cfg!(target_os = "macos");
         let hdr_btn_size = sp(if is_mac { 32.0 } else { 30.0 });
@@ -506,6 +535,15 @@ impl TermWindow {
                             },
                         )),
                     )
+                    .when(show_sidebar_toggle, |d| {
+                        d.child(
+                            icon_btn("hdr-projects-sidebar", "icons/sidebar.svg")
+                                .when(sidebar_open, |b| b.bg(header_fg.opacity(0.18)))
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.toggle_projects_sidebar(window, cx);
+                                })),
+                        )
+                    })
                     .when(has_custom_tabs, |d| {
                         d.child(
                             icon_btn("hdr-custom-tabs", "icons/bookmarks.svg")
@@ -547,6 +585,26 @@ impl TermWindow {
                                 .font_weight(gpui::FontWeight::BOLD)
                                 .text_color(header_fg)
                                 .child(badge),
+                        )
+                    })
+                    .when_some(activity_badge, |d, (dot_col, label)| {
+                        d.child(
+                            div()
+                                .px_1p5()
+                                .py_0p5()
+                                .rounded_full()
+                                .bg(header_fg.opacity(0.12))
+                                .flex()
+                                .items_center()
+                                .gap_1()
+                                .child(div().w(sp(6.0)).h(sp(6.0)).rounded_full().bg(dot_col))
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .font_weight(gpui::FontWeight::MEDIUM)
+                                        .text_color(header_fg)
+                                        .child(label),
+                                ),
                         )
                     }),
             )
@@ -674,11 +732,24 @@ impl TermWindow {
                 let tab = entity.read(cx);
                 let tab_id = tab.id;
                 let active = idx == self.active_index;
-                let title: SharedString = tab.title.clone().into();
+                let panes = self.all_panes_for_tab(entity, cx);
+                let pane_count = panes.len();
+                let title_text = if active {
+                    self.active_focused_pane(cx)
+                        .map(|p| p.read(cx).title.clone())
+                        .unwrap_or_else(|| tab.title.clone())
+                } else {
+                    tab.title.clone()
+                };
+                let title: SharedString = title_text.clone().into();
                 let startup = tab.startup;
-                let attention = tab.needs_attention;
+                let activity_dot =
+                    activity_color(&self.scheme, self.tab_aggregated_activity(entity, cx));
+                let attention = panes.iter().any(|p| p.read(cx).needs_attention);
+                let status_dot =
+                    activity_dot.or_else(|| attention.then(|| self.scheme.remote.to_hsla()));
                 let accent = tab.accent_color().map(|(bg, _)| bg.to_hsla());
-                let running = tab.is_running_highlighted();
+                let running = panes.iter().any(|p| p.read(cx).is_running_highlighted());
                 let drag_info = DraggedTab { index: idx };
 
                 div()
@@ -747,13 +818,14 @@ impl TermWindow {
                             .justify_center()
                             .gap_1p5()
                             .overflow_hidden()
-                            .when(attention, |d| {
+                            .when_some(status_dot, |d, dot_col| {
                                 d.child(
                                     div()
                                         .w(sp(6.0))
                                         .h(sp(6.0))
                                         .rounded_full()
-                                        .bg(self.scheme.remote.to_hsla()),
+                                        .flex_shrink_0()
+                                        .bg(dot_col),
                                 )
                             })
                             .child(
@@ -770,8 +842,21 @@ impl TermWindow {
                                         gpui::FontWeight::NORMAL
                                     })
                                     .truncate()
-                                    .child(tab.title.clone()),
-                            ),
+                                    .child(title_text),
+                            )
+                            .when(pane_count > 1, |d| {
+                                d.child(
+                                    div()
+                                        .px_1()
+                                        .rounded_sm()
+                                        .bg(tf.opacity(0.14))
+                                        .text_size(sp(10.0))
+                                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                                        .text_color(tf.opacity(0.85))
+                                        .flex_shrink_0()
+                                        .child(format!("{pane_count}")),
+                                )
+                            }),
                     )
                     .child(
                         div()

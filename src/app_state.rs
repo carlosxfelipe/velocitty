@@ -3,6 +3,7 @@ use gpui::{
     WindowOptions, actions, prelude::*, px, size,
 };
 
+use crate::ai::sessions::AiSessionsStore;
 use crate::config::Settings;
 use crate::custom_tabs::CustomTabsStore;
 use crate::i18n::tr;
@@ -15,9 +16,22 @@ actions!(
         NewTab,
         NewWindow,
         CloseTab,
+        DetachTabToWindow,
+        ReattachTabToMainWindow,
+        SplitVertical,
+        SplitHorizontal,
+        FocusPaneUp,
+        FocusPaneDown,
+        FocusPaneLeft,
+        FocusPaneRight,
+        FocusNextPane,
+        FocusPrevPane,
         CustomizeTab,
         ToggleCustomTabs,
         ToggleOverview,
+        ToggleProjectsSidebar,
+        FocusProjectsSearch,
+        OpenSkillLauncher,
         ToggleMainMenu,
         ToggleFullscreen,
         OpenPreferences,
@@ -62,12 +76,16 @@ pub struct AppState {
     pub settings: Settings,
     pub palettes: Vec<Palette>,
     pub custom_tabs: CustomTabsStore,
+    pub ai_sessions: AiSessionsStore,
     pub windows: Vec<WeakEntity<TermWindow>>,
     pub preferences_window: Option<gpui::WindowHandle<crate::preferences::PreferencesWindow>>,
     pub about_window: Option<gpui::WindowHandle<crate::dialogs::AboutWindow>>,
     pub next_tab_id: u64,
     pub next_window_id: u64,
     pub launched: bool,
+    pub cli_workspace_roots: Vec<String>,
+    pub cli_project_query: Option<String>,
+    pub cli_agent_override: Option<crate::ai::AgentProfile>,
 }
 
 impl Global for AppState {}
@@ -78,13 +96,32 @@ impl AppState {
             settings: Settings::load(),
             palettes: load_all_palettes(),
             custom_tabs: CustomTabsStore::load(),
+            ai_sessions: AiSessionsStore::load(),
             windows: Vec::new(),
             preferences_window: None,
             about_window: None,
             next_tab_id: 1,
             next_window_id: 1,
             launched: false,
+            cli_workspace_roots: Vec::new(),
+            cli_project_query: None,
+            cli_agent_override: None,
         }
+    }
+
+    pub fn effective_ai_agent(&self) -> crate::ai::AgentProfile {
+        self.cli_agent_override
+            .unwrap_or(self.settings.ai_default_agent)
+    }
+
+    pub fn effective_workspace_roots(&self) -> Vec<String> {
+        let mut out = self.cli_workspace_roots.clone();
+        for root in &self.settings.ai_workspace_roots {
+            if !out.contains(root) {
+                out.push(root.clone());
+            }
+        }
+        out
     }
 
     pub fn alloc_tab_id(&mut self) -> u64 {
@@ -271,6 +308,26 @@ pub fn notify_all_windows_custom_tabs(cx: &mut App) {
     });
 }
 
+pub fn notify_all_windows_ai_sessions(cx: &mut App) {
+    cx.defer(|cx| {
+        let (weak_windows, prefs) = {
+            let state = cx.global_mut::<AppState>();
+            state.prune_windows();
+            (state.windows.clone(), state.preferences_window)
+        };
+        for weak in weak_windows {
+            let _ = weak.update(cx, |_, cx| {
+                cx.notify();
+            });
+        }
+        if let Some(prefs) = prefs {
+            let _ = prefs.update(cx, |_, _, cx| {
+                cx.notify();
+            });
+        }
+    });
+}
+
 pub fn activate_and_deminiaturize(window: &mut gpui::Window) {
     #[cfg(target_os = "macos")]
     {
@@ -347,6 +404,10 @@ fn open_preferences_with_tab(
 
 pub fn open_preferences_window(cx: &mut App) {
     open_preferences_with_tab(crate::preferences::PrefsTab::Appearance, false, cx);
+}
+
+pub fn open_ai_preferences_window(cx: &mut App) {
+    open_preferences_with_tab(crate::preferences::PrefsTab::Ai, true, cx);
 }
 
 pub fn open_shortcuts_window(cx: &mut App) {
@@ -437,6 +498,80 @@ pub fn spawn_new_window(
     .detach_and_log_err(cx);
 }
 
+pub fn spawn_detached_tty_window(
+    tab: gpui::Entity<crate::terminal_view::TermTab>,
+    split_state: Option<
+        crate::split_pane::TabSplitState<gpui::Entity<crate::terminal_view::TermTab>>,
+    >,
+    cx: &mut App,
+) {
+    let (cols, rows, win_id) = {
+        let state = cx.global_mut::<AppState>();
+        (
+            state.settings.default_columns,
+            state.settings.default_rows,
+            state.alloc_window_id(),
+        )
+    };
+    let options = term_window_options(cols, rows, cx);
+
+    cx.open_window(options, move |window, cx| {
+        apply_window_text_scale(window, cx);
+        let entity = cx.new(|cx| {
+            let mut win = TermWindow::new_tty_only(win_id, window, cx);
+            win.attach_detached_tab(tab, split_state, window, cx);
+            win
+        });
+        cx.global_mut::<AppState>().windows.push(entity.downgrade());
+        entity
+    })
+    .detach_and_log_err(cx);
+}
+
+pub fn reattach_tab_to_main_window(
+    primary: gpui::Entity<crate::terminal_view::TermTab>,
+    split_state: Option<
+        crate::split_pane::TabSplitState<gpui::Entity<crate::terminal_view::TermTab>>,
+    >,
+    cx: &mut App,
+) {
+    let main_handle = cx.windows().into_iter().find_map(|h| {
+        let wh = h.downcast::<TermWindow>()?;
+        let is_main = wh.read(cx).ok().is_some_and(|w| !w.is_tty_only());
+        is_main.then_some(wh)
+    });
+    if let Some(main_wh) = main_handle {
+        let _ = main_wh.update(cx, |win, window, cx| {
+            win.attach_detached_tab(primary, split_state, window, cx);
+            activate_and_deminiaturize(window);
+        });
+        cx.activate(true);
+        return;
+    }
+
+    let (cols, rows, win_id) = {
+        let state = cx.global_mut::<AppState>();
+        (
+            state.settings.default_columns,
+            state.settings.default_rows,
+            state.alloc_window_id(),
+        )
+    };
+    let options = term_window_options(cols, rows, cx);
+    cx.open_window(options, move |window, cx| {
+        apply_window_text_scale(window, cx);
+        let entity = cx.new(|cx| {
+            let mut win = TermWindow::new(win_id, window, cx);
+            win.attach_detached_tab(primary, split_state, window, cx);
+            win
+        });
+        cx.global_mut::<AppState>().windows.push(entity.downgrade());
+        entity
+    })
+    .detach_and_log_err(cx);
+    cx.activate(true);
+}
+
 pub fn register_keybindings(cx: &mut App) {
     #[cfg(target_os = "macos")]
     let bindings = vec![
@@ -460,6 +595,21 @@ pub fn register_keybindings(cx: &mut App) {
         KeyBinding::new("f2", CustomizeTab, None),
         KeyBinding::new("f3", ToggleCustomTabs, None),
         KeyBinding::new("f4", ToggleOverview, None),
+        KeyBinding::new("f5", FocusProjectsSearch, None),
+        KeyBinding::new("f6", OpenSkillLauncher, None),
+        KeyBinding::new("cmd-b", ToggleProjectsSidebar, None),
+        KeyBinding::new("cmd-k", FocusProjectsSearch, None),
+        KeyBinding::new("cmd-shift-s", OpenSkillLauncher, None),
+        KeyBinding::new("cmd-d", SplitVertical, None),
+        KeyBinding::new("cmd-shift-d", SplitHorizontal, None),
+        KeyBinding::new("cmd-alt-up", FocusPaneUp, None),
+        KeyBinding::new("cmd-alt-down", FocusPaneDown, None),
+        KeyBinding::new("cmd-alt-left", FocusPaneLeft, None),
+        KeyBinding::new("cmd-alt-right", FocusPaneRight, None),
+        KeyBinding::new("cmd-]", FocusNextPane, None),
+        KeyBinding::new("cmd-[", FocusPrevPane, None),
+        KeyBinding::new("cmd-alt-n", DetachTabToWindow, None),
+        KeyBinding::new("cmd-alt-r", ReattachTabToMainWindow, None),
         KeyBinding::new("f10", ToggleMainMenu, None),
         KeyBinding::new("ctrl-tab", NextTab, None),
         KeyBinding::new("ctrl-shift-tab", PrevTab, None),
@@ -511,6 +661,21 @@ pub fn register_keybindings(cx: &mut App) {
         KeyBinding::new("f2", CustomizeTab, None),
         KeyBinding::new("f3", ToggleCustomTabs, None),
         KeyBinding::new("f4", ToggleOverview, None),
+        KeyBinding::new("f5", FocusProjectsSearch, None),
+        KeyBinding::new("f6", OpenSkillLauncher, None),
+        KeyBinding::new("ctrl-shift-b", ToggleProjectsSidebar, None),
+        KeyBinding::new("ctrl-shift-k", FocusProjectsSearch, None),
+        KeyBinding::new("ctrl-shift-s", OpenSkillLauncher, None),
+        KeyBinding::new("ctrl-shift-d", SplitVertical, None),
+        KeyBinding::new("ctrl-shift-e", SplitHorizontal, None),
+        KeyBinding::new("ctrl-alt-up", FocusPaneUp, None),
+        KeyBinding::new("ctrl-alt-down", FocusPaneDown, None),
+        KeyBinding::new("ctrl-alt-left", FocusPaneLeft, None),
+        KeyBinding::new("ctrl-alt-right", FocusPaneRight, None),
+        KeyBinding::new("ctrl-alt-]", FocusNextPane, None),
+        KeyBinding::new("ctrl-alt-[", FocusPrevPane, None),
+        KeyBinding::new("ctrl-alt-n", DetachTabToWindow, None),
+        KeyBinding::new("ctrl-alt-r", ReattachTabToMainWindow, None),
         KeyBinding::new("f10", ToggleMainMenu, None),
         KeyBinding::new("ctrl-tab", NextTab, None),
         KeyBinding::new("ctrl-shift-tab", PrevTab, None),

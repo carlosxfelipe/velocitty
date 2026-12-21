@@ -517,3 +517,315 @@ msgstr "深色樣式"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "是否關閉視窗？"
+
+msgid "AI & Agents"
+msgstr "AI 與代理"
+
+msgid "Enable AI Integration"
+msgstr "啟用 AI 整合"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "在分頁中提供 Hook 環境變數與代理狀態功能"
+
+msgid "Default Agent"
+msgstr "預設代理"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "啟動 AI 動作時使用的命令列代理"
+
+msgid "Activity & Titles"
+msgstr "活動與標題"
+
+msgid "Show Agent Activity"
+msgstr "顯示代理活動狀態"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "在分頁上顯示執行中、等待與已完成狀態指示"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "採用代理分頁標題"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "使用執行中代理回報的簡潔任務標題"
+
+msgid "Skills"
+msgstr "技能"
+
+msgid "Skill Launch Mode"
+msgstr "技能啟動模式"
+
+msgid "Stage Draft"
+msgstr "準備草稿"
+
+msgid "Run Immediately"
+msgstr "立即執行"
+
+msgid "Agent Hooks"
+msgstr "代理 Hooks"
+
+msgid "Install"
+msgstr "安裝"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Installed"
+msgstr "已安裝"
+
+msgid "Update Available"
+msgstr "有可用更新"
+
+msgid "Not Installed"
+msgstr "未安裝"
+
+msgid "Invalid Config"
+msgstr "設定無效"
+
+msgid "Working"
+msgstr "執行中"
+
+msgid "Waiting"
+msgstr "等待中"
+
+msgid "Done"
+msgstr "已完成"
+
+msgid "Error"
+msgstr "錯誤"
+
+msgid "Skill Launcher"
+msgstr "技能啟動器"
+
+msgid "Filter skills…"
+msgstr "篩選技能…"
+
+msgid "Scanning skills…"
+msgstr "正在掃描技能…"
+
+msgid "No matching skills found"
+msgstr "找不到符合的技能"
+
+msgid "Project"
+msgstr "專案"
+
+msgid "Shared"
+msgstr "共用"
+
+msgid "Global"
+msgstr "全域"
+
+msgid "Stage"
+msgstr "草稿"
+
+msgid "Run"
+msgstr "執行"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter：準備草稿 · Shift+Enter：立即執行 · Tab：切換代理 · Esc：關閉"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter：立即執行 · Shift+Enter：準備草稿 · Tab：切換代理 · Esc：關閉"
+
+msgid "Sessions"
+msgstr "工作階段"
+
+msgid "Save AI Session History"
+msgstr "儲存 AI 工作階段記錄"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "記錄代理工作階段，以便稍後在概覽中恢復或分岔"
+
+msgid "Saved Sessions"
+msgstr "已儲存的工作階段"
+
+msgid "Recent AI Sessions"
+msgstr "最近的 AI 工作階段"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Resume"
+msgstr "恢復"
+
+msgid "Fork"
+msgstr "分岔"
+
+msgid "Fork AI Session"
+msgstr "分岔 AI 工作階段"
+
+msgid "Just now"
+msgstr "剛剛"
+
+msgid "Projects Sidebar"
+msgstr "專案側邊欄"
+
+msgid "Enable Projects Sidebar"
+msgstr "啟用專案側邊欄"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "顯示依專案分組分頁與 AI 工作階段的可收合側邊欄"
+
+msgid "Open Sidebar on Startup"
+msgstr "啟動時開啟側邊欄"
+
+msgid "Only Show AI Context Folders"
+msgstr "僅顯示 AI 上下文資料夾"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "篩選為 *-Hub 或包含 AGENTS.md / CLAUDE.md 的目錄"
+
+msgid "Workspace Folders"
+msgstr "工作區資料夾"
+
+msgid "Parent directories scanned for projects"
+msgstr "用於掃描專案的上層目錄"
+
+msgid "Folder not found"
+msgstr "找不到資料夾"
+
+msgid "Add"
+msgstr "新增"
+
+msgid "Filter projects…"
+msgstr "篩選專案…"
+
+msgid "All Tabs"
+msgstr "所有分頁"
+
+msgid "Other Tabs"
+msgstr "其他分頁"
+
+msgid "No projects found"
+msgstr "找不到專案"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "請在偏好設定中設定工作區資料夾"
+
+msgid "Launch Default Agent"
+msgstr "啟動預設代理"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "選取文字時自動複製到剪貼簿"
+
+msgid "Drop Left"
+msgstr "放至左側"
+
+msgid "Drop Right"
+msgstr "放至右側"
+
+msgid "Drop Above"
+msgstr "放至上方"
+
+msgid "Drop Below"
+msgstr "放至下方"
+
+msgid "New Split Pane"
+msgstr "新增分割窗格"
+
+msgid "Split Tabs"
+msgstr "分割合併分頁"
+
+msgid "panes"
+msgstr "個窗格"
+
+msgid "Split Panes"
+msgstr "分割窗格"
+
+msgid "Split Vertically"
+msgstr "垂直分割"
+
+msgid "Split Horizontally"
+msgstr "水平分割"
+
+msgid "Close Active Pane / Tab"
+msgstr "關閉目前窗格 / 分頁"
+
+msgid "Focus Pane Up"
+msgstr "聚焦上方窗格"
+
+msgid "Focus Pane Down"
+msgstr "聚焦下方窗格"
+
+msgid "Focus Pane Left"
+msgstr "聚焦左側窗格"
+
+msgid "Focus Pane Right"
+msgstr "聚焦右側窗格"
+
+msgid "Next Pane"
+msgstr "下一個窗格"
+
+msgid "Previous Pane"
+msgstr "上一個窗格"
+
+msgid "Disable Ligatures"
+msgstr "停用連字"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "停用終端機中程式設計字型的連字顯示（例如 -> 與 !=）"
+
+msgid "Detach Tab to Window"
+msgstr "將分頁分離至新視窗"
+
+msgid "Reattach Tab to Main Window"
+msgstr "將分頁重新附加回主視窗"
+
+msgid "Search Projects"
+msgstr "搜尋專案"
+
+msgid "New Project"
+msgstr "新增專案"
+
+msgid "my-project"
+msgstr "my-project"
+
+msgid "No workspace folder configured."
+msgstr "尚未設定工作區資料夾。"
+
+msgid "No workspace folder"
+msgstr "無工作區資料夾"
+
+msgid "Workspace Folder"
+msgstr "工作區資料夾"
+
+msgid "Folder Name"
+msgstr "資料夾名稱"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Create"
+msgstr "建立"
+
+msgid "Hide Hidden Projects"
+msgstr "隱藏已隱藏專案"
+
+msgid "Show Hidden Projects"
+msgstr "顯示已隱藏專案"
+
+msgid "Hide"
+msgstr "隱藏"
+
+msgid "Unhide"
+msgstr "取消隱藏"
+
+msgid "File not found yet"
+msgstr "檔案尚未建立"
+
+msgid "Create from Template"
+msgstr "從範本建立"
+
+msgid "Open in Editor"
+msgstr "在編輯器中開啟"
+
+msgid "Reload"
+msgstr "重新載入"
+
+msgid "Session Subtopic"
+msgstr "工作階段子主題"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "例如：Auth、API、重構…"
+
+msgid "Save"
+msgstr "儲存"
