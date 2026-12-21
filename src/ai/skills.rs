@@ -259,6 +259,11 @@ pub fn build_skill_launch_spec(
     agent: AgentProfile,
     mode: SkillLaunchMode,
 ) -> SkillLaunchSpec {
+    let mode = if agent.accepts_initial_prompt() {
+        mode
+    } else {
+        SkillLaunchMode::Draft
+    };
     let prompt = match mode {
         SkillLaunchMode::Draft => format!(
             "Use the skill {} ({}): ",
@@ -281,6 +286,7 @@ pub fn build_skill_launch_spec(
                 AgentProfile::Copilot => format!("copilot -i {quoted_prompt}"),
                 AgentProfile::Agy => format!("agy -i {quoted_prompt}"),
                 AgentProfile::OpenCode => format!("opencode --prompt {quoted_prompt}"),
+                AgentProfile::Kli => unreachable!("Kli prompts are always staged"),
             };
             (cmd, None)
         }
@@ -402,5 +408,12 @@ mod tests {
         );
         assert!(immediate.command.starts_with("copilot -i "));
         assert!(immediate.draft.is_none());
+
+        // `kli "prompt"` would answer and exit, so Kli gets a draft in both modes.
+        for mode in [SkillLaunchMode::Draft, SkillLaunchMode::Immediate] {
+            let kli = build_skill_launch_spec(cwd, &skill, AgentProfile::Kli, mode);
+            assert_eq!(kli.command, "kli");
+            assert!(kli.draft.as_deref().unwrap().ends_with(": "));
+        }
     }
 }

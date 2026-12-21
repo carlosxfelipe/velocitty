@@ -625,6 +625,9 @@ msgstr "実行"
 msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
 msgstr "Enter: 下書き · Shift+Enter: 即時実行 · Tab: エージェント切替 · Esc: 閉じる"
 
+msgid "Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: 下書き · Tab: エージェント切替 · Esc: 閉じる"
+
 msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
 msgstr "Enter: 即時実行 · Shift+Enter: 下書き · Tab: エージェント切替 · Esc: 閉じる"
 

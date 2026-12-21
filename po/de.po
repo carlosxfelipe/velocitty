@@ -623,6 +623,9 @@ msgstr "Ausführen"
 msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
 msgstr "Eingabe: Entwurf · Umschalt+Eingabe: sofort ausführen · Tab: Agent wechseln · Esc: schließen"
 
+msgid "Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Eingabe: Entwurf · Tab: Agent wechseln · Esc: schließen"
+
 msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
 msgstr "Eingabe: sofort ausführen · Umschalt+Eingabe: Entwurf · Tab: Agent wechseln · Esc: schließen"
 

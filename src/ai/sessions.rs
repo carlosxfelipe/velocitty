@@ -102,6 +102,8 @@ pub fn build_resume_command(
         }
         (AgentProfile::Copilot, None) => "copilot --continue".to_string(),
         (AgentProfile::OpenCode, _) => "opencode --continue".to_string(),
+        // Kli cannot reopen a past conversation yet: start a new one in the same folder.
+        (AgentProfile::Kli, _) => "kli".to_string(),
     }
 }
 
@@ -310,6 +312,10 @@ mod tests {
         assert_eq!(
             build_resume_command(AgentProfile::OpenCode, None, false),
             "opencode --continue"
+        );
+        assert_eq!(
+            build_resume_command(AgentProfile::Kli, Some("20261221-193254-0256"), false),
+            "kli"
         );
         assert!(supports_fork(AgentProfile::Claude));
         assert!(!supports_fork(AgentProfile::Copilot));

@@ -629,6 +629,9 @@ msgstr "Exécuter"
 msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
 msgstr "Entrée : brouillon · Maj+Entrée : exécuter · Tab : changer d’agent · Échap : fermer"
 
+msgid "Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Entrée : brouillon · Tab : changer d’agent · Échap : fermer"
+
 msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
 msgstr "Entrée : exécuter · Maj+Entrée : brouillon · Tab : changer d’agent · Échap : fermer"
 

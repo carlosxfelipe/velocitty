@@ -317,7 +317,9 @@ impl TermWindow {
             SkillLaunchMode::Draft => tr("Stage"),
             SkillLaunchMode::Immediate => tr("Run"),
         };
+        let can_run = launcher.agent.accepts_initial_prompt();
         let hint_line = match default_mode {
+            _ if !can_run => tr("Enter: stage draft · Tab: switch agent · Esc: close"),
             SkillLaunchMode::Draft => tr(
                 "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close",
             ),
@@ -550,29 +552,31 @@ impl TermWindow {
                                                     )
                                                 }),
                                         )
-                                        .child(
-                                            div()
-                                                .id(SharedString::from(format!(
-                                                    "launcher-skill-alt-{idx}"
-                                                )))
-                                                .px_2()
-                                                .py_1()
-                                                .rounded_md()
-                                                .cursor_pointer()
-                                                .bg(fg.opacity(0.08))
-                                                .hover(|s| s.bg(accent.opacity(0.32)))
-                                                .text_xs()
-                                                .text_color(fg)
-                                                .child(alt_btn_label)
-                                                .on_click(cx.listener(
-                                                    move |this, _, window, cx| {
-                                                        cx.stop_propagation();
-                                                        this.launch_skill(
-                                                            &s_alt, alt_mode, window, cx,
-                                                        );
-                                                    },
-                                                )),
-                                        )
+                                        .when(can_run, |d| {
+                                            d.child(
+                                                div()
+                                                    .id(SharedString::from(format!(
+                                                        "launcher-skill-alt-{idx}"
+                                                    )))
+                                                    .px_2()
+                                                    .py_1()
+                                                    .rounded_md()
+                                                    .cursor_pointer()
+                                                    .bg(fg.opacity(0.08))
+                                                    .hover(|s| s.bg(accent.opacity(0.32)))
+                                                    .text_xs()
+                                                    .text_color(fg)
+                                                    .child(alt_btn_label)
+                                                    .on_click(cx.listener(
+                                                        move |this, _, window, cx| {
+                                                            cx.stop_propagation();
+                                                            this.launch_skill(
+                                                                &s_alt, alt_mode, window, cx,
+                                                            );
+                                                        },
+                                                    )),
+                                            )
+                                        })
                                 }))
                             }),
                     ),

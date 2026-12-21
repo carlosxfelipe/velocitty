@@ -630,6 +630,9 @@ msgstr "Executar"
 msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
 msgstr "Enter: preparar rascunho · Shift+Enter: executar já · Tab: mudar agente · Esc: fechar"
 
+msgid "Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: preparar rascunho · Tab: mudar agente · Esc: fechar"
+
 msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
 msgstr "Enter: executar já · Shift+Enter: preparar rascunho · Tab: mudar agente · Esc: fechar"
 

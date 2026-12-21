@@ -623,6 +623,9 @@ msgstr "运行"
 msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
 msgstr "Enter：准备草稿 · Shift+Enter：立即运行 · Tab：切换智能体 · Esc：关闭"
 
+msgid "Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter：准备草稿 · Tab：切换智能体 · Esc：关闭"
+
 msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
 msgstr "Enter：立即运行 · Shift+Enter：准备草稿 · Tab：切换智能体 · Esc：关闭"
 

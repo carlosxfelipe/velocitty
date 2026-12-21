@@ -196,6 +196,7 @@ pub(crate) fn extract_ai_osc_title(raw: &str, cwd: &str) -> Option<String> {
             | "copilot"
             | "github copilot"
             | "opencode"
+            | "kli"
             | "node"
             | "python"
             | "python3"
@@ -621,6 +622,25 @@ impl TermTab {
         .detach();
     }
 
+    /// Whether the launched agent is on screen and can take a pasted draft.
+    fn agent_tui_ready(&self) -> bool {
+        let mode = self.backend.mode();
+        if !mode.contains(TermMode::BRACKETED_PASTE) {
+            return false;
+        }
+        if mode.contains(TermMode::ALT_SCREEN) {
+            return true;
+        }
+        // Shells turn on bracketed paste too, so an inline TUI also has to be the
+        // foreground process, or the draft would land on the shell prompt.
+        self.agent_profile.is_some_and(|agent| {
+            agent.draws_inline()
+                && AgentProfile::from_command_line(
+                    &classify_pty(self.backend.pty_fd, self.backend.shell_pid).command_line,
+                ) == Some(agent)
+        })
+    }
+
     fn poll_pending_draft(&mut self, cx: &mut Context<Self>) -> bool {
         if self.pending_draft.is_none() || self.closing || self.shell_exited {
             self.clear_pending_draft();
@@ -636,8 +656,7 @@ impl TermTab {
             self.clear_pending_draft();
             return false;
         }
-        let mode = self.backend.mode();
-        if mode.contains(TermMode::ALT_SCREEN | TermMode::BRACKETED_PASTE) {
+        if self.agent_tui_ready() {
             let now = Instant::now();
             let ready_at = *self.draft_tui_ready_at.get_or_insert(now);
             let ready_elapsed = now.saturating_duration_since(ready_at);
@@ -925,12 +944,7 @@ impl TermTab {
             } else if self.pending_draft.is_some() {
                 let now = Instant::now();
                 self.last_draft_wakeup_at = Some(now);
-                if self.draft_tui_ready_at.is_none()
-                    && self
-                        .backend
-                        .mode()
-                        .contains(TermMode::ALT_SCREEN | TermMode::BRACKETED_PASTE)
-                {
+                if self.draft_tui_ready_at.is_none() && self.agent_tui_ready() {
                     self.draft_tui_ready_at = Some(now);
                 }
             }
@@ -964,13 +978,7 @@ impl TermTab {
             && self.agent_profile.is_none()
             && next_state.kind == SessionKind::Active
         {
-            let cmd_token = next_state
-                .command_line
-                .split_whitespace()
-                .next()
-                .and_then(|s| s.rsplit('/').next())
-                .unwrap_or_default();
-            if let Some(profile) = AgentProfile::parse(cmd_token) {
+            if let Some(profile) = AgentProfile::from_command_line(&next_state.command_line) {
                 self.agent_profile = Some(profile);
             }
         }
@@ -3118,6 +3126,7 @@ mod tests {
             Some("Refactor parser".to_string())
         );
         assert_eq!(extract_ai_osc_title("claude", "/home/dev/app"), None);
+        assert_eq!(extract_ai_osc_title("kli", "/home/dev/app"), None);
         assert_eq!(extract_ai_osc_title("~/app", "/home/dev/app"), None);
         assert_eq!(extract_ai_osc_title("app", "/home/dev/app"), None);
     }

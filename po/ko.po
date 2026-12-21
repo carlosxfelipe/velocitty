@@ -623,6 +623,9 @@ msgstr "실행"
 msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
 msgstr "Enter: 초안 준비 · Shift+Enter: 즉시 실행 · Tab: 에이전트 전환 · Esc: 닫기"
 
+msgid "Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: 초안 준비 · Tab: 에이전트 전환 · Esc: 닫기"
+
 msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
 msgstr "Enter: 즉시 실행 · Shift+Enter: 초안 준비 · Tab: 에이전트 전환 · Esc: 닫기"
 

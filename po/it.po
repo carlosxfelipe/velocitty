@@ -628,6 +628,9 @@ msgstr "Esegui"
 msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
 msgstr "Invio: prepara bozza · Maiusc+Invio: esegui subito · Tab: cambia agente · Esc: chiudi"
 
+msgid "Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Invio: prepara bozza · Tab: cambia agente · Esc: chiudi"
+
 msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
 msgstr "Invio: esegui subito · Maiusc+Invio: prepara bozza · Tab: cambia agente · Esc: chiudi"
 

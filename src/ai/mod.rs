@@ -16,10 +16,17 @@ pub enum AgentProfile {
     Copilot,
     Agy,
     OpenCode,
+    Kli,
 }
 
 impl AgentProfile {
-    pub const ALL: [Self; 4] = [Self::Claude, Self::Copilot, Self::Agy, Self::OpenCode];
+    pub const ALL: [Self; 5] = [
+        Self::Claude,
+        Self::Copilot,
+        Self::Agy,
+        Self::OpenCode,
+        Self::Kli,
+    ];
 
     pub fn parse(raw: &str) -> Option<Self> {
         match raw.trim().to_ascii_lowercase().as_str() {
@@ -27,8 +34,15 @@ impl AgentProfile {
             "copilot" => Some(Self::Copilot),
             "agy" => Some(Self::Agy),
             "opencode" => Some(Self::OpenCode),
+            "kli" => Some(Self::Kli),
             _ => None,
         }
+    }
+
+    /// The agent a foreground process belongs to, from its command line.
+    pub fn from_command_line(command_line: &str) -> Option<Self> {
+        let program = command_line.split_whitespace().next()?;
+        Self::parse(program.rsplit('/').next()?)
     }
 
     pub fn command_name(self) -> &'static str {
@@ -37,6 +51,7 @@ impl AgentProfile {
             Self::Copilot => "copilot",
             Self::Agy => "agy",
             Self::OpenCode => "opencode",
+            Self::Kli => "kli",
         }
     }
 
@@ -45,7 +60,8 @@ impl AgentProfile {
             Self::Claude => Self::Copilot,
             Self::Copilot => Self::Agy,
             Self::Agy => Self::OpenCode,
-            Self::OpenCode => Self::Claude,
+            Self::OpenCode => Self::Kli,
+            Self::Kli => Self::Claude,
         }
     }
 
@@ -55,7 +71,19 @@ impl AgentProfile {
             Self::Copilot => "Copilot",
             Self::Agy => "Agy",
             Self::OpenCode => "OpenCode",
+            Self::Kli => "Kli",
         }
+    }
+
+    /// Whether the CLI can open an interactive session with a first prompt.
+    /// `kli "prompt"` answers and exits, so its prompts are always staged.
+    pub fn accepts_initial_prompt(self) -> bool {
+        !matches!(self, Self::Kli)
+    }
+
+    /// Whether the TUI draws in the main screen instead of the alternate one.
+    pub fn draws_inline(self) -> bool {
+        matches!(self, Self::Kli)
     }
 }
 
@@ -73,6 +101,7 @@ pub struct AvailableAgents {
     pub copilot: bool,
     pub agy: bool,
     pub opencode: bool,
+    pub kli: bool,
 }
 
 impl AvailableAgents {
@@ -82,6 +111,7 @@ impl AvailableAgents {
             AgentProfile::Copilot => self.copilot,
             AgentProfile::Agy => self.agy,
             AgentProfile::OpenCode => self.opencode,
+            AgentProfile::Kli => self.kli,
         }
     }
 }
@@ -121,6 +151,7 @@ pub fn detect_available_agents(home: &Path, path_env: Option<&str>) -> Available
         copilot: command_exists("copilot", &dirs),
         agy: command_exists("agy", &dirs),
         opencode: command_exists("opencode", &dirs),
+        kli: command_exists("kli", &dirs),
     }
 }
 
@@ -140,7 +171,27 @@ mod tests {
             AgentProfile::parse("opencode"),
             Some(AgentProfile::OpenCode)
         );
+        assert_eq!(AgentProfile::parse("kli"), Some(AgentProfile::Kli));
         assert_eq!(AgentProfile::parse("unknown"), None);
+    }
+
+    #[test]
+    fn next_cycles_through_every_agent() {
+        let mut agent = AgentProfile::ALL[0];
+        for expected in AgentProfile::ALL.into_iter().cycle().skip(1).take(5) {
+            agent = agent.next();
+            assert_eq!(agent, expected);
+        }
+    }
+
+    #[test]
+    fn from_command_line_reads_the_program_name() {
+        assert_eq!(
+            AgentProfile::from_command_line("/Users/me/.local/bin/kli --stack review"),
+            Some(AgentProfile::Kli)
+        );
+        assert_eq!(AgentProfile::from_command_line("vim kli"), None);
+        assert_eq!(AgentProfile::from_command_line(""), None);
     }
 
     #[test]
@@ -152,7 +203,7 @@ mod tests {
         ));
         let bin_dir = dir.join(".local/bin");
         fs::create_dir_all(&bin_dir).unwrap();
-        for name in ["claude", "copilot"] {
+        for name in ["claude", "copilot", "kli"] {
             let p = bin_dir.join(name);
             fs::write(&p, "#!/bin/sh\n").unwrap();
             #[cfg(unix)]
@@ -165,6 +216,7 @@ mod tests {
         let avail = detect_available_agents(&dir, Some(""));
         assert!(avail.is_available(AgentProfile::Claude));
         assert!(avail.is_available(AgentProfile::Copilot));
+        assert!(avail.is_available(AgentProfile::Kli));
         assert!(!avail.is_available(AgentProfile::Agy));
         assert!(!avail.is_available(AgentProfile::OpenCode));
 
