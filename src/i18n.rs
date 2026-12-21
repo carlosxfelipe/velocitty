@@ -293,4 +293,41 @@ mod tests {
         }
         assert!(translated_count > 10);
     }
+
+    #[test]
+    fn english_fallback_and_new_translations_exist_across_major_locales() {
+        assert!(find_po_for_locale("en_US.UTF-8").is_none());
+        assert!(find_po_for_locale("en.UTF-8").is_none());
+        assert_eq!(strip_mnemonic_static("Use System _Font"), "Use System Font");
+
+        for locale in [
+            "pt_BR.UTF-8",
+            "pt_PT.UTF-8",
+            "fr_FR.UTF-8",
+            "it_IT.UTF-8",
+            "de_DE.UTF-8",
+            "es_ES.UTF-8",
+            "zh_CN.UTF-8",
+            "zh_TW.UTF-8",
+            "ja_JP.UTF-8",
+            "ko_KR.UTF-8",
+        ] {
+            let content = find_po_for_locale(locale).expect("locale po should exist");
+            let parsed = parse_po(content);
+            for key in [
+                "AI & Agents",
+                "Skill Launcher",
+                "Split Panes",
+                "Disable Ligatures",
+                "Detach Tab to Window",
+                "Search Projects",
+                "Session Subtopic",
+            ] {
+                assert!(
+                    parsed.get(key).is_some_and(|v| !v.is_empty()),
+                    "missing key {key:?} in {locale}"
+                );
+            }
+        }
+    }
 }

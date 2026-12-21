@@ -519,3 +519,315 @@ msgstr "ダーク"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "ウィンドウを閉じますか？"
+
+msgid "AI & Agents"
+msgstr "AI とエージェント"
+
+msgid "Enable AI Integration"
+msgstr "AI 連携を有効にする"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "タブでフック環境変数とエージェント状態機能を利用可能にする"
+
+msgid "Default Agent"
+msgstr "デフォルトエージェント"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "AI アクション起動時に使用する CLI エージェント"
+
+msgid "Activity & Titles"
+msgstr "アクティビティとタイトル"
+
+msgid "Show Agent Activity"
+msgstr "エージェントのアクティビティを表示"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "タブに実行中・待機中・完了インジケーターを表示"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "エージェントのタブタイトルを使用"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "実行中のエージェントが報告する簡潔なタスクタイトルを使用"
+
+msgid "Skills"
+msgstr "スキル"
+
+msgid "Skill Launch Mode"
+msgstr "スキル起動モード"
+
+msgid "Stage Draft"
+msgstr "下書きを準備"
+
+msgid "Run Immediately"
+msgstr "今すぐ実行"
+
+msgid "Agent Hooks"
+msgstr "エージェントフック"
+
+msgid "Install"
+msgstr "インストール"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Installed"
+msgstr "インストール済み"
+
+msgid "Update Available"
+msgstr "アップデートあり"
+
+msgid "Not Installed"
+msgstr "未インストール"
+
+msgid "Invalid Config"
+msgstr "設定が無効です"
+
+msgid "Working"
+msgstr "実行中"
+
+msgid "Waiting"
+msgstr "待機中"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "Error"
+msgstr "エラー"
+
+msgid "Skill Launcher"
+msgstr "スキルランチャー"
+
+msgid "Filter skills…"
+msgstr "スキルを絞り込む…"
+
+msgid "Scanning skills…"
+msgstr "スキルを検索中…"
+
+msgid "No matching skills found"
+msgstr "一致するスキルが見つかりません"
+
+msgid "Project"
+msgstr "プロジェクト"
+
+msgid "Shared"
+msgstr "共有"
+
+msgid "Global"
+msgstr "グローバル"
+
+msgid "Stage"
+msgstr "下書き"
+
+msgid "Run"
+msgstr "実行"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: 下書き · Shift+Enter: 即時実行 · Tab: エージェント切替 · Esc: 閉じる"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: 即時実行 · Shift+Enter: 下書き · Tab: エージェント切替 · Esc: 閉じる"
+
+msgid "Sessions"
+msgstr "セッション"
+
+msgid "Save AI Session History"
+msgstr "AI セッション履歴を保存"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "後から概要で再開・フォークできるようエージェントセッションを記録"
+
+msgid "Saved Sessions"
+msgstr "保存済みセッション"
+
+msgid "Recent AI Sessions"
+msgstr "最近の AI セッション"
+
+msgid "Clear"
+msgstr "クリア"
+
+msgid "Resume"
+msgstr "再開"
+
+msgid "Fork"
+msgstr "フォーク"
+
+msgid "Fork AI Session"
+msgstr "AI セッションをフォーク"
+
+msgid "Just now"
+msgstr "たった今"
+
+msgid "Projects Sidebar"
+msgstr "プロジェクトサイドバー"
+
+msgid "Enable Projects Sidebar"
+msgstr "プロジェクトサイドバーを有効にする"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "タブと AI セッションをプロジェクト別にまとめる折りたたみ可能なサイドバーを表示"
+
+msgid "Open Sidebar on Startup"
+msgstr "起動時にサイドバーを開く"
+
+msgid "Only Show AI Context Folders"
+msgstr "AI コンテキストフォルダのみ表示"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "*-Hub または AGENTS.md / CLAUDE.md を含むディレクトリのみ表示"
+
+msgid "Workspace Folders"
+msgstr "ワークスペースフォルダ"
+
+msgid "Parent directories scanned for projects"
+msgstr "プロジェクトを検索する親ディレクトリ"
+
+msgid "Folder not found"
+msgstr "フォルダが見つかりません"
+
+msgid "Add"
+msgstr "追加"
+
+msgid "Filter projects…"
+msgstr "プロジェクトを絞り込む…"
+
+msgid "All Tabs"
+msgstr "すべてのタブ"
+
+msgid "Other Tabs"
+msgstr "その他のタブ"
+
+msgid "No projects found"
+msgstr "プロジェクトが見つかりません"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "設定でワークスペースフォルダを設定してください"
+
+msgid "Launch Default Agent"
+msgstr "デフォルトエージェントを起動"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "テキスト選択時にクリップボードへコピー"
+
+msgid "Drop Left"
+msgstr "左にドロップ"
+
+msgid "Drop Right"
+msgstr "右にドロップ"
+
+msgid "Drop Above"
+msgstr "上にドロップ"
+
+msgid "Drop Below"
+msgstr "下にドロップ"
+
+msgid "New Split Pane"
+msgstr "新規分割ペイン"
+
+msgid "Split Tabs"
+msgstr "タブを分割"
+
+msgid "panes"
+msgstr "ペイン"
+
+msgid "Split Panes"
+msgstr "分割ペイン"
+
+msgid "Split Vertically"
+msgstr "左右に分割"
+
+msgid "Split Horizontally"
+msgstr "上下に分割"
+
+msgid "Close Active Pane / Tab"
+msgstr "アクティブなペイン / タブを閉じる"
+
+msgid "Focus Pane Up"
+msgstr "上のペインへ移動"
+
+msgid "Focus Pane Down"
+msgstr "下のペインへ移動"
+
+msgid "Focus Pane Left"
+msgstr "左のペインへ移動"
+
+msgid "Focus Pane Right"
+msgstr "右のペインへ移動"
+
+msgid "Next Pane"
+msgstr "次のペイン"
+
+msgid "Previous Pane"
+msgstr "前のペイン"
+
+msgid "Disable Ligatures"
+msgstr "合字を無効にする"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "ターミナルで -> や != などのプログラミングフォント合字を無効化"
+
+msgid "Detach Tab to Window"
+msgstr "タブを新しいウィンドウへ分離"
+
+msgid "Reattach Tab to Main Window"
+msgstr "タブをメインウィンドウへ再結合"
+
+msgid "Search Projects"
+msgstr "プロジェクト検索"
+
+msgid "New Project"
+msgstr "新規プロジェクト"
+
+msgid "my-project"
+msgstr "my-project"
+
+msgid "No workspace folder configured."
+msgstr "ワークスペースフォルダが設定されていません。"
+
+msgid "No workspace folder"
+msgstr "ワークスペースフォルダなし"
+
+msgid "Workspace Folder"
+msgstr "ワークスペースフォルダ"
+
+msgid "Folder Name"
+msgstr "フォルダ名"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Create"
+msgstr "作成"
+
+msgid "Hide Hidden Projects"
+msgstr "非表示プロジェクトを隠す"
+
+msgid "Show Hidden Projects"
+msgstr "非表示プロジェクトを表示"
+
+msgid "Hide"
+msgstr "隠す"
+
+msgid "Unhide"
+msgstr "再表示"
+
+msgid "File not found yet"
+msgstr "ファイルはまだ存在しません"
+
+msgid "Create from Template"
+msgstr "テンプレートから作成"
+
+msgid "Open in Editor"
+msgstr "エディタで開く"
+
+msgid "Reload"
+msgstr "再読み込み"
+
+msgid "Session Subtopic"
+msgstr "セッションのサブトピック"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "例: Auth, API, リファクタリング…"
+
+msgid "Save"
+msgstr "保存"
