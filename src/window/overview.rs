@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use gpui::{Context, MouseButton, SharedString, Window, div, font, prelude::*, rems, svg};
+use gpui::{Context, MouseButton, SharedString, Window, div, prelude::*, rems, svg};
 
 use crate::ai::sessions::{AiSessionRecord, now_ms, supports_fork};
 use crate::app_state::{AppState, notify_all_windows_ai_sessions, sp};
@@ -62,7 +62,11 @@ impl TermWindow {
         let accent = self.scheme.remote.to_hsla();
         let accent_fg = self.scheme.remote_text.to_hsla();
         let wash = self.scheme.active_wash();
-        let mono = font(crate::config::default_monospace_family());
+        let disable_ligatures = cx.global::<AppState>().settings.disable_ligatures;
+        let mono = crate::fonts::terminal_font(
+            crate::config::default_monospace_family(),
+            disable_ligatures,
+        );
 
         let (ai_sessions_enabled, dormant_sessions) = {
             let enabled = {

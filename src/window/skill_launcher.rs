@@ -277,6 +277,7 @@ impl TermWindow {
             custom_title: None,
             custom_color: None,
             pinned: false,
+            subtopic: None,
         };
 
         if let Some(tab) = self.active_focused_pane(cx).cloned()

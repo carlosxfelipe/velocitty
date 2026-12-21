@@ -453,6 +453,23 @@ impl PreferencesWindow {
                     ))
                     .child(div().h(px(1.0)).bg(border))
                     .child(switch_row(
+                        "disable-ligatures",
+                        tr("Disable Ligatures"),
+                        Some(tr(
+                            "Turn off programming font ligatures such as -> and != in the terminal",
+                        )),
+                        settings.disable_ligatures,
+                        fg,
+                        muted,
+                        accent,
+                        cx,
+                        |val, cx| {
+                            cx.global_mut::<AppState>().settings.disable_ligatures = val;
+                            notify_all_windows_settings(cx);
+                        },
+                    ))
+                    .child(div().h(px(1.0)).bg(border))
+                    .child(switch_row(
                         "bold-bright",
                         tr("Bright Colors for Bold"),
                         None,
@@ -1622,6 +1639,14 @@ impl PreferencesWindow {
                         if is_mac { "⌘B" } else { "Ctrl+Shift+B" },
                     ),
                     (
+                        tr("Search Projects"),
+                        if is_mac {
+                            "⌘K / F5"
+                        } else {
+                            "Ctrl+Shift+K / F5"
+                        },
+                    ),
+                    (
                         tr("Skill Launcher"),
                         if is_mac {
                             "⌘⇧S / F6"
@@ -1759,6 +1784,14 @@ impl PreferencesWindow {
                         if is_mac { "⌘9 / ⌥9" } else { "Alt+9" },
                     ),
                     (tr("Switch to Tab 10"), if is_mac { "⌥0" } else { "Alt+0" }),
+                    (
+                        tr("Detach Tab to Window"),
+                        if is_mac { "⌘⌥N" } else { "Ctrl+Alt+N" },
+                    ),
+                    (
+                        tr("Reattach Tab to Main Window"),
+                        if is_mac { "⌘⌥R" } else { "Ctrl+Alt+R" },
+                    ),
                 ],
             ),
         ];

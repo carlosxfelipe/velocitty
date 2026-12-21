@@ -18,12 +18,13 @@ use gpui::{
 
 use crate::ai::sessions::{AiSessionRecord, AiSessionsStore, build_resume_command, now_ms};
 use crate::app_state::{
-    AppState, CloseTab, CopyAction, CustomizeTab, FindAction, FocusNextPane, FocusPaneDown,
-    FocusPaneLeft, FocusPaneRight, FocusPaneUp, FocusPrevPane, LastActiveTab, MoveTabLeft,
-    MoveTabRight, NewTab, NewWindow, NextTab, OpenAbout, OpenPreferences, OpenShortcuts,
-    OpenSkillLauncher, PasteAction, PrevTab, SelectAllAction, SplitHorizontal, SplitVertical,
-    SwitchTab1, SwitchTab2, SwitchTab3, SwitchTab4, SwitchTab5, SwitchTab6, SwitchTab7, SwitchTab8,
-    SwitchTab9, SwitchTab10, ToggleCustomTabs, ToggleFullscreen, ToggleMainMenu, ToggleOverview,
+    AppState, CloseTab, CopyAction, CustomizeTab, DetachTabToWindow, FindAction, FocusNextPane,
+    FocusPaneDown, FocusPaneLeft, FocusPaneRight, FocusPaneUp, FocusPrevPane, FocusProjectsSearch,
+    LastActiveTab, MoveTabLeft, MoveTabRight, NewTab, NewWindow, NextTab, OpenAbout,
+    OpenPreferences, OpenShortcuts, OpenSkillLauncher, PasteAction, PrevTab,
+    ReattachTabToMainWindow, SelectAllAction, SplitHorizontal, SplitVertical, SwitchTab1,
+    SwitchTab2, SwitchTab3, SwitchTab4, SwitchTab5, SwitchTab6, SwitchTab7, SwitchTab8, SwitchTab9,
+    SwitchTab10, ToggleCustomTabs, ToggleFullscreen, ToggleMainMenu, ToggleOverview,
     ToggleProjectsSidebar, ZoomIn, ZoomOut, ZoomReset, notify_all_windows_ai_sessions,
     notify_all_windows_custom_tabs, notify_all_windows_settings, open_about_window,
     open_preferences_window, open_shortcuts_window, spawn_new_window,
@@ -63,6 +64,7 @@ pub struct TermWindow {
     canvas_drop_zone: Option<PaneDirection>,
     split_drag: Option<SplitResizeDrag>,
     view_mode: ViewMode,
+    tty_only: bool,
     #[cfg(target_os = "macos")]
     menu_open: bool,
     #[cfg(not(target_os = "macos"))]
@@ -80,6 +82,18 @@ pub struct TermWindow {
 
 impl TermWindow {
     pub fn new(id: u64, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self::new_with_mode(id, false, window, cx)
+    }
+
+    pub fn new_tty_only(id: u64, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self::new_with_mode(id, true, window, cx)
+    }
+
+    pub fn is_tty_only(&self) -> bool {
+        self.tty_only
+    }
+
+    fn new_with_mode(id: u64, tty_only: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let scheme = cx.global::<AppState>().scheme_for(window.appearance());
         let focus_handle = cx.focus_handle();
 
@@ -100,7 +114,10 @@ impl TermWindow {
             allow
         });
 
-        let projects_sidebar = ProjectsSidebarState::new(&scheme, cx);
+        let mut projects_sidebar = ProjectsSidebarState::new(&scheme, cx);
+        if tty_only {
+            projects_sidebar.open = false;
+        }
 
         let mut win = Self {
             id,
@@ -113,6 +130,7 @@ impl TermWindow {
             canvas_drop_zone: None,
             split_drag: None,
             view_mode: ViewMode::Terminal,
+            tty_only,
             #[cfg(target_os = "macos")]
             menu_open: false,
             #[cfg(not(target_os = "macos"))]
@@ -127,7 +145,7 @@ impl TermWindow {
             bell_generation: 0,
             scheme,
         };
-        if win.projects_sidebar.open {
+        if !tty_only && win.projects_sidebar.open {
             win.start_projects_scan(cx);
         }
         win
@@ -359,6 +377,7 @@ impl TermWindow {
             && self.customize.is_none()
             && self.skill_launcher.is_none()
             && self.close_confirm.is_none()
+            && !self.projects_sidebar.has_modal()
             && let Some(tab) = self.active_focused_pane(cx)
         {
             let focus = tab.read(cx).focus_handle.clone();
@@ -521,8 +540,8 @@ impl TermWindow {
         let Some(agent_profile) = tab.read(cx).agent_profile else {
             return;
         };
-        let (rec_id, cwd, title, custom_title, color, pinned, agent_session_id) =
-            tab.update(cx, |t, _| {
+        let (rec_id, cwd, title, custom_title, color, pinned, subtopic, agent_session_id) = tab
+            .update(cx, |t, _| {
                 let id = t
                     .ai_session_record_id
                     .get_or_insert_with(AiSessionsStore::generate_id)
@@ -542,6 +561,7 @@ impl TermWindow {
                     t.custom_title.clone(),
                     t.custom_color.map(|c| c.as_str().to_string()),
                     t.pinned,
+                    t.subtopic.clone(),
                     t.agent_session_id.clone(),
                 )
             });
@@ -560,6 +580,7 @@ impl TermWindow {
             custom_title,
             color,
             pinned: pinned || existing_pinned,
+            subtopic,
             agent_profile,
             agent_session_id,
             created_at_ms,
@@ -622,6 +643,7 @@ impl TermWindow {
             },
             custom_color: rec.parsed_color(),
             pinned: !fork && rec.pinned,
+            subtopic: rec.subtopic.clone(),
         };
 
         self.view_mode = ViewMode::Terminal;
@@ -831,6 +853,11 @@ impl TermWindow {
                 cx.notify();
                 return;
             }
+            if self.projects_sidebar.close_modals() {
+                self.focus_active_terminal(window, cx);
+                cx.notify();
+                return;
+            }
             #[cfg(target_os = "macos")]
             if self.menu_open {
                 self.menu_open = false;
@@ -863,7 +890,10 @@ impl Focusable for TermWindow {
 impl Render for TermWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_scheme_with_window(window, cx);
-        let show_sidebar = {
+        self.apply_pending_cli_project(window, cx);
+        let show_sidebar = if self.tty_only {
+            false
+        } else {
             let s = &cx.global::<AppState>().settings;
             s.ai_enabled && s.ai_sidebar_enabled && self.projects_sidebar.open
         };
@@ -927,6 +957,14 @@ impl Render for TermWindow {
             .on_action(cx.listener(|this, _: &FocusPrevPane, window, cx| {
                 this.cycle_split_pane(false, window, cx);
             }))
+            .on_action(cx.listener(|this, _: &DetachTabToWindow, window, cx| {
+                this.detach_tab_to_tty_window(this.active_index, window, cx);
+            }))
+            .on_action(
+                cx.listener(|this, _: &ReattachTabToMainWindow, window, cx| {
+                    this.reattach_tab_to_main(this.active_index, window, cx);
+                }),
+            )
             .on_action(cx.listener(|this, _: &CustomizeTab, window, cx| {
                 if let Some(tab_id) = this.current_tab().map(|t| t.read(cx).id) {
                     this.open_customize_for_tab(tab_id, window, cx);
@@ -940,6 +978,9 @@ impl Render for TermWindow {
             }))
             .on_action(cx.listener(|this, _: &ToggleProjectsSidebar, window, cx| {
                 this.toggle_projects_sidebar(window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &FocusProjectsSearch, window, cx| {
+                this.focus_projects_search(window, cx);
             }))
             .on_action(cx.listener(|this, _: &OpenSkillLauncher, window, cx| {
                 this.open_skill_launcher(window, cx);
@@ -1139,6 +1180,8 @@ impl Render for TermWindow {
         let root = root.when_some(self.skill_launcher.as_ref(), |d, launcher| {
             d.child(self.render_skill_launcher(launcher, cx))
         });
+
+        let root = root.children(self.render_projects_overlays(cx));
 
         #[cfg(not(target_os = "macos"))]
         let root = root.when_some(self.close_confirm.as_ref(), |d, confirm| {

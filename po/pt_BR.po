@@ -761,3 +761,75 @@ msgstr "Próximo Painel"
 
 msgid "Previous Pane"
 msgstr "Painel Anterior"
+
+msgid "Disable Ligatures"
+msgstr "Desativar Ligaduras"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Desativa ligaduras de fontes de programação como -> e != no terminal"
+
+msgid "Detach Tab to Window"
+msgstr "Destacar Aba para Nova Janela"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Reanexar Aba à Janela Principal"
+
+msgid "Search Projects"
+msgstr "Buscar Projetos"
+
+msgid "New Project"
+msgstr "Novo Projeto"
+
+msgid "my-project"
+msgstr "meu-projeto"
+
+msgid "No workspace folder configured."
+msgstr "Nenhuma pasta de trabalho configurada."
+
+msgid "No workspace folder"
+msgstr "Nenhuma pasta de trabalho"
+
+msgid "Workspace Folder"
+msgstr "Pasta de Trabalho"
+
+msgid "Folder Name"
+msgstr "Nome da Pasta"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "Hide Hidden Projects"
+msgstr "Ocultar Projetos Ocultos"
+
+msgid "Show Hidden Projects"
+msgstr "Mostrar Projetos Ocultos"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Unhide"
+msgstr "Reexibir"
+
+msgid "File not found yet"
+msgstr "Arquivo ainda não encontrado"
+
+msgid "Create from Template"
+msgstr "Criar a partir do Modelo"
+
+msgid "Open in Editor"
+msgstr "Abrir no Editor"
+
+msgid "Reload"
+msgstr "Recarregar"
+
+msgid "Session Subtopic"
+msgstr "Subtópico da Sessão"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "ex.: Auth, API, Refatoração…"
+
+msgid "Save"
+msgstr "Salvar"

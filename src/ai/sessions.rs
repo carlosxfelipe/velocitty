@@ -25,6 +25,8 @@ pub struct AiSessionRecord {
     pub color: Option<String>,
     #[serde(default)]
     pub pinned: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subtopic: Option<String>,
     pub agent_profile: AgentProfile,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent_session_id: Option<String>,
@@ -52,6 +54,12 @@ pub fn now_ms() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)
+}
+
+pub fn normalize_subtopic(raw: Option<&str>) -> Option<String> {
+    raw.map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned)
 }
 
 pub fn supports_fork(agent: AgentProfile) -> bool {
@@ -246,6 +254,7 @@ mod tests {
             custom_title: None,
             color: None,
             pinned: false,
+            subtopic: None,
             agent_profile: AgentProfile::Claude,
             agent_session_id: Some(format!("uuid-{id}")),
             created_at_ms: 100,

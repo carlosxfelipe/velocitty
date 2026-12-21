@@ -14,7 +14,7 @@ use gpui::{
     EventEmitter, ExternalPaths, FocusHandle, Focusable, Font, FontStyle, FontWeight, Hsla,
     KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point,
     ScrollDelta, ScrollEvent, SharedString, StrikethroughStyle, TextAlign, TextRun, UTF16Selection,
-    UnderlineStyle, Window, canvas, div, fill, font, outline, prelude::*, px, svg,
+    UnderlineStyle, Window, canvas, div, fill, outline, prelude::*, px, svg,
 };
 use regex::Regex;
 
@@ -251,6 +251,7 @@ struct RenderFrame {
     line_height: Pixels,
     font_size: Pixels,
     font_family: SharedString,
+    disable_ligatures: bool,
     bg_color: Hsla,
     fg_color: Hsla,
     rows_data: Vec<RowRenderData>,
@@ -271,6 +272,7 @@ pub struct AiTabLaunch {
     pub custom_title: Option<String>,
     pub custom_color: Option<CustomColor>,
     pub pinned: bool,
+    pub subtopic: Option<String>,
 }
 
 pub struct TermTab {
@@ -282,6 +284,7 @@ pub struct TermTab {
     pub agent_profile: Option<AgentProfile>,
     pub agent_session_id: Option<String>,
     pub pinned: bool,
+    pub subtopic: Option<String>,
     pub ai_launch_title: Option<String>,
     pub ai_osc_title: Option<String>,
     pub hook_prompt_title: Option<String>,
@@ -387,6 +390,7 @@ impl TermTab {
         let ai_session_record_id = ai_launch.as_ref().and_then(|a| a.session_record_id.clone());
         let agent_session_id = ai_launch.as_ref().and_then(|a| a.agent_session_id.clone());
         let pinned = ai_launch.as_ref().is_some_and(|a| a.pinned);
+        let subtopic = ai_launch.as_ref().and_then(|a| a.subtopic.clone());
         let ai_launch_title = ai_launch.as_ref().and_then(|a| a.title.clone());
         if let Some(launch) = &ai_launch {
             if custom_title.is_none() {
@@ -472,6 +476,7 @@ impl TermTab {
             agent_profile,
             agent_session_id,
             pinned,
+            subtopic,
             ai_launch_title,
             ai_osc_title: None,
             hook_prompt_title: None,
@@ -714,6 +719,9 @@ impl TermTab {
         }
         if launch.pinned {
             self.pinned = true;
+        }
+        if let Some(topic) = launch.subtopic {
+            self.subtopic = Some(topic);
         }
         self.ai_launch_title = launch.title;
         self.ai_osc_title = None;
@@ -1784,8 +1792,9 @@ impl TermTab {
     ) -> RenderFrame {
         let scale = ui_scale(window);
         let font_family: SharedString = self.settings.effective_font_family().to_string().into();
-        let font_size = px(self.settings.effective_font_size() * scale);
-        let regular_font = font(font_family.clone());
+        let mut font_size = px(self.settings.effective_font_size() * scale);
+        let regular_font =
+            crate::fonts::terminal_font(font_family.as_ref(), self.settings.disable_ligatures);
         let text_system = window.text_system().clone();
         let font_id = text_system.resolve_font(&regular_font);
 
@@ -1793,7 +1802,18 @@ impl TermTab {
             .advance(font_id, font_size, 'M')
             .map(|s| s.width)
             .unwrap_or_else(|_| font_size * 0.6);
-        let cell_width = (raw_width * self.settings.column_spacing).max(px(4.0 * scale));
+        let mut cell_width = raw_width * self.settings.column_spacing;
+        if cfg!(target_os = "linux") {
+            let (cell, size) = crate::fonts::snap_cell(
+                f32::from(raw_width),
+                f32::from(font_size),
+                self.settings.column_spacing,
+                window.scale_factor(),
+            );
+            cell_width = px(cell);
+            font_size = px(size);
+        }
+        let cell_width = cell_width.max(px(4.0 * scale));
         let line_height = (font_size * 1.35 * self.settings.line_spacing)
             .ceil()
             .max(px(10.0 * scale));
@@ -1970,6 +1990,7 @@ impl TermTab {
             line_height,
             font_size,
             font_family,
+            disable_ligatures: self.settings.disable_ligatures,
             bg_color: default_bg,
             fg_color: default_fg,
             rows_data,
@@ -2581,8 +2602,9 @@ fn paint_terminal_frame(
         }
 
         for span in &row.spans {
+            let base_font =
+                crate::fonts::terminal_font(frame.font_family.as_ref(), frame.disable_ligatures);
             let mut f = Font {
-                family: frame.font_family.clone(),
                 weight: if span.bold {
                     FontWeight::BOLD
                 } else {
@@ -2593,7 +2615,7 @@ fn paint_terminal_frame(
                 } else {
                     FontStyle::Normal
                 },
-                ..font(frame.font_family.clone())
+                ..base_font
             };
             if span.bold {
                 f = f.bold();
@@ -2673,7 +2695,7 @@ fn paint_terminal_frame(
         let my = bounds.top() + frame.line_height * row as f32;
         let run = TextRun {
             len: marked.len(),
-            font: font(frame.font_family.clone()),
+            font: crate::fonts::terminal_font(frame.font_family.as_ref(), frame.disable_ligatures),
             color: frame.fg_color,
             background_color: Some(frame.bg_color),
             underline: Some(UnderlineStyle {

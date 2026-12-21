@@ -250,11 +250,13 @@ const BUILTIN_PALETTES: &[(&str, &str)] = &[
         "Catppuccin Mocha",
         include_str!("../data/palettes/Catppuccin Mocha.palette"),
     ),
+    ("Dracula", include_str!("../data/palettes/Dracula.palette")),
     ("Elio", include_str!("../data/palettes/Elio.palette")),
     (
         "Espresso",
         include_str!("../data/palettes/Espresso.palette"),
     ),
+    ("iTerm2", include_str!("../data/palettes/iTerm2.palette")),
     ("Mint", include_str!("../data/palettes/Mint.palette")),
     ("Monokai", include_str!("../data/palettes/Monokai.palette")),
     ("Morada", include_str!("../data/palettes/Morada.palette")),
@@ -262,6 +264,10 @@ const BUILTIN_PALETTES: &[(&str, &str)] = &[
     (
         "solarized",
         include_str!("../data/palettes/solarized.palette"),
+    ),
+    (
+        "Tokyo Night",
+        include_str!("../data/palettes/Tokyo Night.palette"),
     ),
 ];
 

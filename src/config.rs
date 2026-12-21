@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -65,6 +66,7 @@ pub struct Settings {
     pub use_system_font: bool,
     pub font_family: String,
     pub font_size: f32,
+    pub disable_ligatures: bool,
     pub line_spacing: f32,
     pub column_spacing: f32,
     pub bold_is_bright: bool,
@@ -97,6 +99,9 @@ pub struct Settings {
     pub ai_sidebar_width: f32,
     pub ai_only_context_folders: bool,
     pub ai_workspace_roots: Vec<String>,
+    pub ai_project_colors: HashMap<String, String>,
+    pub ai_project_order: Vec<String>,
+    pub ai_hidden_projects: Vec<String>,
 }
 
 impl Default for Settings {
@@ -113,6 +118,7 @@ impl Default for Settings {
             use_system_font: false,
             font_family: default_monospace_family().to_string(),
             font_size: 16.0,
+            disable_ligatures: true,
             line_spacing: 1.0,
             column_spacing: 1.0,
             bold_is_bright: true,
@@ -149,6 +155,9 @@ impl Default for Settings {
             } else {
                 default_workspace_roots(&home_dir())
             },
+            ai_project_colors: HashMap::new(),
+            ai_project_order: Vec::new(),
+            ai_hidden_projects: Vec::new(),
         }
     }
 }
@@ -227,7 +236,7 @@ pub fn default_monospace_family() -> &'static str {
     } else if cfg!(target_os = "windows") {
         "Consolas"
     } else {
-        "Monospace"
+        crate::fonts::TERMINAL_FAMILY
     }
 }
 
@@ -328,6 +337,7 @@ mod tests {
     fn defaults_disable_system_font_with_size_16() {
         let s = Settings::default();
         assert!(!s.use_system_font);
+        assert!(s.disable_ligatures);
         assert_eq!(s.font_size, 16.0);
         assert_eq!(s.effective_font_size(), 16.0);
     }

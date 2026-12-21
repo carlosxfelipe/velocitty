@@ -1,6 +1,9 @@
 use gpui::{AnyElement, Context, CursorStyle, Entity, MouseButton, Window, div, prelude::*, px};
 
-use crate::app_state::{AppState, notify_all_windows_custom_tabs, sp, ui_scale};
+use crate::app_state::{
+    AppState, notify_all_windows_custom_tabs, reattach_tab_to_main_window, sp,
+    spawn_detached_tty_window, ui_scale,
+};
 use crate::i18n::tr;
 use crate::split_pane::{PaneDirection, SplitAxis, SplitNode, TabSplitState};
 use crate::terminal_view::{AgentActivity, TermTab};
@@ -777,5 +780,215 @@ impl TermWindow {
                     .into_any_element()
             }
         }
+    }
+
+    pub fn attach_detached_tab(
+        &mut self,
+        primary: Entity<TermTab>,
+        split_state: Option<TabSplitState<Entity<TermTab>>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let primary_id = primary.read(cx).id;
+        let panes = if let Some(split) = split_state {
+            let mut list = Vec::new();
+            split.root.collect_leaves(&mut list);
+            self.tab_splits.insert(primary_id, split);
+            list
+        } else {
+            vec![primary.clone()]
+        };
+        for pane in panes {
+            let pane_id = pane.read(cx).id;
+            let sub = cx.subscribe_in(&pane, window, move |this, entity, event, window, cx| {
+                this.on_tab_event(entity, event, window, cx);
+            });
+            self.tab_subscriptions.push((pane_id, sub));
+        }
+        self.tabs.push(primary);
+        self.view_mode = ViewMode::Terminal;
+        self.select_tab(self.tabs.len() - 1, window, cx);
+    }
+
+    pub(super) fn detach_tab_to_tty_window(
+        &mut self,
+        idx: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if idx >= self.tabs.len() || self.tabs.len() <= 1 {
+            return;
+        }
+        let primary = self.tabs.remove(idx);
+        let primary_id = primary.read(cx).id;
+        let split_state = self.tab_splits.remove(&primary_id);
+        let mut moved_ids = vec![primary_id];
+        if let Some(split) = &split_state {
+            let mut leaves = Vec::new();
+            split.root.collect_leaves(&mut leaves);
+            moved_ids = leaves.into_iter().map(|p| p.read(cx).id).collect();
+        }
+        self.tab_subscriptions
+            .retain(|(id, _)| !moved_ids.contains(id));
+        if let Some(cust) = &self.customize
+            && moved_ids.contains(&cust.tab_id)
+        {
+            self.customize = None;
+        }
+
+        spawn_detached_tty_window(primary, split_state, cx);
+
+        let next_idx = idx.min(self.tabs.len() - 1);
+        self.select_tab(next_idx, window, cx);
+        cx.notify();
+    }
+
+    pub(super) fn reattach_tab_to_main(
+        &mut self,
+        idx: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.tty_only || idx >= self.tabs.len() {
+            return;
+        }
+        let primary = self.tabs.remove(idx);
+        let primary_id = primary.read(cx).id;
+        let split_state = self.tab_splits.remove(&primary_id);
+        let mut moved_ids = vec![primary_id];
+        if let Some(split) = &split_state {
+            let mut leaves = Vec::new();
+            split.root.collect_leaves(&mut leaves);
+            moved_ids = leaves.into_iter().map(|p| p.read(cx).id).collect();
+        }
+        self.tab_subscriptions
+            .retain(|(id, _)| !moved_ids.contains(id));
+        if let Some(cust) = &self.customize
+            && moved_ids.contains(&cust.tab_id)
+        {
+            self.customize = None;
+        }
+
+        reattach_tab_to_main_window(primary, split_state, cx);
+
+        if self.tabs.is_empty() {
+            self.force_close = true;
+            window.remove_window();
+            return;
+        }
+
+        let next_idx = idx.min(self.tabs.len() - 1);
+        self.select_tab(next_idx, window, cx);
+        cx.notify();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{px, size};
+
+    use super::*;
+    use crate::app_state::{
+        CloseTab, DetachTabToWindow, ReattachTabToMainWindow, SplitVertical, register_keybindings,
+    };
+
+    fn setup_test_app(cx: &mut gpui::TestAppContext) {
+        cx.executor().allow_parking();
+        cx.update(|cx| {
+            let mut state = AppState::new();
+            state.settings.shell = "/bin/sh".to_string();
+            state.settings.ai_workspace_roots.clear();
+            cx.set_global(state);
+            crate::fonts::setup(cx);
+            register_keybindings(cx);
+        });
+    }
+
+    #[gpui::test]
+    async fn split_pane_actions_create_and_close_panes(cx: &mut gpui::TestAppContext) {
+        setup_test_app(cx);
+        let handle = cx.open_window(size(px(900.0), px(600.0)), |window, cx| {
+            let mut win = TermWindow::new(1, window, cx);
+            win.open_initial_tab(None, Some("/tmp".into()), None, window, cx);
+            win
+        });
+        cx.run_until_parked();
+
+        handle
+            .update(cx, |win, window, cx| {
+                let primary_id = win.tabs[0].read(cx).id;
+                assert_eq!(win.pane_count_for_tab(primary_id), 1);
+                window.dispatch_action(Box::new(SplitVertical), cx);
+            })
+            .unwrap();
+        cx.run_until_parked();
+
+        handle
+            .update(cx, |win, window, cx| {
+                let primary_id = win.tabs[0].read(cx).id;
+                assert_eq!(win.pane_count_for_tab(primary_id), 2);
+                window.dispatch_action(Box::new(CloseTab), cx);
+            })
+            .unwrap();
+        cx.run_until_parked();
+
+        handle
+            .update(cx, |win, window, cx| {
+                let primary_id = win.tabs[0].read(cx).id;
+                assert_eq!(win.pane_count_for_tab(primary_id), 1);
+                win.hangup_all_tabs(cx);
+                win.force_close = true;
+                window.remove_window();
+            })
+            .unwrap();
+    }
+
+    #[gpui::test]
+    async fn detach_and_reattach_tab_moves_between_main_and_tty_window(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        setup_test_app(cx);
+        let main_handle = cx.open_window(size(px(900.0), px(600.0)), |window, cx| {
+            let mut win = TermWindow::new(1, window, cx);
+            win.open_initial_tab(None, Some("/tmp".into()), None, window, cx);
+            win.new_tab(None, Some("/tmp"), None, true, window, cx);
+            win
+        });
+        cx.run_until_parked();
+
+        main_handle
+            .update(cx, |win, window, cx| {
+                assert_eq!(win.tabs.len(), 2);
+                window.dispatch_action(Box::new(DetachTabToWindow), cx);
+            })
+            .unwrap();
+        cx.run_until_parked();
+
+        let tty_handle = cx.update(|cx| {
+            let main = main_handle.read(cx).unwrap();
+            assert_eq!(main.tabs.len(), 1);
+            cx.windows()
+                .into_iter()
+                .filter_map(|w| w.downcast::<TermWindow>())
+                .find(|w| w.read(cx).ok().is_some_and(|t| t.is_tty_only()))
+                .expect("detached tty_only window")
+        });
+
+        tty_handle
+            .update(cx, |win, window, cx| {
+                assert_eq!(win.tabs.len(), 1);
+                window.dispatch_action(Box::new(ReattachTabToMainWindow), cx);
+            })
+            .unwrap();
+        cx.run_until_parked();
+
+        main_handle
+            .update(cx, |win, window, cx| {
+                assert_eq!(win.tabs.len(), 2);
+                win.hangup_all_tabs(cx);
+                win.force_close = true;
+                window.remove_window();
+            })
+            .unwrap();
     }
 }
