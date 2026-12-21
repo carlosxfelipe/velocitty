@@ -6,8 +6,9 @@ mod main_menu;
 mod overview;
 mod projects_sidebar;
 mod skill_launcher;
+mod split;
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use gpui::{
@@ -17,24 +18,27 @@ use gpui::{
 
 use crate::ai::sessions::{AiSessionRecord, AiSessionsStore, build_resume_command, now_ms};
 use crate::app_state::{
-    AppState, CloseTab, CopyAction, CustomizeTab, FindAction, LastActiveTab, MoveTabLeft,
+    AppState, CloseTab, CopyAction, CustomizeTab, FindAction, FocusNextPane, FocusPaneDown,
+    FocusPaneLeft, FocusPaneRight, FocusPaneUp, FocusPrevPane, LastActiveTab, MoveTabLeft,
     MoveTabRight, NewTab, NewWindow, NextTab, OpenAbout, OpenPreferences, OpenShortcuts,
-    OpenSkillLauncher, PasteAction, PrevTab, SelectAllAction, SwitchTab1, SwitchTab2, SwitchTab3,
-    SwitchTab4, SwitchTab5, SwitchTab6, SwitchTab7, SwitchTab8, SwitchTab9, SwitchTab10,
-    ToggleCustomTabs, ToggleFullscreen, ToggleMainMenu, ToggleOverview, ToggleProjectsSidebar,
-    ZoomIn, ZoomOut, ZoomReset, notify_all_windows_ai_sessions, notify_all_windows_custom_tabs,
-    notify_all_windows_settings, open_about_window, open_preferences_window, open_shortcuts_window,
-    spawn_new_window,
+    OpenSkillLauncher, PasteAction, PrevTab, SelectAllAction, SplitHorizontal, SplitVertical,
+    SwitchTab1, SwitchTab2, SwitchTab3, SwitchTab4, SwitchTab5, SwitchTab6, SwitchTab7, SwitchTab8,
+    SwitchTab9, SwitchTab10, ToggleCustomTabs, ToggleFullscreen, ToggleMainMenu, ToggleOverview,
+    ToggleProjectsSidebar, ZoomIn, ZoomOut, ZoomReset, notify_all_windows_ai_sessions,
+    notify_all_windows_custom_tabs, notify_all_windows_settings, open_about_window,
+    open_preferences_window, open_shortcuts_window, spawn_new_window,
 };
 use crate::custom_tabs::CustomTabEntry;
 use crate::palette::PaletteScheme;
 use crate::shell::{SessionKind, existing_directory};
+use crate::split_pane::{PaneDirection, SplitAxis, TabSplitState};
 use crate::terminal_view::{AiTabLaunch, TermTab, TermTabEvent};
 
 use close_confirm::CloseConfirm;
 use customize::CustomizeState;
 use projects_sidebar::ProjectsSidebarState;
 use skill_launcher::SkillLauncherState;
+use split::SplitResizeDrag;
 
 pub(crate) use headerbar::{
     apply_csd_border_and_radii, client_tiling, render_csd_drag_layer, render_resize_handles,
@@ -52,9 +56,12 @@ pub struct TermWindow {
     pub id: u64,
     focus_handle: FocusHandle,
     tabs: Vec<Entity<TermTab>>,
+    tab_splits: HashMap<u64, TabSplitState<Entity<TermTab>>>,
     active_index: usize,
     previous_tab_id: Option<u64>,
     tab_subscriptions: Vec<(u64, Subscription)>,
+    canvas_drop_zone: Option<PaneDirection>,
+    split_drag: Option<SplitResizeDrag>,
     view_mode: ViewMode,
     #[cfg(target_os = "macos")]
     menu_open: bool,
@@ -99,9 +106,12 @@ impl TermWindow {
             id,
             focus_handle,
             tabs: Vec::new(),
+            tab_splits: HashMap::new(),
             active_index: 0,
             previous_tab_id: None,
             tab_subscriptions: Vec::new(),
+            canvas_drop_zone: None,
+            split_drag: None,
             view_mode: ViewMode::Terminal,
             #[cfg(target_os = "macos")]
             menu_open: false,
@@ -249,10 +259,17 @@ impl TermWindow {
         cx: &mut Context<Self>,
     ) {
         let tab_id = entity.read(cx).id;
+        let Some(owner_idx) = self.tab_index_for_pane(tab_id, cx) else {
+            return;
+        };
+        let owner_tab_id = self.tabs[owner_idx].read(cx).id;
         match event {
             TermTabEvent::TitleChanged | TermTabEvent::StateChanged => {
                 self.sync_entity_to_ai_sessions(entity, cx);
-                if self.current_tab().is_some_and(|t| t.read(cx).id == tab_id) {
+                if self
+                    .current_tab()
+                    .is_some_and(|t| t.read(cx).id == owner_tab_id)
+                {
                     self.update_window_title(window, cx);
                 }
                 cx.notify();
@@ -261,8 +278,10 @@ impl TermWindow {
                 self.fork_live_tab(tab_id, window, cx);
             }
             TermTabEvent::Bell => {
-                let is_active_tab = self.current_tab().is_some_and(|t| t.read(cx).id == tab_id);
-                if is_active_tab && window.is_window_active() {
+                let is_focused = self
+                    .active_focused_pane(cx)
+                    .is_some_and(|t| t.read(cx).id == tab_id);
+                if is_focused && window.is_window_active() {
                     self.trigger_bell_flash(cx);
                 } else {
                     entity.update(cx, |t, _| t.needs_attention = true);
@@ -270,6 +289,9 @@ impl TermWindow {
                 }
             }
             TermTabEvent::Closed => {
+                if self.close_pane_by_id(tab_id, window, cx) {
+                    return;
+                }
                 if let Some(idx) = self.tabs.iter().position(|t| t.read(cx).id == tab_id) {
                     self.finalize_close_tab(idx, window, cx);
                 }
@@ -278,7 +300,7 @@ impl TermWindow {
                 self.new_tab(None, None, None, false, window, cx);
             }
             TermTabEvent::NewWindow => {
-                let cwd = self.current_tab().map(|t| {
+                let cwd = self.active_focused_pane(cx).map(|t| {
                     t.read(cx)
                         .current_directory()
                         .to_string_lossy()
@@ -322,8 +344,11 @@ impl TermWindow {
             }
         }
         self.active_index = idx;
-        let tab = self.tabs[idx].clone();
-        tab.update(cx, |t, _| t.needs_attention = false);
+        if let Some(tab) = self.tabs.get(idx).cloned() {
+            for pane in self.all_panes_for_tab(&tab, cx) {
+                pane.update(cx, |t, _| t.needs_attention = false);
+            }
+        }
         self.focus_active_terminal(window, cx);
         self.update_window_title(window, cx);
         cx.notify();
@@ -334,7 +359,7 @@ impl TermWindow {
             && self.customize.is_none()
             && self.skill_launcher.is_none()
             && self.close_confirm.is_none()
-            && let Some(tab) = self.current_tab()
+            && let Some(tab) = self.active_focused_pane(cx)
         {
             let focus = tab.read(cx).focus_handle.clone();
             focus.focus(window, cx);
@@ -342,7 +367,7 @@ impl TermWindow {
     }
 
     fn update_window_title(&self, window: &mut Window, cx: &gpui::App) {
-        if let Some(tab) = self.current_tab() {
+        if let Some(tab) = self.active_focused_pane(cx) {
             window.set_window_title(&tab.read(cx).window_title);
         } else {
             window.set_window_title("Velocitty");
@@ -358,15 +383,19 @@ impl TermWindow {
         if self.close_confirm.is_some() {
             return;
         }
-        let Some(tab) = self.tabs.get(idx) else {
+        let Some(tab) = self.tabs.get(idx).cloned() else {
             return;
         };
-        let t = tab.read(cx);
-        if t.closing {
+        let panes = self.all_panes_for_tab(&tab, cx);
+        if panes.iter().any(|p| p.read(cx).closing) {
             return;
         }
-        if t.session_state.kind != SessionKind::Idle && !t.shell_exited {
-            let tab_id = t.id;
+        let has_busy = panes.iter().any(|p| {
+            let t = p.read(cx);
+            t.session_state.kind != SessionKind::Idle && !t.shell_exited
+        });
+        if has_busy {
+            let tab_id = tab.read(cx).id;
             self.present_close_confirm(CloseConfirm::Tab(tab_id), window, cx);
             return;
         }
@@ -384,26 +413,37 @@ impl TermWindow {
         }
         let tab = self.tabs.remove(idx);
         let tab_id = tab.read(cx).id;
-        self.tab_subscriptions.retain(|(id, _)| *id != tab_id);
-        self.sync_entity_to_ai_sessions(&tab, cx);
+        let panes = if let Some(split) = self.tab_splits.remove(&tab_id) {
+            let mut leaves = Vec::new();
+            split.root.collect_leaves(&mut leaves);
+            leaves
+        } else {
+            vec![tab]
+        };
+        let pane_ids: Vec<u64> = panes.iter().map(|p| p.read(cx).id).collect();
+        self.tab_subscriptions
+            .retain(|(id, _)| !pane_ids.contains(id));
 
-        let entry_id_and_snap = tab.update(cx, |t, _| {
-            t.closing = true;
-            t.cleanup_hook_status();
-            let eid = t.custom_entry_id.take();
-            let snap = eid.map(|_| t.snapshot());
-            t.backend.hangup();
-            (eid, snap)
-        });
-        if let (Some(eid), Some(snap)) = entry_id_and_snap {
-            cx.global_mut::<AppState>()
-                .custom_tabs
-                .close(Some(eid), snap);
-            notify_all_windows_custom_tabs(cx);
+        for pane in panes {
+            self.sync_entity_to_ai_sessions(&pane, cx);
+            let entry_id_and_snap = pane.update(cx, |t, _| {
+                t.closing = true;
+                t.cleanup_hook_status();
+                let eid = t.custom_entry_id.take();
+                let snap = eid.map(|_| t.snapshot());
+                t.backend.hangup();
+                (eid, snap)
+            });
+            if let (Some(eid), Some(snap)) = entry_id_and_snap {
+                cx.global_mut::<AppState>()
+                    .custom_tabs
+                    .close(Some(eid), snap);
+                notify_all_windows_custom_tabs(cx);
+            }
         }
 
         if let Some(cust) = &self.customize
-            && cust.tab_id == tab_id
+            && pane_ids.contains(&cust.tab_id)
         {
             self.customize = None;
         }
@@ -423,7 +463,12 @@ impl TermWindow {
     }
 
     pub fn hangup_all_tabs(&mut self, cx: &mut Context<Self>) {
-        for tab in &self.tabs {
+        let all_panes: Vec<_> = self
+            .tabs
+            .iter()
+            .flat_map(|t| self.all_panes_for_tab(t, cx))
+            .collect();
+        for tab in all_panes {
             tab.update(cx, |t, _| {
                 t.closing = true;
                 t.cleanup_hook_status();
@@ -433,8 +478,14 @@ impl TermWindow {
     }
 
     pub fn record_all_tabs(&mut self, cx: &mut Context<Self>) {
-        for tab in self.tabs.iter().rev() {
-            self.sync_entity_to_ai_sessions(tab, cx);
+        let all_panes: Vec<_> = self
+            .tabs
+            .iter()
+            .rev()
+            .flat_map(|t| self.all_panes_for_tab(t, cx))
+            .collect();
+        for tab in all_panes {
+            self.sync_entity_to_ai_sessions(&tab, cx);
             let (eid, snap) = tab.update(cx, |t, _| {
                 let eid = t.custom_entry_id.take();
                 let snap = eid.map(|_| t.snapshot());
@@ -450,9 +501,11 @@ impl TermWindow {
     }
 
     pub fn collect_live_ai_session_ids(&self, cx: &gpui::App, out: &mut HashSet<String>) {
-        for tab in &self.tabs {
-            if let Some(id) = &tab.read(cx).ai_session_record_id {
-                out.insert(id.clone());
+        for primary in &self.tabs {
+            for pane in self.all_panes_for_tab(primary, cx) {
+                if let Some(id) = &pane.read(cx).ai_session_record_id {
+                    out.insert(id.clone());
+                }
             }
         }
     }
@@ -628,13 +681,17 @@ impl TermWindow {
         if self.close_confirm.is_some() {
             return false;
         }
-        let has_busy = self
+        let all_panes: Vec<_> = self
             .tabs
+            .iter()
+            .flat_map(|t| self.all_panes_for_tab(t, cx))
+            .collect();
+        let has_busy = all_panes
             .iter()
             .any(|t| t.read(cx).session_state.kind != SessionKind::Idle);
         if !has_busy {
             self.record_all_tabs(cx);
-            for tab in &self.tabs {
+            for tab in all_panes {
                 tab.update(cx, |t, _| {
                     t.closing = true;
                     t.cleanup_hook_status();
@@ -652,7 +709,12 @@ impl TermWindow {
         self.scheme = scheme.clone();
         self.sync_skill_launcher_colors(cx);
         self.projects_sidebar.sync_input_colors(&scheme, cx);
-        for tab in &self.tabs {
+        let all_panes: Vec<_> = self
+            .tabs
+            .iter()
+            .flat_map(|t| self.all_panes_for_tab(t, cx))
+            .collect();
+        for tab in all_panes {
             tab.update(cx, |t, cx| t.apply_scheme(scheme.clone(), cx));
         }
         cx.notify();
@@ -675,7 +737,12 @@ impl TermWindow {
         self.sync_skill_launcher_colors(cx);
         self.projects_sidebar.sync_input_colors(&scheme, cx);
         self.start_projects_scan(cx);
-        for tab in &self.tabs {
+        let all_panes: Vec<_> = self
+            .tabs
+            .iter()
+            .flat_map(|t| self.all_panes_for_tab(t, cx))
+            .collect();
+        for tab in all_panes {
             tab.update(cx, |t, cx| {
                 t.apply_settings(settings.clone(), cx);
                 t.apply_scheme(scheme.clone(), cx);
@@ -701,7 +768,12 @@ impl TermWindow {
             self.scheme = next.clone();
             self.sync_skill_launcher_colors(cx);
             self.projects_sidebar.sync_input_colors(&next, cx);
-            for tab in &self.tabs {
+            let all_panes: Vec<_> = self
+                .tabs
+                .iter()
+                .flat_map(|t| self.all_panes_for_tab(t, cx))
+                .collect();
+            for tab in all_panes {
                 tab.update(cx, |t, cx| t.apply_scheme(next.clone(), cx));
             }
         }
@@ -715,7 +787,7 @@ impl TermWindow {
             z
         };
         notify_all_windows_settings(cx);
-        if let Some(tab) = self.current_tab().cloned() {
+        if let Some(tab) = self.active_focused_pane(cx).cloned() {
             tab.update(cx, |t, cx| {
                 t.show_hud(format!("{}%", (next_zoom * 100.0).round() as i32), cx);
             });
@@ -820,7 +892,7 @@ impl Render for TermWindow {
                 this.new_tab(None, None, None, false, window, cx);
             }))
             .on_action(cx.listener(|this, _: &NewWindow, _, cx| {
-                let cwd = this.current_tab().map(|t| {
+                let cwd = this.active_focused_pane(cx).map(|t| {
                     t.read(cx)
                         .current_directory()
                         .to_string_lossy()
@@ -829,7 +901,31 @@ impl Render for TermWindow {
                 spawn_new_window(None, cwd, None, cx);
             }))
             .on_action(cx.listener(|this, _: &CloseTab, window, cx| {
-                this.request_close_tab(this.active_index, window, cx);
+                this.close_active_pane_or_tab(window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &SplitVertical, window, cx| {
+                this.split_active_pane(SplitAxis::Vertical, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &SplitHorizontal, window, cx| {
+                this.split_active_pane(SplitAxis::Horizontal, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &FocusPaneUp, window, cx| {
+                this.focus_pane_in_direction(PaneDirection::Up, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &FocusPaneDown, window, cx| {
+                this.focus_pane_in_direction(PaneDirection::Down, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &FocusPaneLeft, window, cx| {
+                this.focus_pane_in_direction(PaneDirection::Left, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &FocusPaneRight, window, cx| {
+                this.focus_pane_in_direction(PaneDirection::Right, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &FocusNextPane, window, cx| {
+                this.cycle_split_pane(true, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &FocusPrevPane, window, cx| {
+                this.cycle_split_pane(false, window, cx);
             }))
             .on_action(cx.listener(|this, _: &CustomizeTab, window, cx| {
                 if let Some(tab_id) = this.current_tab().map(|t| t.read(cx).id) {
@@ -880,22 +976,22 @@ impl Render for TermWindow {
                 open_about_window(cx);
             }))
             .on_action(cx.listener(|this, _: &CopyAction, _, cx| {
-                if let Some(tab) = this.current_tab().cloned() {
+                if let Some(tab) = this.active_focused_pane(cx).cloned() {
                     tab.update(cx, |t, cx| t.copy_selection(cx));
                 }
             }))
             .on_action(cx.listener(|this, _: &PasteAction, _, cx| {
-                if let Some(tab) = this.current_tab().cloned() {
+                if let Some(tab) = this.active_focused_pane(cx).cloned() {
                     tab.update(cx, |t, cx| t.paste_clipboard(cx));
                 }
             }))
             .on_action(cx.listener(|this, _: &SelectAllAction, _, cx| {
-                if let Some(tab) = this.current_tab().cloned() {
+                if let Some(tab) = this.active_focused_pane(cx).cloned() {
                     tab.update(cx, |t, cx| t.select_all(cx));
                 }
             }))
             .on_action(cx.listener(|this, _: &FindAction, window, cx| {
-                if let Some(tab) = this.current_tab().cloned() {
+                if let Some(tab) = this.active_focused_pane(cx).cloned() {
                     tab.update(cx, |t, cx| t.open_search(window, cx));
                 }
             }))
@@ -964,6 +1060,14 @@ impl Render for TermWindow {
             )
             .on_mouse_move(
                 cx.listener(|this, event: &gpui::MouseMoveEvent, window, cx| {
+                    if !cx.has_active_drag() && this.canvas_drop_zone.is_some() {
+                        this.canvas_drop_zone = None;
+                        cx.notify();
+                    }
+                    if this.split_drag.is_some() {
+                        this.handle_split_mouse_move(event, cx);
+                        return;
+                    }
                     if let Some((start_x, start_w)) = this.projects_sidebar.resize_drag {
                         let scale = crate::app_state::ui_scale(window).max(0.5);
                         let logical_vp = f32::from(window.viewport_size().width) / scale;
@@ -977,6 +1081,10 @@ impl Render for TermWindow {
             .on_mouse_up(
                 MouseButton::Left,
                 cx.listener(|this, _, _, cx| {
+                    this.canvas_drop_zone = None;
+                    if this.split_drag.take().is_some() {
+                        cx.notify();
+                    }
                     if this.projects_sidebar.resize_drag.take().is_some() {
                         let s = &mut cx.global_mut::<AppState>().settings;
                         s.ai_sidebar_width = this.projects_sidebar.width;
@@ -1005,12 +1113,12 @@ impl Render for TermWindow {
                             .flex_col()
                             .when(show_tab_bar, |d| d.child(self.render_tab_bar(cx)))
                             .child(match self.view_mode {
-                                ViewMode::Terminal => div()
-                                    .flex_1()
-                                    .w_full()
-                                    .min_h_0()
-                                    .when_some(self.current_tab().cloned(), |d, tab| d.child(tab))
-                                    .into_any_element(),
+                                ViewMode::Terminal => self.render_active_terminal_canvas(
+                                    show_sidebar,
+                                    show_tab_bar,
+                                    window,
+                                    cx,
+                                ),
                                 ViewMode::Overview => self.render_overview(cx).into_any_element(),
                                 ViewMode::CustomTabs => {
                                     self.render_custom_tabs_page(cx).into_any_element()

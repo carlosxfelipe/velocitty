@@ -45,14 +45,16 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
   - Press `F2` (or right-click a tab) to give a tab a custom name, color swatch, startup command, or mark it as a **Startup Tab**
   - Press `F3` to view, reorder, remove, and reopen saved Custom Tabs (`tabs.json`)
 - **Tab Overview (`F4`)**: Live grid preview of all open tabs
+- **Split Panes**: Vertical/horizontal split panes (`Cmd+D` / `Cmd+Shift+D` on macOS, `Ctrl+Shift+D` / `Ctrl+Shift+E` on Linux/Windows), draggable split dividers (double-click to reset `50/50`), directional/cyclic focus navigation, and drag-a-tab onto the terminal canvas edges to split
 - **Session & Activity Highlighting**:
   - Tints the tab and headerbar during **SSH/remote** sessions and **root/admin** sessions
   - Subtle wash over active tabs while a command is running
   - Visual bell flash & background tab attention indicator
 - **Terminal Extras**:
   - Regex / case-sensitive / whole-word / wrap-around **Find** bar (`Cmd+F` on macOS, `Ctrl+Shift+F` on Linux/Windows)
-  - **Copy Last Output** from the context menu
-  - Clickable links (`Cmd+Click` on macOS, `Ctrl+Click` on Linux/Windows) for OSC 8 hyperlinks and URLs
+  - **Copy on Select** toggle (`Preferences → Scrolling`), plus **Copy Last Output** from the context menu
+  - Full TUI mouse reporting (`?1000h`, `?1002h` drag, `?1003h` motion, `?1005h` UTF-8, `?1006h` SGR), focus reporting (`?1004h`), and `Option+Click` / `Alt+Click` prompt cursor positioning
+  - Clickable links (`Cmd+Click` on macOS, `Ctrl+Click` on Linux/Windows) for OSC 8 hyperlinks, URLs, `file://` URIs, and existing local file paths (including `:line:col`)
   - Drag-and-drop files/folders onto the terminal (quotes paths automatically and prepends `cd ` for a folder on an empty prompt)
   - Resize & zoom HUD indicator
 - **Internationalization (`po/*.po`)**:
@@ -204,7 +206,11 @@ velocitty [OPTIONS] [-- COMMAND...]
 | ------------------------ | -------------------------------------- | ---------------------------------- |
 | New Tab                  | `Cmd+T`                                | `Ctrl+Shift+T`                     |
 | New Window               | `Cmd+N`                                | `Ctrl+Shift+N`                     |
-| Close Tab                | `Cmd+W`                                | `Ctrl+Shift+W`                     |
+| Close Pane / Tab         | `Cmd+W`                                | `Ctrl+Shift+W`                     |
+| Split Vertically         | `Cmd+D`                                | `Ctrl+Shift+D`                     |
+| Split Horizontally       | `Cmd+Shift+D`                          | `Ctrl+Shift+E`                     |
+| Focus Pane (Directional) | `Cmd+Alt+Arrows`                       | `Ctrl+Alt+Arrows`                  |
+| Next / Previous Pane     | `Cmd+]` / `Cmd+[`                      | `Ctrl+Alt+]` / `Ctrl+Alt+[`        |
 | Customize Tab            | `F2`                                   | `F2`                               |
 | View Custom Tabs         | `F3`                                   | `F3`                               |
 | View All Tabs (Overview) | `F4`                                   | `F4`                               |

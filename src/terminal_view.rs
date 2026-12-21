@@ -25,7 +25,7 @@ use crate::ai::hooks::{
 };
 use crate::ai::sessions::supports_fork;
 use crate::app_state::{sp, ui_scale};
-use crate::config::{CursorBlink, CursorShape, ScrollbarVisibility, Settings};
+use crate::config::{CursorBlink, CursorShape, ScrollbarVisibility, Settings, home_dir};
 use crate::custom_tabs::{CustomTabEntry, CustomTabSnapshot};
 use crate::i18n::tr;
 use crate::native_menu::MenuSpecItem;
@@ -321,6 +321,9 @@ pub struct TermTab {
     hud_generation: u64,
     cursor_blink_on: bool,
     is_selecting: bool,
+    mouse_pressed_button: Option<u8>,
+    last_mouse_cell: Option<(usize, usize)>,
+    last_reported_focus: Option<bool>,
     last_bounds: Option<Bounds<Pixels>>,
     last_cell_size: (Pixels, Pixels),
     search_open: bool,
@@ -508,6 +511,9 @@ impl TermTab {
             hud_generation: 0,
             cursor_blink_on: true,
             is_selecting: false,
+            mouse_pressed_button: None,
+            last_mouse_cell: None,
+            last_reported_focus: None,
             last_bounds: None,
             last_cell_size: (px(8.0), px(18.0)),
             search_open: false,
@@ -1289,6 +1295,7 @@ impl TermTab {
             row_str.push(ch);
         }
         let target_byte = byte_offsets.get(term_point.column.0).copied()?;
+        drop(term);
         for mat in self.link_regex.find_iter(&row_str) {
             if target_byte >= mat.start() && target_byte < mat.end() {
                 let raw = mat.as_str();
@@ -1302,10 +1309,26 @@ impl TermTab {
                 }
             }
         }
-        None
+        extract_local_file_link(&row_str, target_byte, &self.current_directory())
     }
 
     fn open_link(&self, uri: &str) {
+        if let Some(raw_path) = uri.strip_prefix("file://") {
+            let no_frag = raw_path.split('#').next().unwrap_or(raw_path);
+            let decoded = no_frag.replace("%20", " ");
+            let candidate = Path::new(&decoded);
+            if candidate.exists() {
+                let _ = open::that_detached(candidate);
+                return;
+            }
+            if let Some(stripped) = strip_line_col_suffix(&decoded) {
+                let p = Path::new(stripped);
+                if p.exists() {
+                    let _ = open::that_detached(p);
+                }
+            }
+            return;
+        }
         if is_allowed_uri(uri) {
             let _ = open::that_detached(uri);
         }
@@ -1322,8 +1345,15 @@ impl TermTab {
         }
 
         let ks = &event.keystroke;
-        // Platform command shortcuts on macOS (Cmd+*) are handled by GPUI actions, not PTY
-        if cfg!(target_os = "macos") && ks.modifiers.platform {
+        // Platform command shortcuts on macOS (Cmd+*) are handled by GPUI actions,
+        // except Natural Text Editing line shortcuts (Cmd+Left/Right/Backspace/Delete).
+        let is_mac_line_edit = cfg!(target_os = "macos")
+            && ks.modifiers.platform
+            && !ks.modifiers.alt
+            && !ks.modifiers.control
+            && !ks.modifiers.shift
+            && matches!(ks.key.as_str(), "left" | "right" | "backspace" | "delete");
+        if cfg!(target_os = "macos") && ks.modifiers.platform && !is_mac_line_edit {
             return;
         }
 
@@ -1376,8 +1406,39 @@ impl TermTab {
 
         let mode = self.backend.mode();
         if mode.intersects(TermMode::MOUSE_MODE) && !event.modifiers.shift {
-            self.send_mouse_report(0, col, row, true, mode);
+            self.mouse_pressed_button = Some(0);
+            self.last_mouse_cell = Some((col, row));
+            self.send_mouse_report(0, col, row, true, event.modifiers, mode);
             return;
+        }
+
+        if event.modifiers.alt && !mode.contains(TermMode::ALT_SCREEN) {
+            let vp_cursor = {
+                let term = self.backend.term.lock();
+                let content = term.renderable_content();
+                point_to_viewport(content.display_offset, content.cursor.point)
+                    .map(|vp| (vp.column.0, vp.line))
+            };
+            if let Some((cursor_col, cursor_row)) = vp_cursor
+                && row == cursor_row
+                && col != cursor_col
+            {
+                let app_cursor = mode.contains(TermMode::APP_CURSOR);
+                let seq: &[u8] = if col > cursor_col {
+                    if app_cursor { b"\x1bOC" } else { b"\x1b[C" }
+                } else if app_cursor {
+                    b"\x1bOD"
+                } else {
+                    b"\x1b[D"
+                };
+                let steps = cursor_col.abs_diff(col).min(256);
+                let mut payload = Vec::with_capacity(steps * seq.len());
+                for _ in 0..steps {
+                    payload.extend_from_slice(seq);
+                }
+                self.backend.write_bytes(&payload);
+                return;
+            }
         }
 
         let sel_ty = match event.click_count {
@@ -1397,6 +1458,23 @@ impl TermTab {
         cx: &mut Context<Self>,
     ) {
         self.focus_handle.focus(window, cx);
+        let mode = self.backend.mode();
+        if mode.intersects(TermMode::MOUSE_MODE)
+            && !event.modifiers.shift
+            && let Some((_, _, col, row)) = self.grid_point_from_mouse(event.position)
+        {
+            #[cfg(not(target_os = "macos"))]
+            {
+                self.fallback_context_menu = None;
+                dismiss_active_native_menu(cx);
+            }
+            self.mouse_pressed_button = Some(2);
+            self.last_mouse_cell = Some((col, row));
+            self.send_mouse_report(2, col, row, true, event.modifiers, mode);
+            cx.stop_propagation();
+            cx.notify();
+            return;
+        }
         let link = self
             .grid_point_from_mouse(event.position)
             .and_then(|(pt, _, _, _)| self.link_at_point(pt));
@@ -1428,6 +1506,70 @@ impl TermTab {
         }
     }
 
+    fn on_mouse_up_right(
+        &mut self,
+        event: &MouseUpEvent,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) {
+        if self.mouse_pressed_button != Some(2) {
+            return;
+        }
+        self.mouse_pressed_button = None;
+        self.last_mouse_cell = None;
+        let mode = self.backend.mode();
+        if mode.intersects(TermMode::MOUSE_MODE)
+            && let Some((_, _, col, row)) = self.grid_point_from_mouse(event.position)
+        {
+            self.send_mouse_report(2, col, row, false, event.modifiers, mode);
+        }
+    }
+
+    fn on_mouse_down_middle(
+        &mut self,
+        event: &MouseDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        #[cfg(not(target_os = "macos"))]
+        {
+            self.fallback_context_menu = None;
+            dismiss_active_native_menu(cx);
+        }
+        self.focus_handle.focus(window, cx);
+        let mode = self.backend.mode();
+        if mode.intersects(TermMode::MOUSE_MODE)
+            && !event.modifiers.shift
+            && let Some((_, _, col, row)) = self.grid_point_from_mouse(event.position)
+        {
+            self.mouse_pressed_button = Some(1);
+            self.last_mouse_cell = Some((col, row));
+            self.send_mouse_report(1, col, row, true, event.modifiers, mode);
+            return;
+        }
+        self.paste_clipboard(cx);
+        cx.notify();
+    }
+
+    fn on_mouse_up_middle(
+        &mut self,
+        event: &MouseUpEvent,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) {
+        if self.mouse_pressed_button != Some(1) {
+            return;
+        }
+        self.mouse_pressed_button = None;
+        self.last_mouse_cell = None;
+        let mode = self.backend.mode();
+        if mode.intersects(TermMode::MOUSE_MODE)
+            && let Some((_, _, col, row)) = self.grid_point_from_mouse(event.position)
+        {
+            self.send_mouse_report(1, col, row, false, event.modifiers, mode);
+        }
+    }
+
     fn on_mouse_move(
         &mut self,
         event: &MouseMoveEvent,
@@ -1444,8 +1586,21 @@ impl TermTab {
         }
 
         let mode = self.backend.mode();
-        if mode.contains(TermMode::MOUSE_MOTION) && !event.modifiers.shift {
-            self.send_mouse_report(35, col, row, true, mode);
+        if !event.modifiers.shift {
+            if mode.contains(TermMode::MOUSE_DRAG)
+                && let Some(btn) = self.mouse_pressed_button
+            {
+                if self.last_mouse_cell != Some((col, row)) {
+                    self.last_mouse_cell = Some((col, row));
+                    self.send_mouse_report(btn + 32, col, row, true, event.modifiers, mode);
+                }
+            } else if mode.contains(TermMode::MOUSE_MOTION)
+                && self.last_mouse_cell != Some((col, row))
+            {
+                self.last_mouse_cell = Some((col, row));
+                let btn = self.mouse_pressed_button.map_or(35, |b| b + 32);
+                self.send_mouse_report(btn, col, row, true, event.modifiers, mode);
+            }
         }
 
         let link_mod = if cfg!(target_os = "macos") {
@@ -1468,18 +1623,24 @@ impl TermTab {
         &mut self,
         event: &MouseUpEvent,
         _window: &mut Window,
-        _cx: &mut Context<Self>,
+        cx: &mut Context<Self>,
     ) {
         if self.is_selecting {
             self.is_selecting = false;
+            if self.settings.copy_on_select {
+                self.copy_selection(cx);
+            }
             return;
         }
+        let was_pressed = self.mouse_pressed_button.take();
+        self.last_mouse_cell = None;
         let mode = self.backend.mode();
-        if mode.intersects(TermMode::MOUSE_MODE)
+        if was_pressed == Some(0)
+            && mode.intersects(TermMode::MOUSE_MODE)
             && !event.modifiers.shift
             && let Some((_, _, col, row)) = self.grid_point_from_mouse(event.position)
         {
-            self.send_mouse_report(0, col, row, false, mode);
+            self.send_mouse_report(0, col, row, false, event.modifiers, mode);
         }
     }
 
@@ -1514,7 +1675,10 @@ impl TermTab {
             && let Some((_, _, col, row)) = self.grid_point_from_mouse(event.position)
         {
             let btn = if dy > 0.0 { 64 } else { 65 };
-            self.send_mouse_report(btn, col, row, true, mode);
+            let ticks = dy.abs().round().clamp(1.0, 5.0) as usize;
+            for _ in 0..ticks {
+                self.send_mouse_report(btn, col, row, true, event.modifiers, mode);
+            }
             return;
         }
         if mode.contains(TermMode::ALT_SCREEN) && mode.contains(TermMode::ALTERNATE_SCROLL) {
@@ -1543,22 +1707,16 @@ impl TermTab {
         }
     }
 
-    fn send_mouse_report(&self, button: u8, col: usize, row: usize, pressed: bool, mode: TermMode) {
-        let c = col + 1;
-        let r = row + 1;
-        if mode.contains(TermMode::SGR_MOUSE) {
-            let suffix = if pressed { 'M' } else { 'm' };
-            let seq = format!("\x1b[<{button};{c};{r}{suffix}");
-            self.backend.write_bytes(seq.as_bytes());
-        } else if pressed && c < 223 && r < 223 {
-            let seq = [
-                27u8,
-                b'[',
-                b'M',
-                button + 32,
-                (c as u8) + 32,
-                (r as u8) + 32,
-            ];
+    fn send_mouse_report(
+        &self,
+        button: u8,
+        col: usize,
+        row: usize,
+        pressed: bool,
+        mods: gpui::Modifiers,
+        mode: TermMode,
+    ) {
+        if let Some(seq) = encode_mouse_report(button, col, row, pressed, mods, mode) {
             self.backend.write_bytes(&seq);
         }
     }
@@ -2319,6 +2477,13 @@ impl Render for TermTab {
             CursorStyle::IBeam
         };
         let focused = self.focus_handle.is_focused(window);
+        if self.last_reported_focus != Some(focused) {
+            self.last_reported_focus = Some(focused);
+            if self.backend.mode().contains(TermMode::FOCUS_IN_OUT) {
+                self.backend
+                    .write_bytes(if focused { b"\x1b[I" } else { b"\x1b[O" });
+            }
+        }
         let focus_handle = self.focus_handle.clone();
         let paint_entity = entity.clone();
 
@@ -2342,8 +2507,11 @@ impl Render for TermTab {
                     .on_key_down(cx.listener(Self::on_key_down))
                     .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down_left))
                     .on_mouse_down(MouseButton::Right, cx.listener(Self::on_mouse_down_right))
+                    .on_mouse_down(MouseButton::Middle, cx.listener(Self::on_mouse_down_middle))
                     .on_mouse_move(cx.listener(Self::on_mouse_move))
                     .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up_left))
+                    .on_mouse_up(MouseButton::Right, cx.listener(Self::on_mouse_up_right))
+                    .on_mouse_up(MouseButton::Middle, cx.listener(Self::on_mouse_up_middle))
                     .on_scroll(cx.listener(Self::on_scroll_wheel))
                     .on_drop(cx.listener(Self::on_drop_paths))
                     .child(
@@ -2606,36 +2774,175 @@ fn is_allowed_uri(uri: &str) -> bool {
         || lower.starts_with("https://")
         || lower.starts_with("ftp://")
         || lower.starts_with("mailto:")
+        || lower.starts_with("file://")
+}
+
+pub(crate) fn encode_mouse_report(
+    button: u8,
+    col: usize,
+    row: usize,
+    pressed: bool,
+    mods: gpui::Modifiers,
+    mode: TermMode,
+) -> Option<Vec<u8>> {
+    let mut cb = button;
+    if mods.shift {
+        cb |= 4;
+    }
+    if mods.alt {
+        cb |= 8;
+    }
+    if mods.control {
+        cb |= 16;
+    }
+    let c = col + 1;
+    let r = row + 1;
+
+    if mode.contains(TermMode::SGR_MOUSE) {
+        let suffix = if pressed { 'M' } else { 'm' };
+        return Some(format!("\x1b[<{cb};{c};{r}{suffix}").into_bytes());
+    }
+
+    let btn_code = if pressed { cb } else { (cb & !0x03) | 3 };
+    if mode.contains(TermMode::UTF8_MOUSE) {
+        if c > 2015 || r > 2015 {
+            return None;
+        }
+        let mut out = Vec::with_capacity(12);
+        out.extend_from_slice(b"\x1b[M");
+        for code in [btn_code as u32 + 32, c as u32 + 32, r as u32 + 32] {
+            let ch = char::from_u32(code)?;
+            let mut buf = [0u8; 4];
+            out.extend_from_slice(ch.encode_utf8(&mut buf).as_bytes());
+        }
+        return Some(out);
+    }
+
+    if c < 223 && r < 223 {
+        Some(vec![
+            27u8,
+            b'[',
+            b'M',
+            btn_code.saturating_add(32),
+            (c as u8) + 32,
+            (r as u8) + 32,
+        ])
+    } else {
+        None
+    }
+}
+
+fn strip_line_col_suffix(token: &str) -> Option<&str> {
+    let before_frag = token.split('#').next().unwrap_or(token);
+    let mut base = before_frag;
+    for _ in 0..2 {
+        let Some((prefix, tail)) = base.rsplit_once(':') else {
+            break;
+        };
+        if !tail.is_empty() && tail.bytes().all(|b| b.is_ascii_digit()) && !prefix.is_empty() {
+            base = prefix;
+        } else {
+            break;
+        }
+    }
+    (base != token).then_some(base)
+}
+
+pub(crate) fn extract_local_file_link(
+    row_str: &str,
+    target_byte: usize,
+    cwd: &Path,
+) -> Option<String> {
+    if target_byte >= row_str.len() {
+        return None;
+    }
+    let is_delim = |ch: char| {
+        ch.is_whitespace()
+            || matches!(
+                ch,
+                '(' | ')' | '[' | ']' | '<' | '>' | '"' | '\'' | ',' | ';' | '`'
+            )
+    };
+    let start = row_str[..=target_byte]
+        .char_indices()
+        .rev()
+        .find(|(_, ch)| is_delim(*ch))
+        .map_or(0, |(idx, ch)| idx + ch.len_utf8());
+    let end = row_str[target_byte..]
+        .char_indices()
+        .find(|(_, ch)| is_delim(*ch))
+        .map_or(row_str.len(), |(idx, _)| target_byte + idx);
+    if start >= end || target_byte < start || target_byte >= end {
+        return None;
+    }
+
+    let raw_token = row_str[start..end].trim_matches(|ch| matches!(ch, '.' | ':'));
+    if raw_token.is_empty() || !(raw_token.contains('/') || raw_token.starts_with("~/")) {
+        return None;
+    }
+
+    let candidate_raw = strip_line_col_suffix(raw_token)
+        .or_else(|| raw_token.split('#').next())
+        .unwrap_or(raw_token);
+    let resolved = if let Some(rest) = candidate_raw.strip_prefix("~/") {
+        home_dir().join(rest)
+    } else {
+        let p = Path::new(candidate_raw);
+        if p.is_absolute() {
+            p.to_path_buf()
+        } else {
+            cwd.join(p)
+        }
+    };
+    resolved
+        .exists()
+        .then(|| format!("file://{}", resolved.display()))
 }
 
 fn encode_keystroke(ks: &gpui::Keystroke, mode: TermMode) -> Option<Vec<u8>> {
+    encode_keystroke_for_os(ks, mode, cfg!(target_os = "macos"))
+}
+
+fn encode_keystroke_for_os(
+    ks: &gpui::Keystroke,
+    mode: TermMode,
+    is_macos: bool,
+) -> Option<Vec<u8>> {
     let app_cursor = mode.contains(TermMode::APP_CURSOR);
     let mods = &ks.modifiers;
     let mod_param = 1 + (mods.shift as u8) + ((mods.alt as u8) * 2) + ((mods.control as u8) * 4);
 
     let key = ks.key.as_str();
 
-    if mods.control && !mods.platform {
-        if key.len() == 1 {
-            let b = key.as_bytes()[0];
-            let ctrl_byte = match b {
-                b'a'..=b'z' => Some(b - b'a' + 1),
-                b'A'..=b'Z' => Some(b - b'A' + 1),
-                b'@' | b' ' => Some(0),
-                b'[' => Some(27),
-                b'\\' => Some(28),
-                b']' => Some(29),
-                b'^' | b'6' => Some(30),
-                b'_' | b'-' => Some(31),
-                _ => None,
+    if is_macos && mods.platform && !mods.alt && !mods.control && !mods.shift {
+        return match key {
+            "left" => Some(vec![0x01]),
+            "right" => Some(vec![0x05]),
+            "backspace" => Some(vec![0x15]),
+            "delete" => Some(vec![0x0b]),
+            _ => None,
+        };
+    }
+
+    if mods.control && !mods.platform && key.len() == 1 {
+        let b = key.as_bytes()[0];
+        let ctrl_byte = match b {
+            b'a'..=b'z' => Some(b - b'a' + 1),
+            b'A'..=b'Z' => Some(b - b'A' + 1),
+            b'@' | b' ' => Some(0),
+            b'[' => Some(27),
+            b'\\' => Some(28),
+            b']' => Some(29),
+            b'^' | b'6' => Some(30),
+            b'_' | b'-' => Some(31),
+            _ => None,
+        };
+        if let Some(byte) = ctrl_byte {
+            return if mods.alt {
+                Some(vec![0x1b, byte])
+            } else {
+                Some(vec![byte])
             };
-            if let Some(byte) = ctrl_byte {
-                return if mods.alt {
-                    Some(vec![0x1b, byte])
-                } else {
-                    Some(vec![byte])
-                };
-            }
         }
     }
 
@@ -2833,6 +3140,96 @@ mod tests {
                 false,
             ),
             AgentActivity::Working
+        );
+    }
+
+    #[test]
+    fn encode_mouse_report_supports_sgr_utf8_and_normal() {
+        let none = gpui::Modifiers::default();
+        assert_eq!(
+            encode_mouse_report(
+                0,
+                4,
+                9,
+                true,
+                none,
+                TermMode::MOUSE_REPORT_CLICK | TermMode::SGR_MOUSE
+            ),
+            Some(b"\x1b[<0;5;10M".to_vec())
+        );
+        assert_eq!(
+            encode_mouse_report(
+                2,
+                4,
+                9,
+                false,
+                none,
+                TermMode::MOUSE_REPORT_CLICK | TermMode::SGR_MOUSE
+            ),
+            Some(b"\x1b[<2;5;10m".to_vec())
+        );
+        assert_eq!(
+            encode_mouse_report(0, 0, 0, false, none, TermMode::MOUSE_REPORT_CLICK),
+            Some(vec![27, b'[', b'M', 35, 33, 33])
+        );
+        assert!(
+            encode_mouse_report(
+                0,
+                300,
+                10,
+                true,
+                none,
+                TermMode::MOUSE_REPORT_CLICK | TermMode::UTF8_MOUSE
+            )
+            .is_some()
+        );
+    }
+
+    #[test]
+    fn extract_local_file_link_resolves_relative_and_line_suffixes() {
+        assert!(is_allowed_uri("file:///tmp/example.rs#L10"));
+        let dir = std::env::temp_dir().join(format!("velocitty-file-link-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        let file = dir.join("src/main.rs");
+        std::fs::write(&file, "fn main() {}\n").unwrap();
+
+        let line = "error in src/main.rs:12:5 while compiling";
+        let idx = line.find("main.rs").unwrap();
+        assert_eq!(
+            extract_local_file_link(line, idx, &dir),
+            Some(format!("file://{}", file.display()))
+        );
+        assert_eq!(extract_local_file_link(line, 0, &dir), None);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn macos_natural_line_editing_shortcuts_encode_control_sequences() {
+        let ks = |key: &str| gpui::Keystroke {
+            modifiers: gpui::Modifiers {
+                platform: true,
+                ..Default::default()
+            },
+            key: key.to_string(),
+            key_char: None,
+        };
+        assert_eq!(
+            encode_keystroke_for_os(&ks("left"), TermMode::NONE, true),
+            Some(vec![0x01])
+        );
+        assert_eq!(
+            encode_keystroke_for_os(&ks("right"), TermMode::NONE, true),
+            Some(vec![0x05])
+        );
+        assert_eq!(
+            encode_keystroke_for_os(&ks("backspace"), TermMode::NONE, true),
+            Some(vec![0x15])
+        );
+        assert_eq!(
+            encode_keystroke_for_os(&ks("delete"), TermMode::NONE, true),
+            Some(vec![0x0b])
         );
     }
 }

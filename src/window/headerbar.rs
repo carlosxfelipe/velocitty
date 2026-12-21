@@ -14,8 +14,8 @@ use crate::terminal_view::AgentActivity;
 use super::{TermWindow, ViewMode};
 
 #[derive(Clone)]
-struct DraggedTab {
-    index: usize,
+pub(super) struct DraggedTab {
+    pub(super) index: usize,
 }
 
 struct DragTabPreview {
@@ -317,7 +317,7 @@ impl TermWindow {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        let active_tab = self.current_tab().map(|t| t.read(cx));
+        let active_tab = self.active_focused_pane(cx).map(|t| t.read(cx));
         let (base_bg, base_fg) = if self.view_mode == ViewMode::Terminal {
             active_tab
                 .and_then(|t| t.accent_color())
@@ -732,14 +732,24 @@ impl TermWindow {
                 let tab = entity.read(cx);
                 let tab_id = tab.id;
                 let active = idx == self.active_index;
-                let title: SharedString = tab.title.clone().into();
+                let panes = self.all_panes_for_tab(entity, cx);
+                let pane_count = panes.len();
+                let title_text = if active {
+                    self.active_focused_pane(cx)
+                        .map(|p| p.read(cx).title.clone())
+                        .unwrap_or_else(|| tab.title.clone())
+                } else {
+                    tab.title.clone()
+                };
+                let title: SharedString = title_text.clone().into();
                 let startup = tab.startup;
-                let activity_dot = activity_color(&self.scheme, tab.displayed_activity());
-                let attention = tab.needs_attention;
+                let activity_dot =
+                    activity_color(&self.scheme, self.tab_aggregated_activity(entity, cx));
+                let attention = panes.iter().any(|p| p.read(cx).needs_attention);
                 let status_dot =
                     activity_dot.or_else(|| attention.then(|| self.scheme.remote.to_hsla()));
                 let accent = tab.accent_color().map(|(bg, _)| bg.to_hsla());
-                let running = tab.is_running_highlighted();
+                let running = panes.iter().any(|p| p.read(cx).is_running_highlighted());
                 let drag_info = DraggedTab { index: idx };
 
                 div()
@@ -832,8 +842,21 @@ impl TermWindow {
                                         gpui::FontWeight::NORMAL
                                     })
                                     .truncate()
-                                    .child(tab.title.clone()),
-                            ),
+                                    .child(title_text),
+                            )
+                            .when(pane_count > 1, |d| {
+                                d.child(
+                                    div()
+                                        .px_1()
+                                        .rounded_sm()
+                                        .bg(tf.opacity(0.14))
+                                        .text_size(sp(10.0))
+                                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                                        .text_color(tf.opacity(0.85))
+                                        .flex_shrink_0()
+                                        .child(format!("{pane_count}")),
+                                )
+                            }),
                     )
                     .child(
                         div()

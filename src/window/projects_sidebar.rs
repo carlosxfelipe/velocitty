@@ -295,8 +295,11 @@ impl TermWindow {
             .enumerate()
             .map(|(idx, entity)| {
                 let t = entity.read(cx);
-                let dot_col = activity_color(&self.scheme, t.displayed_activity())
-                    .or_else(|| t.needs_attention.then_some(accent));
+                let panes = self.all_panes_for_tab(entity, cx);
+                let attention = panes.iter().any(|p| p.read(cx).needs_attention);
+                let dot_col =
+                    activity_color(&self.scheme, self.tab_aggregated_activity(entity, cx))
+                        .or_else(|| attention.then_some(accent));
                 LiveTabInfo {
                     idx,
                     id: t.id,

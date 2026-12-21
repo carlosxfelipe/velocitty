@@ -70,7 +70,7 @@ impl TermWindow {
         self.view_mode = ViewMode::Terminal;
 
         let target_cwd = self
-            .current_tab()
+            .active_focused_pane(cx)
             .map(|t| t.read(cx).current_directory())
             .unwrap_or_else(home_dir);
         let path_env = std::env::var("PATH").ok();
@@ -279,7 +279,7 @@ impl TermWindow {
             pinned: false,
         };
 
-        if let Some(tab) = self.current_tab().cloned()
+        if let Some(tab) = self.active_focused_pane(cx).cloned()
             && tab.read(cx).can_reuse_for_ai_launch(&spec.cwd)
         {
             tab.update(cx, |t, cx| t.inject_ai_launch(launch, cx));

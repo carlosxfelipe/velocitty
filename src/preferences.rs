@@ -687,6 +687,21 @@ impl PreferencesWindow {
                     ))
                     .child(div().h(px(1.0)).bg(border))
                     .child(switch_row(
+                        "copy-on-select",
+                        tr("Copy text to the clipboard when selected"),
+                        None,
+                        settings.copy_on_select,
+                        fg,
+                        muted,
+                        accent,
+                        cx,
+                        |val, cx| {
+                            cx.global_mut::<AppState>().settings.copy_on_select = val;
+                            notify_all_windows_settings(cx);
+                        },
+                    ))
+                    .child(div().h(px(1.0)).bg(border))
+                    .child(switch_row(
                         "scroll-keystroke",
                         tr("Scroll to the bottom when you press a key"),
                         None,
@@ -1645,6 +1660,44 @@ impl PreferencesWindow {
                     ),
                     (tr("Zoom Out"), if is_mac { "⌘-" } else { "Ctrl+-" }),
                     (tr("Reset Zoom"), if is_mac { "⌘0" } else { "Ctrl+0" }),
+                ],
+            ),
+            (
+                tr("Split Panes"),
+                &[
+                    (
+                        tr("Split Vertically"),
+                        if is_mac { "⌘D" } else { "Ctrl+Shift+D" },
+                    ),
+                    (
+                        tr("Split Horizontally"),
+                        if is_mac { "⌘⇧D" } else { "Ctrl+Shift+E" },
+                    ),
+                    (
+                        tr("Close Active Pane / Tab"),
+                        if is_mac { "⌘W" } else { "Ctrl+Shift+W" },
+                    ),
+                    (
+                        tr("Focus Pane Up"),
+                        if is_mac { "⌘⌥↑" } else { "Ctrl+Alt+↑" },
+                    ),
+                    (
+                        tr("Focus Pane Down"),
+                        if is_mac { "⌘⌥↓" } else { "Ctrl+Alt+↓" },
+                    ),
+                    (
+                        tr("Focus Pane Left"),
+                        if is_mac { "⌘⌥←" } else { "Ctrl+Alt+←" },
+                    ),
+                    (
+                        tr("Focus Pane Right"),
+                        if is_mac { "⌘⌥→" } else { "Ctrl+Alt+→" },
+                    ),
+                    (tr("Next Pane"), if is_mac { "⌘]" } else { "Ctrl+Alt+]" }),
+                    (
+                        tr("Previous Pane"),
+                        if is_mac { "⌘[" } else { "Ctrl+Alt+[" },
+                    ),
                 ],
             ),
             (

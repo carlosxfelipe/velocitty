@@ -106,17 +106,26 @@ impl TermWindow {
                         let tab = entity.read(cx);
                         let tab_id = tab.id;
                         let active = idx == self.active_index;
-                        let (card_bg, card_fg) = tab
+                        let panes = self.all_panes_for_tab(entity, cx);
+                        let pane_count = panes.len();
+                        let focused = if active {
+                            self.active_focused_pane(cx).map(|p| p.read(cx))
+                        } else {
+                            None
+                        };
+                        let display_tab = focused.unwrap_or(tab);
+                        let (card_bg, card_fg) = display_tab
                             .accent_color()
+                            .or_else(|| tab.accent_color())
                             .map(|(b, f)| (b.to_hsla(), f.to_hsla()))
                             .unwrap_or((self.scheme.background.to_hsla(), fg));
-                        let running = tab.is_running_highlighted();
-                        let activity = tab.displayed_activity();
+                        let running = panes.iter().any(|p| p.read(cx).is_running_highlighted());
+                        let activity = self.tab_aggregated_activity(entity, cx);
                         let activity_col = activity_color(&self.scheme, activity);
                         let activity_label = activity.label_key().map(tr);
-                        let can_fork =
-                            ai_sessions_enabled && tab.agent_profile.is_some_and(supports_fork);
-                        let preview = tab.preview_lines(8).join("\n");
+                        let can_fork = ai_sessions_enabled
+                            && display_tab.agent_profile.is_some_and(supports_fork);
+                        let preview = display_tab.preview_lines(8).join("\n");
 
                         div()
                             .id(("overview-card", tab_id))
@@ -196,6 +205,21 @@ impl TermWindow {
                                             .flex()
                                             .items_center()
                                             .gap_1()
+                                            .when(pane_count > 1, |d| {
+                                                d.child(
+                                                    div()
+                                                        .px_1p5()
+                                                        .py_0p5()
+                                                        .rounded_full()
+                                                        .bg(card_fg.opacity(0.12))
+                                                        .text_size(sp(10.0))
+                                                        .text_color(card_fg)
+                                                        .child(format!(
+                                                            "{pane_count} {}",
+                                                            tr("panes")
+                                                        )),
+                                                )
+                                            })
                                             .when_some(activity_label, |d, label| {
                                                 d.child(
                                                     div()

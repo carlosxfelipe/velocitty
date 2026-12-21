@@ -9,6 +9,7 @@ mod native_menu;
 mod palette;
 mod preferences;
 mod shell;
+mod split_pane;
 mod terminal_backend;
 mod terminal_view;
 mod text_input;

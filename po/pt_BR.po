@@ -707,3 +707,57 @@ msgstr "Configure as Pastas de Trabalho em Preferências"
 
 msgid "Launch Default Agent"
 msgstr "Abrir Agente Padrão"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Copiar texto para a área de transferência ao selecionar"
+
+msgid "Drop Left"
+msgstr "Soltar à Esquerda"
+
+msgid "Drop Right"
+msgstr "Soltar à Direita"
+
+msgid "Drop Above"
+msgstr "Soltar Acima"
+
+msgid "Drop Below"
+msgstr "Soltar Abaixo"
+
+msgid "New Split Pane"
+msgstr "Novo Painel Dividido"
+
+msgid "Split Tabs"
+msgstr "Dividir Abas"
+
+msgid "panes"
+msgstr "painéis"
+
+msgid "Split Panes"
+msgstr "Painéis Divididos"
+
+msgid "Split Vertically"
+msgstr "Dividir Verticalmente"
+
+msgid "Split Horizontally"
+msgstr "Dividir Horizontalmente"
+
+msgid "Close Active Pane / Tab"
+msgstr "Fechar Painel / Aba Ativo"
+
+msgid "Focus Pane Up"
+msgstr "Focar Painel Acima"
+
+msgid "Focus Pane Down"
+msgstr "Focar Painel Abaixo"
+
+msgid "Focus Pane Left"
+msgstr "Focar Painel à Esquerda"
+
+msgid "Focus Pane Right"
+msgstr "Focar Painel à Direita"
+
+msgid "Next Pane"
+msgstr "Próximo Painel"
+
+msgid "Previous Pane"
+msgstr "Painel Anterior"
