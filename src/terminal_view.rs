@@ -2888,9 +2888,6 @@ pub(crate) fn extract_local_file_link(
     target_byte: usize,
     cwd: &Path,
 ) -> Option<String> {
-    if target_byte >= row_str.len() {
-        return None;
-    }
     let is_delim = |ch: char| {
         ch.is_whitespace()
             || matches!(
@@ -2898,7 +2895,12 @@ pub(crate) fn extract_local_file_link(
                 '(' | ')' | '[' | ']' | '<' | '>' | '"' | '\'' | ',' | ';' | '`'
             )
     };
-    let start = row_str[..=target_byte]
+    // Slicing with `..=target_byte` would panic when a multi-byte character starts there.
+    let target_ch = row_str.get(target_byte..)?.chars().next()?;
+    if is_delim(target_ch) {
+        return None;
+    }
+    let start = row_str[..target_byte]
         .char_indices()
         .rev()
         .find(|(_, ch)| is_delim(*ch))
@@ -3218,6 +3220,20 @@ mod tests {
             )
             .is_some()
         );
+    }
+
+    #[test]
+    fn extract_local_file_link_accepts_any_column_of_non_ascii_rows() {
+        let dir = std::env::temp_dir().join(format!("velocitty-link-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("ação")).unwrap();
+        let row = "╭── › ação/ 日本 🚀 ──╮";
+        let hits: String = row
+            .char_indices()
+            .filter(|(byte, _)| extract_local_file_link(row, *byte, &dir).is_some())
+            .map(|(_, ch)| ch)
+            .collect();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(hits, "ação/");
     }
 
     #[test]
