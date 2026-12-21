@@ -5,7 +5,7 @@
 Built primarily for **macOS** (Metal + native AppKit integration), with **Linux** support (**Wayland & X11** via wgpu):
 
 - **macOS (primary)**: Native `NSMenu` context/main menus, translucent blurred Preferences sidebar, native `NSAlert` close confirmation, live `NSColor` accent syncing, and `libproc` / `sysctl` session & CWD detection.
-- **Linux (Wayland & X11)**: GPUI `AnchoredPopup` menus, client-side decorations (CSD) with rounded corners, `gsettings` live accessibility text scaling, `/proc` session & CWD detection, and `.deb` / `.tar.gz` packaging.
+- **Linux (Wayland & X11)**: GPUI `AnchoredPopup` menus, client-side decorations (CSD) with rounded corners, `gsettings` live accessibility text scaling, `/proc` session & CWD detection, and `.deb` / `.rpm` / `.tar.gz` packaging.
 - **Windows**: Untested (basic ConPTY / Direct3D scaffolding only; not yet tested on Windows, and Unix-specific features such as session/activity highlighting, Copy Last Output, live CWD tracking, and OS locale detection are not implemented).
 
 ## Screenshots
@@ -133,7 +133,7 @@ Optional flags:
 
 ### Packaging (Linux)
 
-Build a portable `.tar.gz` bundle (with `install.sh`, `.desktop` entry, and icon) and a `.deb` package in `dist/`:
+Build a portable `.tar.gz` bundle (with `install.sh`, `.desktop` entry, and icon), a `.deb` package, and an `.rpm` package (for Fedora / RPM-based distributions) in `dist/`:
 
 ```bash
 ./build_linux.sh
@@ -143,6 +143,7 @@ Optional flags:
 
 ```bash
 ./build_linux.sh --no-deb     # Skip .deb package creation
+./build_linux.sh --no-rpm     # Skip .rpm package creation
 ./build_linux.sh --no-tar     # Skip .tar.gz archive creation
 ./build_linux.sh --install    # Install locally into ~/.local
 ```

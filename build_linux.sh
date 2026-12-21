@@ -11,9 +11,18 @@ MAINTAINER="Carlos Felipe Araújo <carlosxfelipe@gmail.com>"
 DIST_DIR="${ROOT_DIR}/dist"
 
 BUILD_DEB=true
+BUILD_RPM=true
 BUILD_TAR=true
 LOCAL_INSTALL=false
 TARGET_TRIPLE=""
+
+CLEANUP_DIRS=()
+cleanup() {
+	for d in "${CLEANUP_DIRS[@]}"; do
+		rm -rf "$d"
+	done
+}
+trap cleanup EXIT
 
 usage() {
 	cat <<EOF
@@ -22,6 +31,7 @@ Usage: ./build_linux.sh [options]
 Options:
   --target <triple>   Build for a specific Rust target triple
   --no-deb            Skip .deb package creation
+  --no-rpm            Skip .rpm package creation
   --no-tar            Skip .tar.gz archive creation
   --install           Install into ~/.local (bin, desktop entry, icon)
   -h, --help          Show this help message
@@ -40,6 +50,10 @@ while [[ $# -gt 0 ]]; do
 			;;
 		--no-deb)
 			BUILD_DEB=false
+			shift
+			;;
+		--no-rpm)
+			BUILD_RPM=false
 			shift
 			;;
 		--no-tar)
@@ -83,18 +97,22 @@ map_arch() {
 		x86_64|amd64)
 			ARCH="x86_64"
 			DEB_ARCH="amd64"
+			RPM_ARCH="x86_64"
 			;;
 		aarch64|arm64)
 			ARCH="aarch64"
 			DEB_ARCH="arm64"
+			RPM_ARCH="aarch64"
 			;;
 		armv7l|armhf)
 			ARCH="armv7"
 			DEB_ARCH="armhf"
+			RPM_ARCH="armv7hl"
 			;;
 		*)
 			ARCH="$raw"
 			DEB_ARCH="$raw"
+			RPM_ARCH="$raw"
 			;;
 	esac
 }
@@ -255,7 +273,7 @@ if [[ "$BUILD_DEB" == true ]]; then
 	if command -v dpkg-deb >/dev/null 2>&1; then
 		DEB_NAME="${EXEC_NAME}_${VERSION}_${DEB_ARCH}.deb"
 		DEB_STAGING="$(mktemp -d)"
-		trap 'rm -rf "$DEB_STAGING"' EXIT
+		CLEANUP_DIRS+=("$DEB_STAGING")
 
 		mkdir -p "${DEB_STAGING}/DEBIAN" "${DEB_STAGING}/usr"
 		chmod 0755 "$DEB_STAGING" "${DEB_STAGING}/DEBIAN" "${DEB_STAGING}/usr"
@@ -286,6 +304,108 @@ EOF
 		echo "✅ Successfully packaged: dist/${DEB_NAME}"
 	else
 		echo "⚠️  Warning: dpkg-deb not found, skipping .deb package"
+	fi
+fi
+
+if [[ "$BUILD_RPM" == true ]]; then
+	if command -v rpmbuild >/dev/null 2>&1; then
+		RPM_NAME="${EXEC_NAME}-${VERSION}-1.${RPM_ARCH}.rpm"
+		RPM_TOPDIR="$(mktemp -d)"
+		CLEANUP_DIRS+=("$RPM_TOPDIR")
+		mkdir -p \
+			"${RPM_TOPDIR}/BUILD" \
+			"${RPM_TOPDIR}/BUILDROOT" \
+			"${RPM_TOPDIR}/RPMS" \
+			"${RPM_TOPDIR}/SOURCES" \
+			"${RPM_TOPDIR}/SPECS" \
+			"${RPM_TOPDIR}/SRPMS" \
+			"${RPM_TOPDIR}/tmp" \
+			"${RPM_TOPDIR}/rpmdb"
+
+		RPM_SPEC="${RPM_TOPDIR}/SPECS/${EXEC_NAME}.spec"
+		if [[ -n "$TARGET_TRIPLE" ]]; then
+			RPM_AUTOREQ="no"
+			RPM_REQUIRES="Requires: glibc, libgcc, libxcb, libxkbcommon, libxkbcommon-x11"
+		else
+			RPM_AUTOREQ="yes"
+			RPM_REQUIRES="# Shared library requirements detected automatically by RPM"
+		fi
+
+		{
+			cat <<EOF
+%global debug_package %{nil}
+%define _build_id_links none
+
+Name:           ${EXEC_NAME}
+Version:        ${VERSION}
+Release:        1
+Summary:        Fast, intuitive terminal emulator in Rust & GPUI
+License:        GPL-3.0-or-later
+URL:            https://github.com/carlosxfelipe/velocitty
+BuildArch:      ${RPM_ARCH}
+AutoReq:        ${RPM_AUTOREQ}
+${RPM_REQUIRES}
+Recommends:     libwayland-client, vulkan-loader
+
+%description
+Fast, intuitive terminal emulator inspired by Linux Mint's Velocitty,
+rewritten from scratch in Rust using GPUI, alacritty_terminal, and portable-pty.
+
+%install
+mkdir -p %{buildroot}/usr/bin
+mkdir -p %{buildroot}/usr/share/applications
+mkdir -p %{buildroot}/usr/share/icons/hicolor/scalable/apps
+install -m 0755 "${BUNDLE_DIR}/bin/${EXEC_NAME}" "%{buildroot}/usr/bin/${EXEC_NAME}"
+install -m 0644 "${BUNDLE_DIR}/share/applications/${EXEC_NAME}.desktop" "%{buildroot}/usr/share/applications/${EXEC_NAME}.desktop"
+install -m 0644 "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" "%{buildroot}/usr/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg"
+EOF
+			for size in 128 256; do
+				if [[ -f "${BUNDLE_DIR}/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png" ]]; then
+					echo "mkdir -p %{buildroot}/usr/share/icons/hicolor/${size}x${size}/apps"
+					echo "install -m 0644 \"${BUNDLE_DIR}/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png\" \"%{buildroot}/usr/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png\""
+				fi
+			done
+			if [[ -f "${BUNDLE_DIR}/LICENSE" ]]; then
+				echo "mkdir -p %{buildroot}/usr/share/licenses/%{name}"
+				echo "install -m 0644 \"${BUNDLE_DIR}/LICENSE\" \"%{buildroot}/usr/share/licenses/%{name}/LICENSE\""
+			fi
+
+			cat <<EOF
+
+%files
+%attr(0755, root, root) /usr/bin/${EXEC_NAME}
+%attr(0644, root, root) /usr/share/applications/${EXEC_NAME}.desktop
+%attr(0644, root, root) /usr/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg
+EOF
+			for size in 128 256; do
+				if [[ -f "${BUNDLE_DIR}/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png" ]]; then
+					echo "%attr(0644, root, root) /usr/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png"
+				fi
+			done
+			if [[ -f "${BUNDLE_DIR}/LICENSE" ]]; then
+				echo "%dir /usr/share/licenses/%{name}"
+				echo "%attr(0644, root, root) /usr/share/licenses/%{name}/LICENSE"
+			fi
+		} > "$RPM_SPEC"
+
+		echo "📦 Creating Fedora/RPM package: dist/${RPM_NAME}"
+		rpmbuild -bb \
+			--define "_topdir ${RPM_TOPDIR}" \
+			--define "_tmppath ${RPM_TOPDIR}/tmp" \
+			--define "_dbpath ${RPM_TOPDIR}/rpmdb" \
+			--define "_buildrootdir ${RPM_TOPDIR}/BUILDROOT" \
+			--target "${RPM_ARCH}" \
+			"$RPM_SPEC" >/dev/null
+
+		BUILT_RPM="$(find "${RPM_TOPDIR}/RPMS" -name "*.rpm" -type f | head -n 1)"
+		if [[ -z "$BUILT_RPM" || ! -f "$BUILT_RPM" ]]; then
+			echo "❌ Error: failed to locate built .rpm package" >&2
+			exit 1
+		fi
+		cp "$BUILT_RPM" "${DIST_DIR}/${RPM_NAME}"
+		echo "✅ Successfully packaged: dist/${RPM_NAME}"
+	else
+		echo "⚠️  Warning: rpmbuild not found, skipping .rpm package"
 	fi
 fi
 
