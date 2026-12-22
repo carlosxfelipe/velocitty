@@ -39,8 +39,8 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 
 - **GPU-Accelerated Rendering**: Powered by GPUI (`gpui` + `gpui_platform`), `alacritty_terminal`, and `portable-pty`
 - **18 Built-in Palettes** (`.palette` INI format with Light / Dark / System variants & WCAG AA contrast):
-  - `Espresso`, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, `Catppuccin Mocha`, `Dracula`, `Monokai`, `Afterglow`, `Morada`, `Elio`, `iTerm2` (`BlackProfundo iTerm`), and `01-*` themes
-  - Custom `.palette` files supported from your user data directory (`velocitty/palettes/`)
+  - `Espresso`, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, `Catppuccin Mocha`, `Dracula`, `Monokai`, `Afterglow`, `Morada`, `Elio`, `iTerm2`, and `01-*` themes
+  - Custom `.palette` files supported (see [Custom Palettes](#custom-palettes))
 - **Tab Organization & Restoration (`F2` / `F3`)**:
   - Press `F2` (or right-click a tab) to give a tab a custom name, color swatch, startup command, or mark it as a **Startup Tab**
   - Press `F3` to view, reorder, remove, and reopen saved Custom Tabs (`tabs.json`)
@@ -73,6 +73,15 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 <p align="center">
   <img src="preview/preferences.png" alt="Velocitty Preferences — Appearance & Palettes" width="75%">
 </p>
+
+#### Custom Palettes
+
+You can add your own `.palette` themes (or override built-in ones by using the same filename, such as `Espresso.palette`) by placing `.palette` files in:
+
+- **macOS:** `~/Library/Application Support/org.x.velocitty/palettes/` (or `~/.local/share/velocitty/palettes/`)
+- **Linux:** `~/.local/share/velocitty/palettes/` (or `/usr/share/velocitty/palettes/`)
+
+Palettes use the INI format in [`data/palettes/`](data/palettes/) — see [`data/palettes/Espresso.palette`](data/palettes/Espresso.palette) for a single-theme palette (`[Palette]`) or [`data/palettes/Mint.palette`](data/palettes/Mint.palette) for a dual-variant palette (`[Light]` and `[Dark]`). Custom palettes are loaded at startup, so restart Velocitty after adding or editing a file for it to appear in **Preferences → Appearance**.
 
 ## Installation
 
