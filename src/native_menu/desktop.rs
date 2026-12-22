@@ -86,6 +86,8 @@ impl<T: 'static> Clone for MenuEntry<T> {
 
 fn map_sf_symbol(sym: Option<&str>) -> Option<&'static str> {
     match sym? {
+        "sun.max" => Some("icons/light-style.svg"),
+        "moon" => Some("icons/dark-style.svg"),
         "circle.lefthalf.filled" => Some("icons/prefs-appearance.svg"),
         "plus.magnifyingglass" => Some("icons/zoom-in.svg"),
         "minus.magnifyingglass" => Some("icons/zoom-out.svg"),
