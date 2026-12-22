@@ -136,104 +136,111 @@ impl TermWindow {
                     .border_b_1()
                     .border_color(border)
                     .flex()
-                    .items_center()
-                    .gap_1()
+                    .flex_col()
+                    .gap_1p5()
                     .child(
                         div()
-                            .flex_1()
+                            .w_full()
                             .min_w_0()
                             .child(self.projects_sidebar.search_input.clone()),
                     )
-                    .when(has_roots, |bar| {
-                        bar.child(
-                            div()
-                                .id("sidebar-new-project-btn")
-                                .w(sp(24.0))
-                                .h(sp(24.0))
-                                .rounded_md()
-                                .cursor_pointer()
-                                .bg(fg.opacity(0.06))
-                                .hover(|s| s.bg(fg.opacity(0.14)))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .child(
-                                    svg()
-                                        .path("icons/tab-new.svg")
-                                        .size(sp(12.0))
-                                        .text_color(fg),
+                    .child(
+                        div()
+                            .w_full()
+                            .flex()
+                            .items_center()
+                            .gap_1()
+                            .when(has_roots, |bar| {
+                                bar.child(
+                                    div()
+                                        .id("sidebar-new-project-btn")
+                                        .flex_1()
+                                        .h(sp(24.0))
+                                        .rounded_md()
+                                        .cursor_pointer()
+                                        .bg(fg.opacity(0.06))
+                                        .hover(|s| s.bg(fg.opacity(0.14)))
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .child(
+                                            svg()
+                                                .path("icons/tab-new.svg")
+                                                .size(sp(12.0))
+                                                .text_color(fg),
+                                        )
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            this.open_new_project_modal(window, cx);
+                                        })),
                                 )
-                                .on_click(cx.listener(|this, _, window, cx| {
-                                    this.open_new_project_modal(window, cx);
-                                })),
-                        )
-                    })
-                    .child(
-                        div()
-                            .id("sidebar-refresh-btn")
-                            .w(sp(24.0))
-                            .h(sp(24.0))
-                            .rounded_md()
-                            .cursor_pointer()
-                            .bg(fg.opacity(0.06))
-                            .hover(|s| s.bg(fg.opacity(0.14)))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .child(svg().path("icons/refresh.svg").size(sp(12.0)).text_color(
-                                if self.projects_sidebar.is_scanning {
-                                    accent
-                                } else {
-                                    fg
-                                },
-                            ))
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.start_projects_scan(cx);
-                            })),
-                    )
-                    .child(
-                        div()
-                            .id("sidebar-skills-btn")
-                            .w(sp(24.0))
-                            .h(sp(24.0))
-                            .rounded_md()
-                            .cursor_pointer()
-                            .bg(fg.opacity(0.06))
-                            .hover(|s| s.bg(fg.opacity(0.14)))
-                            .flex()
-                            .items_center()
-                            .justify_center()
+                            })
                             .child(
-                                svg()
-                                    .path("icons/prefs-ai.svg")
-                                    .size(sp(12.0))
-                                    .text_color(accent),
+                                div()
+                                    .id("sidebar-refresh-btn")
+                                    .flex_1()
+                                    .h(sp(24.0))
+                                    .rounded_md()
+                                    .cursor_pointer()
+                                    .bg(fg.opacity(0.06))
+                                    .hover(|s| s.bg(fg.opacity(0.14)))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .child(svg().path("icons/refresh.svg").size(sp(12.0)).text_color(
+                                        if self.projects_sidebar.is_scanning {
+                                            accent
+                                        } else {
+                                            fg
+                                        },
+                                    ))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.start_projects_scan(cx);
+                                    })),
                             )
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.open_skill_launcher(window, cx);
-                            })),
-                    )
-                    .child(
-                        div()
-                            .id("sidebar-prefs-btn")
-                            .w(sp(24.0))
-                            .h(sp(24.0))
-                            .rounded_md()
-                            .cursor_pointer()
-                            .bg(fg.opacity(0.06))
-                            .hover(|s| s.bg(fg.opacity(0.14)))
-                            .flex()
-                            .items_center()
-                            .justify_center()
                             .child(
-                                svg()
-                                    .path("icons/settings.svg")
-                                    .size(sp(12.0))
-                                    .text_color(muted),
+                                div()
+                                    .id("sidebar-skills-btn")
+                                    .flex_1()
+                                    .h(sp(24.0))
+                                    .rounded_md()
+                                    .cursor_pointer()
+                                    .bg(fg.opacity(0.06))
+                                    .hover(|s| s.bg(fg.opacity(0.14)))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .child(
+                                        svg()
+                                            .path("icons/prefs-ai.svg")
+                                            .size(sp(12.0))
+                                            .text_color(accent),
+                                    )
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        this.open_skill_launcher(window, cx);
+                                    })),
                             )
-                            .on_click(cx.listener(|_, _, _, cx| {
-                                open_ai_preferences_window(cx);
-                            })),
+                            .child(
+                                div()
+                                    .id("sidebar-prefs-btn")
+                                    .flex_1()
+                                    .h(sp(24.0))
+                                    .rounded_md()
+                                    .cursor_pointer()
+                                    .bg(fg.opacity(0.06))
+                                    .hover(|s| s.bg(fg.opacity(0.14)))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .child(
+                                        svg()
+                                            .path("icons/settings.svg")
+                                            .size(sp(12.0))
+                                            .text_color(muted),
+                                    )
+                                    .on_click(cx.listener(|_, _, _, cx| {
+                                        open_ai_preferences_window(cx);
+                                    })),
+                            ),
                     ),
             )
             .child(

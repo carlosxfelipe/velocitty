@@ -26,6 +26,7 @@ pub struct TextInput {
     pub focus_border_color: Hsla,
     pub selection_color: Hsla,
     pub error: bool,
+    max_len: Option<usize>,
     on_change: Option<Box<dyn Fn(&str, &mut Window, &mut Context<Self>)>>,
     on_submit: Option<Box<dyn Fn(&str, bool, &mut Window, &mut Context<Self>)>>,
     on_escape: Option<Box<dyn Fn(&mut Window, &mut Context<Self>)>>,
@@ -50,6 +51,7 @@ impl TextInput {
             focus_border_color: gpui::blue(),
             selection_color: gpui::blue().opacity(0.35),
             error: false,
+            max_len: None,
             on_change: None,
             on_submit: None,
             on_escape: None,
@@ -57,14 +59,43 @@ impl TextInput {
     }
 
     pub fn with_text(mut self, text: impl Into<String>) -> Self {
-        self.text = text.into();
+        let raw = text.into();
+        self.text = match self.max_len {
+            Some(max) => raw.chars().take(max).collect(),
+            None => raw,
+        };
         let len = self.text.len();
         self.selected_range = len..len;
         self
     }
 
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    pub fn with_max_len(mut self, max_len: usize) -> Self {
+        self.max_len = Some(max_len);
+        if self.text.chars().count() > max_len {
+            self.text = self.text.chars().take(max_len).collect();
+            let len = self.text.len();
+            self.selected_range =
+                self.selected_range.start.min(len)..self.selected_range.end.min(len);
+        }
+        self
+    }
+
+    fn clamp_insertion(&self, start: usize, end: usize, input: &str) -> String {
+        let Some(max_len) = self.max_len else {
+            return input.to_string();
+        };
+        let kept = self.text[..start].chars().count() + self.text[end..].chars().count();
+        let remaining = max_len.saturating_sub(kept);
+        input.chars().take(remaining).collect()
+    }
+
     pub fn set_text(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
-        self.text = text.into();
+        let raw = text.into();
+        self.text = match self.max_len {
+            Some(max) => raw.chars().take(max).collect(),
+            None => raw,
+        };
         let len = self.text.len();
         self.selected_range = 0..len;
         self.marked_range = None;
@@ -217,8 +248,9 @@ impl TextInput {
     ) {
         let start = self.selected_range.start.min(self.text.len());
         let end = self.selected_range.end.min(self.text.len());
-        self.text.replace_range(start..end, replacement);
-        let new_pos = start + replacement.len();
+        let clipped = self.clamp_insertion(start, end, replacement);
+        self.text.replace_range(start..end, &clipped);
+        let new_pos = start + clipped.len();
         self.selected_range = new_pos..new_pos;
         self.marked_range = None;
         self.selection_reversed = false;
@@ -471,9 +503,10 @@ impl EntityInputHandler for TextInput {
             .unwrap_or_else(|| self.selected_range.clone());
         let start = range.start.min(self.text.len());
         let end = range.end.min(self.text.len());
+        let clipped = self.clamp_insertion(start, end, new_text);
 
-        self.text.replace_range(start..end, new_text);
-        let new_pos = start + new_text.len();
+        self.text.replace_range(start..end, &clipped);
+        let new_pos = start + clipped.len();
         self.selected_range = new_pos..new_pos;
         self.selection_reversed = false;
         self.marked_range = None;

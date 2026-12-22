@@ -391,9 +391,11 @@ pub struct CreateProjectRequest {
     pub create_context_md: bool,
 }
 
+pub const MAX_PROJECT_NAME_LEN: usize = 64;
+
 pub fn validate_project_name(root_path: &Path, name: &str) -> Result<String, String> {
     let trimmed = name.trim();
-    if trimmed.len() < 2 || trimmed.len() > 64 {
+    if trimmed.len() < 2 || trimmed.len() > MAX_PROJECT_NAME_LEN {
         return Err("Name must be between 2 and 64 characters.".to_string());
     }
     if trimmed.contains('/') || trimmed.contains('\\') || trimmed.contains("..") {
