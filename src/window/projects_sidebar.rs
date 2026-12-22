@@ -749,13 +749,8 @@ impl TermWindow {
             let s = &cx.global::<AppState>().settings;
             s.ai_enabled && s.ai_save_sessions
         };
-        let live_ws_ids: HashSet<String> = self
-            .tabs
-            .iter()
-            .flat_map(|t| self.all_panes_for_tab(t, cx))
-            .filter_map(|t| t.read(cx).ai_session_record_id.clone())
-            .collect();
         let dormant_sessions: Vec<AiSessionRecord> = if ai_save_sessions {
+            let live_ws_ids = self.all_live_ai_session_ids(cx);
             cx.global::<AppState>()
                 .ai_sessions
                 .sessions
@@ -2441,4 +2436,74 @@ fn modal_flag_chip(
         .text_color(if active { accent_fg } else { fg })
         .child(label)
         .on_click(on_click)
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{px, size};
+
+    use super::*;
+
+    #[gpui::test]
+    async fn sidebar_renders_in_a_registered_window(cx: &mut gpui::TestAppContext) {
+        cx.executor().allow_parking();
+        cx.update(|cx| {
+            let mut state = AppState::new();
+            state.settings.shell = "/bin/sh".to_string();
+            state.settings.ai_enabled = true;
+            state.settings.ai_save_sessions = true;
+            state.settings.ai_sidebar_enabled = true;
+            state.settings.ai_sidebar_open = true;
+            state.settings.ai_workspace_roots.clear();
+            cx.set_global(state);
+            crate::fonts::setup(cx);
+        });
+        let handle = cx.open_window(size(px(900.0), px(600.0)), |window, cx| {
+            let mut win = TermWindow::new(1, window, cx);
+            win.open_initial_tab(None, Some("/tmp".into()), None, window, cx);
+            win
+        });
+        let other_handle = cx.open_window(size(px(900.0), px(600.0)), |window, cx| {
+            let mut win = TermWindow::new(2, window, cx);
+            win.open_initial_tab(None, Some("/tmp".into()), None, window, cx);
+            win
+        });
+        other_handle
+            .update(cx, |win, _, cx| {
+                let entity = cx.entity().downgrade();
+                cx.global_mut::<AppState>().windows.push(entity);
+                win.tabs[0].update(cx, |tab, _| {
+                    tab.ai_session_record_id = Some("other-live-session".to_string());
+                });
+            })
+            .unwrap();
+        handle
+            .update(cx, |win, _, cx| {
+                let entity = cx.entity().downgrade();
+                cx.global_mut::<AppState>().windows.push(entity);
+                win.tabs[0].update(cx, |tab, _| {
+                    tab.ai_session_record_id = Some("live-session".to_string());
+                });
+            })
+            .unwrap();
+        cx.run_until_parked();
+
+        handle
+            .update(cx, |win, window, cx| {
+                let live_ids = win.all_live_ai_session_ids(cx);
+                assert!(live_ids.contains("live-session"));
+                assert!(live_ids.contains("other-live-session"));
+                win.hangup_all_tabs(cx);
+                win.force_close = true;
+                window.remove_window();
+            })
+            .unwrap();
+        other_handle
+            .update(cx, |win, window, cx| {
+                win.hangup_all_tabs(cx);
+                win.force_close = true;
+                window.remove_window();
+            })
+            .unwrap();
+    }
 }

@@ -33,8 +33,8 @@ fn format_session_age(last_active_ms: u64, now: u64) -> String {
 
 impl TermWindow {
     /// Sessions open in any window. This window is read through `self`, because it is already
-    /// being updated when the overview is drawn or clicked, and reading it again would panic.
-    fn all_live_ai_session_ids(&self, cx: &Context<Self>) -> HashSet<String> {
+    /// being updated when views are drawn or clicked, and reading it again would panic.
+    pub(super) fn all_live_ai_session_ids(&self, cx: &Context<Self>) -> HashSet<String> {
         let mut live_ids = HashSet::new();
         self.collect_live_ai_session_ids(cx, &mut live_ids);
         for weak in &cx.global::<AppState>().windows {
@@ -632,6 +632,20 @@ mod tests {
             win.open_initial_tab(None, Some("/tmp".into()), None, window, cx);
             win
         });
+        let other_handle = cx.open_window(size(px(900.0), px(600.0)), |window, cx| {
+            let mut win = TermWindow::new(2, window, cx);
+            win.open_initial_tab(None, Some("/tmp".into()), None, window, cx);
+            win
+        });
+        other_handle
+            .update(cx, |win, _, cx| {
+                let entity = cx.entity().downgrade();
+                cx.global_mut::<AppState>().windows.push(entity);
+                win.tabs[0].update(cx, |tab, _| {
+                    tab.ai_session_record_id = Some("other-live-session".to_string());
+                });
+            })
+            .unwrap();
         handle
             .update(cx, |win, window, cx| {
                 let entity = cx.entity().downgrade();
@@ -649,7 +663,16 @@ mod tests {
             .update(cx, |win, window, cx| {
                 assert!(win.view_mode == ViewMode::Overview);
                 // The "Clear" button makes the same lookup from a click.
-                assert!(win.all_live_ai_session_ids(cx).contains("live-session"));
+                let live_ids = win.all_live_ai_session_ids(cx);
+                assert!(live_ids.contains("live-session"));
+                assert!(live_ids.contains("other-live-session"));
+                win.hangup_all_tabs(cx);
+                win.force_close = true;
+                window.remove_window();
+            })
+            .unwrap();
+        other_handle
+            .update(cx, |win, window, cx| {
                 win.hangup_all_tabs(cx);
                 win.force_close = true;
                 window.remove_window();
