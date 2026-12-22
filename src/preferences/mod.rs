@@ -27,8 +27,7 @@ pub(crate) use system_theme::ui_theme;
 pub use system_theme::{SystemAppearanceEvent, appearance_is_dark, observe_system_colors};
 #[cfg(target_os = "linux")]
 pub use system_theme::{
-    current_system_text_scale_factor, initial_text_scale_factor, parse_text_scale_factor,
-    set_cached_text_scale_factor,
+    current_system_text_scale_factor, initial_text_scale_factor, set_cached_text_scale_factor,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

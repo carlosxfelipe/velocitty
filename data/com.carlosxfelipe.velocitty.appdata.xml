@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.carlosxfelipe.velocitty</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Velocitty</name>
+  <summary>Fast, intuitive terminal emulator in Rust &amp; GPUI</summary>
+  <description>
+    <p>
+      Velocitty is a fast, intuitive terminal emulator written in Rust using GPUI,
+      alacritty_terminal, and portable-pty, inspired by Linux Mint's Velocitty.
+    </p>
+    <p>
+      Features include GPU-accelerated rendering, 18 built-in color palettes, split panes,
+      custom tabs with startup commands, tab overview, detachable windows, session and
+      activity highlighting, internationalization, and optional AI coding agent integrations.
+    </p>
+  </description>
+  <launchable type="desktop-id">velocitty.desktop</launchable>
+  <url type="homepage">https://github.com/carlosxfelipe/velocitty</url>
+  <developer id="com.carlosxfelipe">
+    <name>Carlos Felipe Araújo</name>
+  </developer>
+  <content_rating type="oars-1.1" />
+  <provides>
+    <binary>velocitty</binary>
+  </provides>
+  <categories>
+    <category>System</category>
+    <category>TerminalEmulator</category>
+  </categories>
+  <releases>
+    <release version="3.2.0" date="2026-12-22" />
+  </releases>
+</component>

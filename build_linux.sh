@@ -9,6 +9,7 @@ APP_NAME="Velocitty"
 EXEC_NAME="velocitty"
 MAINTAINER="Carlos Felipe Araújo <carlosxfelipe@gmail.com>"
 DIST_DIR="${ROOT_DIR}/dist"
+APPSTREAM_ID="com.carlosxfelipe.velocitty"
 
 BUILD_DEB=true
 BUILD_RPM=true
@@ -196,6 +197,53 @@ rasterize_svg() {
 		return 0
 	fi
 
+	if command -v inkscape >/dev/null 2>&1; then
+		inkscape "$svg_path" --export-type=png --export-filename="$out_path" -w "$size" -h "$size" >/dev/null 2>&1
+		return 0
+	fi
+
+	if command -v magick >/dev/null 2>&1; then
+		magick -background none "$svg_path" -resize "${size}x${size}" "$out_path"
+		return 0
+	fi
+
+	if command -v convert >/dev/null 2>&1; then
+		convert -background none "$svg_path" -resize "${size}x${size}" "$out_path"
+		return 0
+	fi
+
+	if command -v python3 >/dev/null 2>&1; then
+		if python3 - "$svg_path" "$out_path" "$size" <<'PY' 2>/dev/null; then
+import sys
+svg_path, out_path, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
+try:
+    import cairo, gi
+    gi.require_version("Rsvg", "2.0")
+    from gi.repository import Rsvg
+    handle = Rsvg.Handle.new_from_file(svg_path)
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, size, size)
+    ctx = cairo.Context(surface)
+    viewport = Rsvg.Rectangle()
+    viewport.x = 0.0
+    viewport.y = 0.0
+    viewport.width = float(size)
+    viewport.height = float(size)
+    handle.render_document(ctx, viewport)
+    surface.write_to_png(out_path)
+    sys.exit(0)
+except Exception:
+    pass
+try:
+    import cairosvg
+    cairosvg.svg2png(url=svg_path, write_to=out_path, output_width=size, output_height=size)
+    sys.exit(0)
+except Exception:
+    sys.exit(1)
+PY
+			return 0
+		fi
+	fi
+
 	return 1
 }
 
@@ -256,6 +304,14 @@ fi
 
 write_desktop_entry "${BUNDLE_DIR}/share/applications/${EXEC_NAME}.desktop"
 
+if [[ -f "data/${APPSTREAM_ID}.appdata.xml" ]]; then
+	mkdir -p "${BUNDLE_DIR}/share/metainfo"
+	cp "data/${APPSTREAM_ID}.appdata.xml" "${BUNDLE_DIR}/share/metainfo/${APPSTREAM_ID}.appdata.xml"
+	if command -v appstreamcli >/dev/null 2>&1; then
+		appstreamcli validate --no-net --pedantic "${BUNDLE_DIR}/share/metainfo/${APPSTREAM_ID}.appdata.xml" >/dev/null
+	fi
+fi
+
 if [[ -f "data/velocitty.svg" ]]; then
 	cp "data/velocitty.svg" "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg"
 	for size in 128 256; do
@@ -282,6 +338,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 install -Dm755 "${SCRIPT_DIR}/bin/velocitty" "${PREFIX}/bin/velocitty"
 install -Dm644 "${SCRIPT_DIR}/share/applications/velocitty.desktop" "${PREFIX}/share/applications/velocitty.desktop"
+if [[ -f "${SCRIPT_DIR}/share/metainfo/com.carlosxfelipe.velocitty.appdata.xml" ]]; then
+	install -Dm644 "${SCRIPT_DIR}/share/metainfo/com.carlosxfelipe.velocitty.appdata.xml" "${PREFIX}/share/metainfo/com.carlosxfelipe.velocitty.appdata.xml"
+fi
 install -Dm644 "${SCRIPT_DIR}/share/icons/hicolor/scalable/apps/velocitty.svg" "${PREFIX}/share/icons/hicolor/scalable/apps/velocitty.svg"
 
 for size in 128 256; do
@@ -311,6 +370,7 @@ PREFIX="${PREFIX:-$HOME/.local}"
 
 rm -f "${PREFIX}/bin/velocitty"
 rm -f "${PREFIX}/share/applications/velocitty.desktop"
+rm -f "${PREFIX}/share/metainfo/com.carlosxfelipe.velocitty.appdata.xml"
 rm -f "${PREFIX}/share/icons/hicolor/scalable/apps/velocitty.svg"
 rm -f "${PREFIX}/share/icons/hicolor/128x128/apps/velocitty.png"
 rm -f "${PREFIX}/share/icons/hicolor/256x256/apps/velocitty.png"
@@ -423,6 +483,10 @@ install -m 0755 "${BUNDLE_DIR}/bin/${EXEC_NAME}" "%{buildroot}/usr/bin/${EXEC_NA
 install -m 0644 "${BUNDLE_DIR}/share/applications/${EXEC_NAME}.desktop" "%{buildroot}/usr/share/applications/${EXEC_NAME}.desktop"
 install -m 0644 "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" "%{buildroot}/usr/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg"
 EOF
+			if [[ -f "${BUNDLE_DIR}/share/metainfo/${APPSTREAM_ID}.appdata.xml" ]]; then
+				echo "mkdir -p %{buildroot}/usr/share/metainfo"
+				echo "install -m 0644 \"${BUNDLE_DIR}/share/metainfo/${APPSTREAM_ID}.appdata.xml\" \"%{buildroot}/usr/share/metainfo/${APPSTREAM_ID}.appdata.xml\""
+			fi
 			for size in 128 256; do
 				if [[ -f "${BUNDLE_DIR}/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png" ]]; then
 					echo "mkdir -p %{buildroot}/usr/share/icons/hicolor/${size}x${size}/apps"
@@ -441,6 +505,9 @@ EOF
 %attr(0644, root, root) /usr/share/applications/${EXEC_NAME}.desktop
 %attr(0644, root, root) /usr/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg
 EOF
+			if [[ -f "${BUNDLE_DIR}/share/metainfo/${APPSTREAM_ID}.appdata.xml" ]]; then
+				echo "%attr(0644, root, root) /usr/share/metainfo/${APPSTREAM_ID}.appdata.xml"
+			fi
 			for size in 128 256; do
 				if [[ -f "${BUNDLE_DIR}/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png" ]]; then
 					echo "%attr(0644, root, root) /usr/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png"
@@ -493,9 +560,13 @@ if [[ "$BUILD_APPIMAGE" == true ]]; then
 		cp "${BUNDLE_DIR}/share/applications/${EXEC_NAME}.desktop" "${APPDIR}/${EXEC_NAME}.desktop"
 		cp "${BUNDLE_DIR}/share/applications/${EXEC_NAME}.desktop" "${APPDIR}/usr/share/applications/${EXEC_NAME}.desktop"
 
+		if [[ -f "${BUNDLE_DIR}/share/metainfo/${APPSTREAM_ID}.appdata.xml" ]]; then
+			mkdir -p "${APPDIR}/usr/share/metainfo"
+			cp "${BUNDLE_DIR}/share/metainfo/${APPSTREAM_ID}.appdata.xml" "${APPDIR}/usr/share/metainfo/${APPSTREAM_ID}.appdata.xml"
+		fi
+
 		if [[ -f "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" ]]; then
 			cp "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" "${APPDIR}/usr/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg"
-			cp "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" "${APPDIR}/${EXEC_NAME}.svg"
 		fi
 		for size in 128 256; do
 			png_src="${BUNDLE_DIR}/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png"
@@ -507,8 +578,11 @@ if [[ "$BUILD_APPIMAGE" == true ]]; then
 		if [[ -f "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${EXEC_NAME}.png" ]]; then
 			cp "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${EXEC_NAME}.png" "${APPDIR}/${EXEC_NAME}.png"
 			cp "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${EXEC_NAME}.png" "${APPDIR}/.DirIcon"
-		elif [[ -f "${APPDIR}/${EXEC_NAME}.svg" ]]; then
-			cp "${APPDIR}/${EXEC_NAME}.svg" "${APPDIR}/.DirIcon"
+		else
+			echo "⚠️  Warning: 256x256 PNG icon missing; AppImage .DirIcon will not be created (install rsvg-convert, resvg, inkscape, imagemagick, or python3-gi + librsvg2)" >&2
+			if [[ -f "${APPDIR}/usr/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" ]]; then
+				cp "${APPDIR}/usr/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" "${APPDIR}/${EXEC_NAME}.svg"
+			fi
 		fi
 
 		if [[ -f "${BUNDLE_DIR}/LICENSE" ]]; then
@@ -528,7 +602,7 @@ EOF
 
 		rm -f "${DIST_DIR}/${APPIMAGE_NAME}"
 		echo "📦 Creating AppImage: dist/${APPIMAGE_NAME}"
-		ARCH="$APPIMAGE_ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL_BIN" "$APPDIR" "${DIST_DIR}/${APPIMAGE_NAME}"
+		ARCH="$APPIMAGE_ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL_BIN" -n "$APPDIR" "${DIST_DIR}/${APPIMAGE_NAME}"
 		chmod 0755 "${DIST_DIR}/${APPIMAGE_NAME}"
 		echo "✅ Successfully packaged: dist/${APPIMAGE_NAME}"
 	else
