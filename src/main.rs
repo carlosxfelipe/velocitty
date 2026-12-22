@@ -241,6 +241,8 @@ fn main() {
             state.settings.ai_sidebar_open = true;
         }
         cx.set_global(state);
+        #[cfg(not(target_os = "macos"))]
+        cx.set_prompt_builder(dialogs::render_themed_prompt);
         apply_app_appearance(cx);
         let (tx, rx) = async_channel::unbounded();
         preferences::observe_system_colors(tx);

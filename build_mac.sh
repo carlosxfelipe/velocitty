@@ -238,7 +238,7 @@ echo "✅ Successfully generated: ${APP_BUNDLE}"
 
 if [[ "$BUILD_DMG" == true ]]; then
 	DMG_NAME="${APP_NAME}-${VERSION}-darwin-${ARCH}.dmg"
-	rm -f "$DMG_NAME"
+	rm -f "$DMG_NAME" "${DMG_NAME}.sha256"
 
 	STAGING_DIR="$(mktemp -d)"
 	trap 'rm -rf "$STAGING_DIR"' EXIT

@@ -2930,9 +2930,26 @@ fn opens_without_running(path: &Path) -> bool {
                 | "AUTHORS"
                 | "Makefile"
                 | "Dockerfile"
+                | "Justfile"
+                | "justfile"
+                | "Procfile"
+                | "Vagrantfile"
+                | "Gemfile"
+                | "Rakefile"
+                | "Brewfile"
+                | ".env"
+                | ".bashrc"
+                | ".bash_profile"
+                | ".zshrc"
+                | ".zprofile"
+                | ".profile"
                 | ".gitignore"
                 | ".gitattributes"
+                | ".gitconfig"
+                | ".gitmodules"
+                | ".dockerignore"
                 | ".editorconfig"
+                | ".npmrc"
         );
     };
     match ext.as_str() {
@@ -2955,6 +2972,21 @@ fn opens_without_running(path: &Path) -> bool {
     }
 }
 
+fn strip_port(host_port: &str) -> &str {
+    if host_port.starts_with('[')
+        && let Some(end) = host_port.find(']')
+    {
+        return &host_port[..=end];
+    }
+    if let Some((host, port)) = host_port.rsplit_once(':')
+        && !port.is_empty()
+        && port.chars().all(|c| c.is_ascii_digit())
+    {
+        return host;
+    }
+    host_port
+}
+
 fn link_host(url: &str) -> Option<String> {
     let rest = match url.split_once("://") {
         Some((_, rest)) => rest,
@@ -2962,8 +2994,9 @@ fn link_host(url: &str) -> Option<String> {
         None => return None,
     };
     let authority = rest.split(['/', '\\', '?', '#']).next()?;
-    let host = authority.rsplit('@').next()?.to_ascii_lowercase();
-    Some(host.strip_prefix("www.").unwrap_or(&host).to_string())
+    let host_port = authority.rsplit('@').next()?;
+    let host = strip_port(host_port).to_ascii_lowercase();
+    (!host.is_empty()).then(|| host.strip_prefix("www.").unwrap_or(&host).to_string())
 }
 
 /// Whether the visible text of a link shows a web address on a different host.
@@ -3280,15 +3313,27 @@ fn encode_keystroke_for_os(
 /// `ESC[201~` would end the bracketed paste early, and a raw Ctrl-C would reach
 /// the shell as if it had been typed, letting the rest of the text run.
 fn paste_payload(text: &str, bracketed: bool) -> Vec<u8> {
-    let clean: String = text
-        .chars()
-        .filter(|c| !c.is_control() || matches!(c, '\t' | '\n' | '\r'))
-        .collect();
-    if bracketed {
-        format!("\x1b[200~{clean}\x1b[201~").into_bytes()
+    const PREFIX: &[u8] = b"\x1b[200~";
+    const SUFFIX: &[u8] = b"\x1b[201~";
+    let extra = if bracketed {
+        PREFIX.len() + SUFFIX.len()
     } else {
-        clean.into_bytes()
+        0
+    };
+    let mut out = Vec::with_capacity(text.len() + extra);
+    if bracketed {
+        out.extend_from_slice(PREFIX);
     }
+    let mut buf = [0u8; 4];
+    for c in text.chars() {
+        if !c.is_control() || matches!(c, '\t' | '\n' | '\r') {
+            out.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());
+        }
+    }
+    if bracketed {
+        out.extend_from_slice(SUFFIX);
+    }
+    out
 }
 
 #[cfg(test)]
@@ -3495,6 +3540,9 @@ mod tests {
             ("photo.png", true),
             ("doc.pdf", true),
             ("Makefile", true),
+            (".env", true),
+            (".zshrc", true),
+            ("Justfile", true),
             ("run.command", false),
             ("setup.sh", false),
             ("tool.py", false),
@@ -3538,10 +3586,13 @@ mod tests {
         for (text, uri, misleading) in [
             ("https://good.com", "https://good.com/page", false),
             ("https://GOOD.com/a", "http://www.good.com/b", false),
+            ("https://good.com:8443", "https://good.com/page", false),
+            ("http://[::1]:8080/a", "http://[::1]/b", false),
             ("www.good.com", "https://good.com", false),
             ("open the docs", "https://good.com", false),
             ("src/main.rs", "file:///tmp/src/main.rs", false),
             ("https://good.com", "https://evil.com", true),
+            ("https://good.com:8443", "https://evil.com:8443", true),
             (
                 "see https://good.com now",
                 "https://good.com@evil.com",

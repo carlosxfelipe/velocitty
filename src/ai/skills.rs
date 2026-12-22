@@ -270,11 +270,11 @@ pub fn build_skill_launch_spec(
         ),
     };
     prompt.retain(|c| !c.is_control());
-    let quoted_prompt = quote_shell_path(Path::new(&prompt));
 
     let (command, draft) = match mode {
         SkillLaunchMode::Draft => (agent.command_name().to_string(), Some(prompt)),
         SkillLaunchMode::Immediate => {
+            let quoted_prompt = quote_shell_path(Path::new(&prompt));
             let cmd = match agent {
                 AgentProfile::Claude => format!("claude {quoted_prompt}"),
                 AgentProfile::Copilot => format!("copilot -i {quoted_prompt}"),
