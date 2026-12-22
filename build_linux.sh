@@ -13,12 +13,13 @@ DIST_DIR="${ROOT_DIR}/dist"
 BUILD_DEB=true
 BUILD_RPM=true
 BUILD_TAR=true
+BUILD_APPIMAGE=true
 LOCAL_INSTALL=false
 TARGET_TRIPLE=""
 
 CLEANUP_DIRS=()
 cleanup() {
-	for d in "${CLEANUP_DIRS[@]}"; do
+	for d in ${CLEANUP_DIRS[@]+"${CLEANUP_DIRS[@]}"}; do
 		rm -rf "$d"
 	done
 }
@@ -33,6 +34,7 @@ Options:
   --no-deb            Skip .deb package creation
   --no-rpm            Skip .rpm package creation
   --no-tar            Skip .tar.gz archive creation
+  --no-appimage       Skip .AppImage package creation
   --install           Install into ~/.local (bin, desktop entry, icon)
   -h, --help          Show this help message
 EOF
@@ -40,39 +42,43 @@ EOF
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
-		--target)
-			if [[ $# -lt 2 ]]; then
-				echo "❌ Error: --target requires a Rust target triple" >&2
-				exit 1
-			fi
-			TARGET_TRIPLE="$2"
-			shift 2
-			;;
-		--no-deb)
-			BUILD_DEB=false
-			shift
-			;;
-		--no-rpm)
-			BUILD_RPM=false
-			shift
-			;;
-		--no-tar)
-			BUILD_TAR=false
-			shift
-			;;
-		--install)
-			LOCAL_INSTALL=true
-			shift
-			;;
-		-h|--help)
-			usage
-			exit 0
-			;;
-		*)
-			echo "❌ Error: unknown option '$1'" >&2
-			usage >&2
+	--target)
+		if [[ $# -lt 2 ]]; then
+			echo "❌ Error: --target requires a Rust target triple" >&2
 			exit 1
-			;;
+		fi
+		TARGET_TRIPLE="$2"
+		shift 2
+		;;
+	--no-deb)
+		BUILD_DEB=false
+		shift
+		;;
+	--no-rpm)
+		BUILD_RPM=false
+		shift
+		;;
+	--no-tar)
+		BUILD_TAR=false
+		shift
+		;;
+	--no-appimage)
+		BUILD_APPIMAGE=false
+		shift
+		;;
+	--install)
+		LOCAL_INSTALL=true
+		shift
+		;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	*)
+		echo "❌ Error: unknown option '$1'" >&2
+		usage >&2
+		exit 1
+		;;
 	esac
 done
 
@@ -94,27 +100,85 @@ read_version() {
 map_arch() {
 	local raw="$1"
 	case "$raw" in
-		x86_64|amd64)
-			ARCH="x86_64"
-			DEB_ARCH="amd64"
-			RPM_ARCH="x86_64"
-			;;
-		aarch64|arm64)
-			ARCH="aarch64"
-			DEB_ARCH="arm64"
-			RPM_ARCH="aarch64"
-			;;
-		armv7l|armhf)
-			ARCH="armv7"
-			DEB_ARCH="armhf"
-			RPM_ARCH="armv7hl"
-			;;
-		*)
-			ARCH="$raw"
-			DEB_ARCH="$raw"
-			RPM_ARCH="$raw"
-			;;
+	x86_64 | amd64)
+		ARCH="x86_64"
+		DEB_ARCH="amd64"
+		RPM_ARCH="x86_64"
+		APPIMAGE_ARCH="x86_64"
+		;;
+	aarch64 | arm64)
+		ARCH="aarch64"
+		DEB_ARCH="arm64"
+		RPM_ARCH="aarch64"
+		APPIMAGE_ARCH="aarch64"
+		;;
+	armv7l | armhf)
+		ARCH="armv7"
+		DEB_ARCH="armhf"
+		RPM_ARCH="armv7hl"
+		APPIMAGE_ARCH="armhf"
+		;;
+	i686 | i386)
+		ARCH="i686"
+		DEB_ARCH="i386"
+		RPM_ARCH="i686"
+		APPIMAGE_ARCH="i686"
+		;;
+	*)
+		ARCH="$raw"
+		DEB_ARCH="$raw"
+		RPM_ARCH="$raw"
+		APPIMAGE_ARCH="$raw"
+		;;
 	esac
+}
+
+ensure_appimagetool() {
+	local arch="$1"
+	if command -v appimagetool >/dev/null 2>&1; then
+		command -v appimagetool
+		return 0
+	fi
+
+	local cache_base="${XDG_CACHE_HOME:-${HOME}/.cache}"
+	local tools_dir="${cache_base}/velocitty/tools"
+	local tool_name="appimagetool-${arch}.AppImage"
+	local tool_path="${tools_dir}/${tool_name}"
+
+	if [[ -s "$tool_path" ]]; then
+		chmod 0755 "$tool_path"
+		echo "$tool_path"
+		return 0
+	fi
+
+	local url="https://github.com/AppImage/appimagetool/releases/download/continuous/${tool_name}"
+	local tmp_path="${tool_path}.tmp.$$"
+	mkdir -p "$tools_dir"
+
+	echo "⬇️  Downloading appimagetool for ${arch}..." >&2
+	if command -v curl >/dev/null 2>&1; then
+		if ! curl -fsSL "$url" -o "$tmp_path"; then
+			rm -f "$tmp_path"
+			return 1
+		fi
+	elif command -v wget >/dev/null 2>&1; then
+		if ! wget -qO "$tmp_path" "$url"; then
+			rm -f "$tmp_path"
+			return 1
+		fi
+	else
+		echo "⚠️  Warning: neither curl nor wget found to download appimagetool" >&2
+		return 1
+	fi
+
+	if [[ ! -s "$tmp_path" ]]; then
+		rm -f "$tmp_path"
+		return 1
+	fi
+
+	chmod 0755 "$tmp_path"
+	mv -f "$tmp_path" "$tool_path"
+	echo "$tool_path"
 }
 
 rasterize_svg() {
@@ -137,7 +201,7 @@ rasterize_svg() {
 
 write_desktop_entry() {
 	local dst="$1"
-	cat > "$dst" <<'EOF'
+	cat >"$dst" <<'EOF'
 [Desktop Entry]
 Name=Velocitty
 Comment=Fast, intuitive terminal emulator in Rust & GPUI
@@ -208,7 +272,7 @@ if [[ -f "LICENSES/GPL-3.0-or-later.txt" ]]; then
 	cp "LICENSES/GPL-3.0-or-later.txt" "${BUNDLE_DIR}/LICENSE"
 fi
 
-cat > "${BUNDLE_DIR}/install.sh" <<'EOF'
+cat >"${BUNDLE_DIR}/install.sh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 umask 022
@@ -238,7 +302,7 @@ echo "✅ Installed Velocitty to ${PREFIX}"
 EOF
 chmod 755 "${BUNDLE_DIR}/install.sh"
 
-cat > "${BUNDLE_DIR}/uninstall.sh" <<'EOF'
+cat >"${BUNDLE_DIR}/uninstall.sh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 umask 022
@@ -281,7 +345,7 @@ if [[ "$BUILD_DEB" == true ]]; then
 		cp -a "${BUNDLE_DIR}/share" "${DEB_STAGING}/usr/"
 
 		INSTALLED_KB="$(du -sk "${DEB_STAGING}/usr" | awk '{print $1}')"
-		cat > "${DEB_STAGING}/DEBIAN/control" <<EOF
+		cat >"${DEB_STAGING}/DEBIAN/control" <<EOF
 Package: ${EXEC_NAME}
 Version: ${VERSION}
 Section: utils
@@ -386,7 +450,7 @@ EOF
 				echo "%dir /usr/share/licenses/%{name}"
 				echo "%attr(0644, root, root) /usr/share/licenses/%{name}/LICENSE"
 			fi
-		} > "$RPM_SPEC"
+		} >"$RPM_SPEC"
 
 		echo "📦 Creating Fedora/RPM package: dist/${RPM_NAME}"
 		rpmbuild -bb \
@@ -406,6 +470,69 @@ EOF
 		echo "✅ Successfully packaged: dist/${RPM_NAME}"
 	else
 		echo "⚠️  Warning: rpmbuild not found, skipping .rpm package"
+	fi
+fi
+
+if [[ "$BUILD_APPIMAGE" == true ]]; then
+	if [[ -z "$APPIMAGE_ARCH" ]] || ! [[ "$APPIMAGE_ARCH" =~ ^(x86_64|aarch64|armhf|i686)$ ]]; then
+		echo "⚠️  Warning: unsupported architecture '${ARCH}' for AppImage, skipping AppImage"
+	elif APPIMAGETOOL_BIN="$(ensure_appimagetool "$APPIMAGE_ARCH")"; then
+		APPIMAGE_NAME="${APP_NAME}-${VERSION}-linux-${APPIMAGE_ARCH}.AppImage"
+		APPDIR_PARENT="$(mktemp -d)"
+		CLEANUP_DIRS+=("$APPDIR_PARENT")
+		APPDIR="${APPDIR_PARENT}/${APP_NAME}.AppDir"
+
+		mkdir -p \
+			"${APPDIR}/usr/bin" \
+			"${APPDIR}/usr/share/applications" \
+			"${APPDIR}/usr/share/icons/hicolor/scalable/apps"
+
+		cp "${BUNDLE_DIR}/bin/${EXEC_NAME}" "${APPDIR}/usr/bin/${EXEC_NAME}"
+		chmod 0755 "${APPDIR}/usr/bin/${EXEC_NAME}"
+
+		cp "${BUNDLE_DIR}/share/applications/${EXEC_NAME}.desktop" "${APPDIR}/${EXEC_NAME}.desktop"
+		cp "${BUNDLE_DIR}/share/applications/${EXEC_NAME}.desktop" "${APPDIR}/usr/share/applications/${EXEC_NAME}.desktop"
+
+		if [[ -f "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" ]]; then
+			cp "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" "${APPDIR}/usr/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg"
+			cp "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg" "${APPDIR}/${EXEC_NAME}.svg"
+		fi
+		for size in 128 256; do
+			png_src="${BUNDLE_DIR}/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png"
+			if [[ -f "$png_src" ]]; then
+				mkdir -p "${APPDIR}/usr/share/icons/hicolor/${size}x${size}/apps"
+				cp "$png_src" "${APPDIR}/usr/share/icons/hicolor/${size}x${size}/apps/${EXEC_NAME}.png"
+			fi
+		done
+		if [[ -f "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${EXEC_NAME}.png" ]]; then
+			cp "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${EXEC_NAME}.png" "${APPDIR}/${EXEC_NAME}.png"
+			cp "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${EXEC_NAME}.png" "${APPDIR}/.DirIcon"
+		elif [[ -f "${APPDIR}/${EXEC_NAME}.svg" ]]; then
+			cp "${APPDIR}/${EXEC_NAME}.svg" "${APPDIR}/.DirIcon"
+		fi
+
+		if [[ -f "${BUNDLE_DIR}/LICENSE" ]]; then
+			mkdir -p "${APPDIR}/usr/share/licenses/${EXEC_NAME}"
+			cp "${BUNDLE_DIR}/LICENSE" "${APPDIR}/usr/share/licenses/${EXEC_NAME}/LICENSE"
+		fi
+
+		cat >"${APPDIR}/AppRun" <<'EOF'
+#!/bin/sh
+SELF=$(readlink -f "$0")
+HERE=${SELF%/*}
+export PATH="${HERE}/usr/bin:${PATH}"
+export LD_LIBRARY_PATH="${HERE}/usr/lib:${LD_LIBRARY_PATH:-}"
+exec "${HERE}/usr/bin/velocitty" "$@"
+EOF
+		chmod 0755 "${APPDIR}/AppRun"
+
+		rm -f "${DIST_DIR}/${APPIMAGE_NAME}"
+		echo "📦 Creating AppImage: dist/${APPIMAGE_NAME}"
+		ARCH="$APPIMAGE_ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL_BIN" "$APPDIR" "${DIST_DIR}/${APPIMAGE_NAME}"
+		chmod 0755 "${DIST_DIR}/${APPIMAGE_NAME}"
+		echo "✅ Successfully packaged: dist/${APPIMAGE_NAME}"
+	else
+		echo "⚠️  Warning: appimagetool unavailable, skipping AppImage package"
 	fi
 fi
 

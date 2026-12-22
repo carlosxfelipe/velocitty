@@ -188,7 +188,7 @@ Optional flags:
 
 ### Packaging (Linux)
 
-Build a portable `.tar.gz` bundle (with `install.sh`, `.desktop` entry, and icon), a `.deb` package, and an `.rpm` package (for Fedora / RPM-based distributions) in `dist/`:
+Build a portable `.tar.gz` bundle (with `install.sh`, `.desktop` entry, and icon), a `.deb` package, an `.rpm` package (for Fedora / RPM-based distributions), and an `.AppImage` in `dist/`:
 
 ```bash
 ./build_linux.sh
@@ -197,10 +197,11 @@ Build a portable `.tar.gz` bundle (with `install.sh`, `.desktop` entry, and icon
 Optional flags:
 
 ```bash
-./build_linux.sh --no-deb     # Skip .deb package creation
-./build_linux.sh --no-rpm     # Skip .rpm package creation
-./build_linux.sh --no-tar     # Skip .tar.gz archive creation
-./build_linux.sh --install    # Install locally into ~/.local
+./build_linux.sh --no-deb       # Skip .deb package creation
+./build_linux.sh --no-rpm       # Skip .rpm package creation
+./build_linux.sh --no-tar       # Skip .tar.gz archive creation
+./build_linux.sh --no-appimage  # Skip .AppImage package creation
+./build_linux.sh --install      # Install locally into ~/.local
 ```
 
 ### CLI Options

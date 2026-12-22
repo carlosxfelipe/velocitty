@@ -29,31 +29,31 @@ EOF
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
-		--universal)
-			UNIVERSAL=true
-			shift
-			;;
-		--target)
-			if [[ $# -lt 2 ]]; then
-				echo "❌ Error: --target requires a Rust target triple" >&2
-				exit 1
-			fi
-			TARGET_TRIPLE="$2"
-			shift 2
-			;;
-		--no-dmg)
-			BUILD_DMG=false
-			shift
-			;;
-		-h|--help)
-			usage
-			exit 0
-			;;
-		*)
-			echo "❌ Error: unknown option '$1'" >&2
-			usage >&2
+	--universal)
+		UNIVERSAL=true
+		shift
+		;;
+	--target)
+		if [[ $# -lt 2 ]]; then
+			echo "❌ Error: --target requires a Rust target triple" >&2
 			exit 1
-			;;
+		fi
+		TARGET_TRIPLE="$2"
+		shift 2
+		;;
+	--no-dmg)
+		BUILD_DMG=false
+		shift
+		;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	*)
+		echo "❌ Error: unknown option '$1'" >&2
+		usage >&2
+		exit 1
+		;;
 	esac
 done
 
@@ -176,9 +176,9 @@ elif [[ -n "$TARGET_TRIPLE" ]]; then
 	cargo build --release --target "$TARGET_TRIPLE"
 	cp "target/${TARGET_TRIPLE}/release/${EXEC_NAME}" "$BIN_DST"
 	case "$TARGET_TRIPLE" in
-		aarch64-apple-darwin) ARCH="arm64" ;;
-		x86_64-apple-darwin) ARCH="x86_64" ;;
-		*) ARCH="$TARGET_TRIPLE" ;;
+	aarch64-apple-darwin) ARCH="arm64" ;;
+	x86_64-apple-darwin) ARCH="x86_64" ;;
+	*) ARCH="$TARGET_TRIPLE" ;;
 	esac
 else
 	echo "🦀 Compiling Rust release binary..."
@@ -192,7 +192,7 @@ chmod +x "$BIN_DST"
 generate_icns "data/velocitty.svg" "${RESOURCES_DIR}/app.icns"
 
 echo "📝 Writing Info.plist and PkgInfo..."
-cat > "${CONTENTS_DIR}/Info.plist" <<EOF
+cat >"${CONTENTS_DIR}/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -227,7 +227,7 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
 </plist>
 EOF
 
-printf 'APPL????' > "${CONTENTS_DIR}/PkgInfo"
+printf 'APPL????' >"${CONTENTS_DIR}/PkgInfo"
 
 if command -v codesign >/dev/null 2>&1; then
 	echo "🔏 Applying codesign (${CODESIGN_IDENTITY})..."
@@ -249,7 +249,7 @@ if [[ "$BUILD_DMG" == true ]]; then
 	echo "💿 Creating release disk image: ${DMG_NAME}"
 	hdiutil create -volname "$APP_NAME" -srcfolder "$STAGING_DIR" -ov -format UDZO "$DMG_NAME" >/dev/null
 
-	shasum -a 256 "$DMG_NAME" > "${DMG_NAME}.sha256"
+	shasum -a 256 "$DMG_NAME" >"${DMG_NAME}.sha256"
 
 	echo "✅ Successfully packaged: ${DMG_NAME}"
 	echo "🔑 SHA-256: $(cut -d ' ' -f 1 "${DMG_NAME}.sha256")"
