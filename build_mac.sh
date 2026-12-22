@@ -249,5 +249,8 @@ if [[ "$BUILD_DMG" == true ]]; then
 	echo "💿 Creating release disk image: ${DMG_NAME}"
 	hdiutil create -volname "$APP_NAME" -srcfolder "$STAGING_DIR" -ov -format UDZO "$DMG_NAME" >/dev/null
 
+	shasum -a 256 "$DMG_NAME" > "${DMG_NAME}.sha256"
+
 	echo "✅ Successfully packaged: ${DMG_NAME}"
+	echo "🔑 SHA-256: $(cut -d ' ' -f 1 "${DMG_NAME}.sha256")"
 fi

@@ -82,11 +82,15 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 brew install carlosxfelipe/tap/velocitty
 ```
 
-Or download the `.dmg` directly from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases). If you install the `.dmg` manually (without Homebrew), clear the macOS quarantine attribute before opening the app:
+Or download the `.dmg` directly from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases). Before opening it, you can check that the output of this command matches the SHA-256 shown next to the file on the release page:
 
 ```bash
-xattr -cr /Applications/Velocitty.app
+shasum -a 256 Velocitty-*.dmg
 ```
+
+The app is not notarized by Apple, so macOS blocks it the first time you open it. To allow only this app, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+
+You can also build the app yourself, see [Packaging (macOS)](#packaging-macos).
 
 ### Fedora Linux (`.rpm`)
 
@@ -154,7 +158,7 @@ cargo install --path .
 
 ### Packaging (macOS)
 
-Build a standalone `Velocitty.app` bundle and `.dmg` disk image (with generated `app.icns` from `data/velocitty.svg` and ad-hoc `codesign`):
+Build a standalone `Velocitty.app` bundle and `.dmg` disk image (with generated `app.icns` from `data/velocitty.svg` and ad-hoc `codesign`), plus a `.dmg.sha256` checksum file:
 
 ```bash
 ./build_mac.sh
