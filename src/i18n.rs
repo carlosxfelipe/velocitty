@@ -326,6 +326,8 @@ mod tests {
                 "Window Blur",
                 "Apply a translucent blur effect behind the terminal window",
                 "Background Opacity",
+                "Let programs copy text to the clipboard",
+                "A program copied text to the clipboard",
                 "This item may run programs on your computer. Open it anyway?",
                 "This link leads to a different address than it shows. Open it anyway?",
             ] {

@@ -842,6 +842,12 @@ msgstr "在终端窗口后方应用半透明模糊效果"
 msgid "Background Opacity"
 msgstr "背景不透明度"
 
+msgid "Let programs copy text to the clipboard"
+msgstr "允许程序将文本复制到剪贴板"
+
+msgid "A program copied text to the clipboard"
+msgstr "程序已将文本复制到剪贴板"
+
 msgid "This item may run programs on your computer. Open it anyway?"
 msgstr "此项目可能会在您的计算机上运行程序。仍要打开吗？"
 

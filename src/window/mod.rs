@@ -30,6 +30,7 @@ use crate::app_state::{
     open_preferences_window, open_shortcuts_window, spawn_new_window,
 };
 use crate::custom_tabs::CustomTabEntry;
+use crate::i18n::tr;
 use crate::palette::PaletteScheme;
 use crate::shell::{SessionKind, existing_directory};
 use crate::split_pane::{PaneDirection, SplitAxis, TabSplitState};
@@ -312,6 +313,18 @@ impl TermWindow {
                 } else {
                     entity.update(cx, |t, _| t.needs_attention = true);
                     cx.notify();
+                }
+            }
+            TermTabEvent::ProgramCopied => {
+                // The program may be in a background tab, so tell the visible pane.
+                if let Some(pane) = self.active_focused_pane(cx).cloned() {
+                    pane.update(cx, |t, cx| {
+                        t.show_hud_for(
+                            tr("A program copied text to the clipboard"),
+                            Duration::from_millis(2500),
+                            cx,
+                        );
+                    });
                 }
             }
             TermTabEvent::Closed => {

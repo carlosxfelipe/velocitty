@@ -847,6 +847,12 @@ msgstr "Applica un effetto di sfocatura traslucido dietro la finestra del termin
 msgid "Background Opacity"
 msgstr "Opacità dello sfondo"
 
+msgid "Let programs copy text to the clipboard"
+msgstr "Consenti ai programmi di copiare testo negli appunti"
+
+msgid "A program copied text to the clipboard"
+msgstr "Un programma ha copiato del testo negli appunti"
+
 msgid "This item may run programs on your computer. Open it anyway?"
 msgstr "Questo elemento potrebbe eseguire programmi sul computer. Aprirlo comunque?"
 

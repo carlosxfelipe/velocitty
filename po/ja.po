@@ -844,6 +844,12 @@ msgstr "ターミナルウィンドウの背後に半透明のぼかし効果を
 msgid "Background Opacity"
 msgstr "背景の不透明度"
 
+msgid "Let programs copy text to the clipboard"
+msgstr "プログラムによるクリップボードへのコピーを許可"
+
+msgid "A program copied text to the clipboard"
+msgstr "プログラムがテキストをクリップボードにコピーしました"
+
 msgid "This item may run programs on your computer. Open it anyway?"
 msgstr "この項目はコンピューター上でプログラムを実行する可能性があります。それでも開きますか？"
 
