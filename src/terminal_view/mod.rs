@@ -14,7 +14,7 @@ use alacritty_terminal::index::Line;
 use alacritty_terminal::term::TermMode;
 use gpui::{
     Bounds, ClipboardItem, Context, CursorStyle, ElementInputHandler, Entity, EventEmitter,
-    FocusHandle, Focusable, MouseButton, Pixels, Window, canvas, div, prelude::*, px,
+    FocusHandle, Focusable, MouseButton, Pixels, Point, Window, canvas, div, prelude::*, px,
 };
 use regex::Regex;
 
@@ -107,6 +107,9 @@ pub struct TermTab {
     hud_generation: u64,
     cursor_blink_on: bool,
     is_selecting: bool,
+    selection_drag_pos: Option<Point<Pixels>>,
+    selection_scroll_active: bool,
+    selection_scroll_gen: u64,
     mouse_pressed_button: Option<u8>,
     last_mouse_cell: Option<(usize, usize)>,
     last_reported_focus: Option<bool>,
@@ -296,6 +299,9 @@ impl TermTab {
             hud_generation: 0,
             cursor_blink_on: true,
             is_selecting: false,
+            selection_drag_pos: None,
+            selection_scroll_active: false,
+            selection_scroll_gen: 0,
             mouse_pressed_button: None,
             last_mouse_cell: None,
             last_reported_focus: None,
@@ -795,6 +801,7 @@ impl Render for TermTab {
                     .on_mouse_down(MouseButton::Middle, cx.listener(Self::on_mouse_down_middle))
                     .on_mouse_move(cx.listener(Self::on_mouse_move))
                     .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up_left))
+                    .on_mouse_up_out(MouseButton::Left, cx.listener(Self::on_mouse_up_left))
                     .on_mouse_up(MouseButton::Right, cx.listener(Self::on_mouse_up_right))
                     .on_mouse_up(MouseButton::Middle, cx.listener(Self::on_mouse_up_middle))
                     .on_scroll(cx.listener(Self::on_scroll_wheel))
@@ -806,6 +813,24 @@ impl Render for TermTab {
                                     .update(cx, |this, cx| this.snapshot_frame(bounds, window, cx))
                             },
                             move |bounds, frame, window, cx| {
+                                let drag_entity = paint_entity.clone();
+                                window.on_mouse_event(
+                                    move |event: &gpui::MouseMoveEvent, phase, _, cx| {
+                                        if phase != gpui::DispatchPhase::Capture {
+                                            return;
+                                        }
+                                        drag_entity.update(cx, |this, cx| {
+                                            if !this.is_selecting {
+                                                return;
+                                            }
+                                            if event.pressed_button != Some(MouseButton::Left) {
+                                                this.finish_selection(cx);
+                                                return;
+                                            }
+                                            this.handle_selection_drag(event.position, cx);
+                                        });
+                                    },
+                                );
                                 window.handle_input(
                                     &focus_handle,
                                     ElementInputHandler::new(bounds, paint_entity.clone()),

@@ -1,4 +1,4 @@
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use alacritty_terminal::index::{Column, Point as TermPoint, Side};
 use alacritty_terminal::selection::SelectionType;
@@ -13,6 +13,8 @@ use crate::native_menu::{MenuTheme, dismiss_active_native_menu, show_popup_menu}
 use crate::shell::quote_shell_path;
 
 use super::{TermTab, TermTabEvent};
+
+const SELECTION_SCROLL_INTERVAL: Duration = Duration::from_millis(40);
 
 impl TermTab {
     pub(super) fn grid_point_from_mouse(
@@ -35,7 +37,7 @@ impl TermTab {
         } else {
             Side::Right
         };
-        let display_offset = self.backend.term.lock().grid().display_offset();
+        let display_offset = self.backend.display_offset();
         let term_point = viewport_to_point(display_offset, TermPoint::new(row, Column(col)));
         Some((term_point, side, col, row))
     }
@@ -157,6 +159,8 @@ impl TermTab {
             3 => SelectionType::Lines,
             _ => SelectionType::Simple,
         };
+        self.stop_selection_autoscroll();
+        self.selection_drag_pos = None;
         self.is_selecting = true;
         self.backend.start_selection(term_point, side, sel_ty);
         cx.notify();
@@ -287,14 +291,12 @@ impl TermTab {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some((term_point, side, col, row)) = self.grid_point_from_mouse(event.position) else {
-            return;
-        };
         if self.is_selecting {
-            self.backend.update_selection(term_point, side);
-            cx.notify();
             return;
         }
+        let Some((term_point, _, col, row)) = self.grid_point_from_mouse(event.position) else {
+            return;
+        };
 
         let mode = self.backend.mode();
         if !event.modifiers.shift {
@@ -337,10 +339,7 @@ impl TermTab {
         cx: &mut Context<Self>,
     ) {
         if self.is_selecting {
-            self.is_selecting = false;
-            if self.settings.copy_on_select {
-                self.copy_selection(cx);
-            }
+            self.finish_selection(cx);
             return;
         }
         let was_pressed = self.mouse_pressed_button.take();
@@ -414,6 +413,118 @@ impl TermTab {
         let lines = (dy * 3.0).round() as i32;
         if lines != 0 {
             self.backend.scroll_display(lines);
+            if self.is_selecting
+                && let Some((term_point, side, _, _)) = self.grid_point_from_mouse(event.position)
+            {
+                self.backend.update_selection(term_point, side);
+            }
+            cx.notify();
+        }
+    }
+
+    pub(super) fn handle_selection_drag(&mut self, pos: Point<Pixels>, cx: &mut Context<Self>) {
+        self.selection_drag_pos = Some(pos);
+        let Some(delta) = self.selection_scroll_delta(pos) else {
+            self.stop_selection_autoscroll();
+            if let Some((term_point, side, _, _)) = self.grid_point_from_mouse(pos) {
+                self.backend.update_selection(term_point, side);
+                cx.notify();
+            }
+            return;
+        };
+
+        if !self.selection_scroll_active {
+            self.selection_scroll_active = true;
+            self.selection_scroll_gen = self.selection_scroll_gen.wrapping_add(1);
+            let scroll_gen = self.selection_scroll_gen;
+            self.step_selection_autoscroll(delta, pos, true, cx);
+
+            cx.spawn(async move |weak, cx| {
+                loop {
+                    cx.background_executor()
+                        .timer(SELECTION_SCROLL_INTERVAL)
+                        .await;
+                    let keep_going = weak.update(cx, |this, cx| {
+                        if this.closing
+                            || !this.is_selecting
+                            || !this.selection_scroll_active
+                            || this.selection_scroll_gen != scroll_gen
+                        {
+                            return false;
+                        }
+                        let Some(pos) = this.selection_drag_pos else {
+                            this.stop_selection_autoscroll();
+                            return false;
+                        };
+                        let Some(delta) = this.selection_scroll_delta(pos) else {
+                            this.stop_selection_autoscroll();
+                            return false;
+                        };
+                        this.step_selection_autoscroll(delta, pos, false, cx);
+                        true
+                    });
+                    if !matches!(keep_going, Ok(true)) {
+                        break;
+                    }
+                }
+            })
+            .detach();
+        } else if let Some((term_point, side, _, _)) = self.grid_point_from_mouse(pos) {
+            self.backend.update_selection(term_point, side);
+            cx.notify();
+        }
+    }
+
+    pub(super) fn finish_selection(&mut self, cx: &mut Context<Self>) {
+        if !self.is_selecting {
+            return;
+        }
+        self.is_selecting = false;
+        self.selection_drag_pos = None;
+        self.stop_selection_autoscroll();
+        if self.settings.copy_on_select {
+            self.copy_selection(cx);
+        }
+    }
+
+    fn stop_selection_autoscroll(&mut self) {
+        if self.selection_scroll_active {
+            self.selection_scroll_active = false;
+            self.selection_scroll_gen = self.selection_scroll_gen.wrapping_add(1);
+        }
+    }
+
+    fn selection_scroll_delta(&self, pos: Point<Pixels>) -> Option<i32> {
+        let bounds = self.last_bounds?;
+        let (_, line_h) = self.last_cell_size;
+        if line_h <= px(0.0) {
+            return None;
+        }
+        let grid_top = bounds.top();
+        let grid_bottom = bounds.top() + line_h * (self.backend.rows as f32);
+        if pos.y < grid_top {
+            Some(scroll_lines_for_overshoot(grid_top - pos.y, line_h))
+        } else if pos.y >= grid_bottom {
+            Some(-scroll_lines_for_overshoot(pos.y - grid_bottom, line_h))
+        } else {
+            None
+        }
+    }
+
+    fn step_selection_autoscroll(
+        &mut self,
+        delta: i32,
+        pos: Point<Pixels>,
+        force_notify: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let prev_offset = self.backend.display_offset();
+        self.backend.scroll_display(delta);
+        let new_offset = self.backend.display_offset();
+        if force_notify || new_offset != prev_offset {
+            if let Some((term_point, side, _, _)) = self.grid_point_from_mouse(pos) {
+                self.backend.update_selection(term_point, side);
+            }
             cx.notify();
         }
     }
@@ -668,6 +779,19 @@ fn encode_keystroke_for_os(
     Some(seq)
 }
 
+fn scroll_lines_for_overshoot(overshoot: Pixels, line_height: Pixels) -> i32 {
+    let lines_out = (f32::from(overshoot) / f32::from(line_height).max(1.0)).max(0.0);
+    if lines_out < 1.5 {
+        1
+    } else if lines_out < 4.0 {
+        2
+    } else if lines_out < 8.0 {
+        4
+    } else {
+        8
+    }
+}
+
 /// Bytes to send to the PTY for pasted, dropped or drafted text.
 ///
 /// Control characters other than tab and line breaks are dropped: an embedded
@@ -700,6 +824,7 @@ pub(super) fn paste_payload(text: &str, bracketed: bool) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alacritty_terminal::grid::Dimensions;
 
     #[test]
     fn paste_payload_cannot_end_bracketed_paste_early() {
@@ -800,6 +925,176 @@ mod tests {
         assert_eq!(
             encode_keystroke_for_os(&ks("delete"), TermMode::NONE, true),
             Some(vec![0x0b])
+        );
+    }
+
+    #[test]
+    fn scroll_lines_for_overshoot_scales_with_distance() {
+        let lh = px(20.0);
+        assert_eq!(scroll_lines_for_overshoot(px(0.0), lh), 1);
+        assert_eq!(scroll_lines_for_overshoot(px(29.0), lh), 1);
+        assert_eq!(scroll_lines_for_overshoot(px(30.0), lh), 2);
+        assert_eq!(scroll_lines_for_overshoot(px(80.0), lh), 4);
+        assert_eq!(scroll_lines_for_overshoot(px(160.0), lh), 8);
+    }
+
+    #[cfg(unix)]
+    #[gpui::test]
+    async fn drag_selection_above_and_below_scrolls_and_extends_selection(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        cx.executor().allow_parking();
+        cx.update(|cx| {
+            let mut state = crate::app_state::AppState::new();
+            state.settings.shell = "/bin/sh".to_string();
+            state.settings.ai_workspace_roots.clear();
+            cx.set_global(state);
+            crate::fonts::setup(cx);
+        });
+
+        let command = [
+            "/bin/sh".to_string(),
+            "-c".to_string(),
+            "i=1; while [ $i -le 120 ]; do printf 'line-%03d\\n' $i; i=$((i+1)); done; sleep 20"
+                .to_string(),
+        ];
+        let handle = cx.open_window(gpui::size(px(800.0), px(300.0)), |_, cx| {
+            let state = cx.global::<crate::app_state::AppState>();
+            let settings = state.settings.clone();
+            let scheme = state.palettes[0].dark.clone();
+            TermTab::new(
+                u64::MAX - 1,
+                settings,
+                scheme,
+                Some(&command),
+                Some("/tmp"),
+                None,
+                None,
+                cx,
+            )
+            .unwrap()
+        });
+        let mut vcx = gpui::VisualTestContext::from_window(handle.into(), cx);
+        vcx.run_until_parked();
+
+        // Wait until all 120 lines are printed into scrollback + viewport.
+        let mut ready = false;
+        for _ in 0..100 {
+            vcx.run_until_parked();
+            ready = handle
+                .update(&mut vcx, |tab, _, _| {
+                    let term = tab.backend.term.lock();
+                    term.history_size() >= 80
+                })
+                .unwrap();
+            if ready {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert!(ready, "expected terminal history to fill with 120 lines");
+
+        let (bounds, cell_w, line_h, rows) = handle
+            .update(&mut vcx, |tab, _, _| {
+                (
+                    tab.last_bounds.expect("bounds recorded"),
+                    tab.last_cell_size.0,
+                    tab.last_cell_size.1,
+                    tab.backend.rows as usize,
+                )
+            })
+            .unwrap();
+        assert_eq!(
+            handle
+                .update(&mut vcx, |tab, _, _| tab.backend.display_offset())
+                .unwrap(),
+            0
+        );
+
+        // Start selection near the bottom of the visible viewport and drag above the top edge.
+        let start_pos = Point::new(
+            bounds.left() + cell_w * 7.0,
+            bounds.top() + line_h * ((rows.saturating_sub(2)) as f32) + line_h * 0.5,
+        );
+        let above_top = Point::new(bounds.left() + cell_w * 0.2, bounds.top() - line_h * 2.0);
+        vcx.simulate_mouse_down(
+            start_pos,
+            gpui::MouseButton::Left,
+            gpui::Modifiers::default(),
+        );
+        vcx.run_until_parked();
+
+        vcx.simulate_mouse_move(
+            above_top,
+            Some(gpui::MouseButton::Left),
+            gpui::Modifiers::default(),
+        );
+        vcx.run_until_parked();
+
+        // Holding outside the top edge continues scrolling up across timer ticks.
+        vcx.executor().advance_clock(Duration::from_millis(200));
+        vcx.run_until_parked();
+
+        let (offset_after_up, sel_after_up) = handle
+            .update(&mut vcx, |tab, _, _| {
+                (
+                    tab.backend.display_offset(),
+                    tab.backend.selection_text().unwrap_or_default(),
+                )
+            })
+            .unwrap();
+        assert!(
+            offset_after_up > 1,
+            "expected dragging above top to scroll up, got offset {offset_after_up}"
+        );
+        let up_line_count = sel_after_up.lines().count();
+        assert!(
+            up_line_count > rows,
+            "expected selection to span more than {rows} visible rows, got {up_line_count}: {sel_after_up:?}"
+        );
+
+        // Now drag below the bottom edge to scroll back down and shrink/move the selection.
+        let below_bottom = Point::new(
+            bounds.left() + cell_w * 7.0,
+            bounds.top() + line_h * (rows as f32) + line_h * 2.0,
+        );
+        vcx.simulate_mouse_move(
+            below_bottom,
+            Some(gpui::MouseButton::Left),
+            gpui::Modifiers::default(),
+        );
+        vcx.executor().advance_clock(Duration::from_millis(120));
+        vcx.run_until_parked();
+
+        let offset_after_down = handle
+            .update(&mut vcx, |tab, _, _| tab.backend.display_offset())
+            .unwrap();
+        assert!(
+            offset_after_down < offset_after_up,
+            "expected dragging below bottom to scroll down from {offset_after_up}, got {offset_after_down}"
+        );
+
+        // Releasing outside the terminal surface must stop selection and autoscroll.
+        vcx.simulate_mouse_up(
+            below_bottom,
+            gpui::MouseButton::Left,
+            gpui::Modifiers::default(),
+        );
+        vcx.run_until_parked();
+
+        let is_selecting = handle
+            .update(&mut vcx, |tab, window, _| {
+                let selecting = tab.is_selecting;
+                tab.closing = true;
+                tab.cleanup_hook_status();
+                tab.backend.hangup();
+                window.remove_window();
+                selecting
+            })
+            .unwrap();
+        assert!(
+            !is_selecting,
+            "mouse up outside terminal must stop selection"
         );
     }
 }

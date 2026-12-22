@@ -20,6 +20,7 @@ static PO_FILES: &[(&str, &str)] = &[
     ("fr", include_str!("../po/fr.po")),
     ("gl", include_str!("../po/gl.po")),
     ("he", include_str!("../po/he.po")),
+    ("hi", include_str!("../po/hi.po")),
     ("hr", include_str!("../po/hr.po")),
     ("hu", include_str!("../po/hu.po")),
     ("ie", include_str!("../po/ie.po")),
@@ -283,7 +284,7 @@ mod tests {
 
     #[test]
     fn all_po_files_are_valid() {
-        assert_eq!(PO_FILES.len(), 46);
+        assert_eq!(PO_FILES.len(), 47);
         let mut translated_count = 0;
         for (_lang, content) in PO_FILES {
             let parsed = parse_po(content);
@@ -311,6 +312,10 @@ mod tests {
             "zh_TW.UTF-8",
             "ja_JP.UTF-8",
             "ko_KR.UTF-8",
+            "ru_RU.UTF-8",
+            "hi_IN.UTF-8",
+            "pl_PL.UTF-8",
+            "uk_UA.UTF-8",
         ] {
             let content = find_po_for_locale(locale).expect("locale po should exist");
             let parsed = parse_po(content);

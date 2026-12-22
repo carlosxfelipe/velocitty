@@ -273,6 +273,10 @@ impl TerminalBackend {
         self.term.lock().scroll_display(Scroll::Bottom);
     }
 
+    pub fn display_offset(&self) -> usize {
+        self.term.lock().grid().display_offset()
+    }
+
     pub fn selection_text(&self) -> Option<String> {
         self.term.lock().selection_to_string()
     }

@@ -519,3 +519,342 @@ msgstr "Styl ciemny"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Zamknąć okno?"
+
+msgid "AI & Agents"
+msgstr "AI i agenci"
+
+msgid "Enable AI Integration"
+msgstr "Włącz integrację z AI"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Udostępniaj środowisko hooków kart oraz funkcje statusu agenta"
+
+msgid "Default Agent"
+msgstr "Domyślny agent"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Agent CLI używany podczas uruchamiania akcji AI"
+
+msgid "Activity & Titles"
+msgstr "Aktywność i tytuły"
+
+msgid "Show Agent Activity"
+msgstr "Pokazuj aktywność agenta"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Wyświetlaj na kartach wskaźniki pracy, oczekiwania i ukończenia"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Używaj tytułów kart z agenta"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Używaj zwięzłych tytułów zadań zgłaszanych przez uruchomionych agentów"
+
+msgid "Skills"
+msgstr "Umiejętności"
+
+msgid "Skill Launch Mode"
+msgstr "Tryb uruchamiania umiejętności"
+
+msgid "Stage Draft"
+msgstr "Przygotuj szkic"
+
+msgid "Run Immediately"
+msgstr "Uruchom natychmiast"
+
+msgid "Agent Hooks"
+msgstr "Hooki agenta"
+
+msgid "Install"
+msgstr "Zainstaluj"
+
+msgid "Update"
+msgstr "Zaktualizuj"
+
+msgid "Installed"
+msgstr "Zainstalowano"
+
+msgid "Update Available"
+msgstr "Dostępna aktualizacja"
+
+msgid "Not Installed"
+msgstr "Niezainstalowano"
+
+msgid "Invalid Config"
+msgstr "Nieprawidłowa konfiguracja"
+
+msgid "Working"
+msgstr "Pracuje"
+
+msgid "Waiting"
+msgstr "Oczekuje"
+
+msgid "Done"
+msgstr "Gotowe"
+
+msgid "Error"
+msgstr "Błąd"
+
+msgid "Skill Launcher"
+msgstr "Uruchamianie umiejętności"
+
+msgid "Filter skills…"
+msgstr "Filtruj umiejętności…"
+
+msgid "Scanning skills…"
+msgstr "Skanowanie umiejętności…"
+
+msgid "No matching skills found"
+msgstr "Nie znaleziono pasujących umiejętności"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Shared"
+msgstr "Wspólne"
+
+msgid "Global"
+msgstr "Globalne"
+
+msgid "Stage"
+msgstr "Szkic"
+
+msgid "Run"
+msgstr "Uruchom"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: przygotuj szkic · Shift+Enter: uruchom od razu · Tab: zmień agenta · Esc: zamknij"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: uruchom od razu · Shift+Enter: przygotuj szkic · Tab: zmień agenta · Esc: zamknij"
+
+msgid "Sessions"
+msgstr "Sesje"
+
+msgid "Save AI Session History"
+msgstr "Zapisuj historię sesji AI"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Zapamiętuj sesje agentów, aby później je wznowić lub rozgałęzić w przeglądzie"
+
+msgid "Saved Sessions"
+msgstr "Zapisane sesje"
+
+msgid "Recent AI Sessions"
+msgstr "Ostatnie sesje AI"
+
+msgid "Clear"
+msgstr "Wyczyść"
+
+msgid "Resume"
+msgstr "Wznów"
+
+msgid "Fork"
+msgstr "Rozgałęź"
+
+msgid "Fork AI Session"
+msgstr "Rozgałęź sesję AI"
+
+msgid "Just now"
+msgstr "Przed chwilą"
+
+msgid "Projects Sidebar"
+msgstr "Pasek boczny projektów"
+
+msgid "Enable Projects Sidebar"
+msgstr "Włącz pasek boczny projektów"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Pokazuj zwijany pasek boczny grupujący karty i sesje AI według projektów"
+
+msgid "Open Sidebar on Startup"
+msgstr "Otwórz pasek boczny przy starcie"
+
+msgid "Only Show AI Context Folders"
+msgstr "Pokazuj tylko foldery z kontekstem AI"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtruj foldery do *-Hub lub katalogów z AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Foldery przestrzeni roboczej"
+
+msgid "Parent directories scanned for projects"
+msgstr "Katalogi nadrzędne skanowane w poszukiwaniu projektów"
+
+msgid "Folder not found"
+msgstr "Nie znaleziono folderu"
+
+msgid "Add"
+msgstr "Dodaj"
+
+msgid "Filter projects…"
+msgstr "Filtruj projekty…"
+
+msgid "All Tabs"
+msgstr "Wszystkie karty"
+
+msgid "Other Tabs"
+msgstr "Inne karty"
+
+msgid "No projects found"
+msgstr "Nie znaleziono projektów"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Skonfiguruj foldery przestrzeni roboczej w preferencjach"
+
+msgid "Launch Default Agent"
+msgstr "Uruchom domyślnego agenta"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Kopiuj tekst do schowka po zaznaczeniu"
+
+msgid "Drop Left"
+msgstr "Upuść po lewej"
+
+msgid "Drop Right"
+msgstr "Upuść po prawej"
+
+msgid "Drop Above"
+msgstr "Upuść powyżej"
+
+msgid "Drop Below"
+msgstr "Upuść poniżej"
+
+msgid "New Split Pane"
+msgstr "Nowy podzielony panel"
+
+msgid "Split Tabs"
+msgstr "Podzielone karty"
+
+msgid "panes"
+msgstr "panele"
+
+msgid "Split Panes"
+msgstr "Podzielone panele"
+
+msgid "Split Vertically"
+msgstr "Podziel pionowo"
+
+msgid "Split Horizontally"
+msgstr "Podziel poziomo"
+
+msgid "Close Active Pane / Tab"
+msgstr "Zamknij aktywny panel / kartę"
+
+msgid "Focus Pane Up"
+msgstr "Przenieś fokus na panel wyżej"
+
+msgid "Focus Pane Down"
+msgstr "Przenieś fokus na panel niżej"
+
+msgid "Focus Pane Left"
+msgstr "Przenieś fokus na panel po lewej"
+
+msgid "Focus Pane Right"
+msgstr "Przenieś fokus na panel po prawej"
+
+msgid "Next Pane"
+msgstr "Następny panel"
+
+msgid "Previous Pane"
+msgstr "Poprzedni panel"
+
+msgid "Disable Ligatures"
+msgstr "Wyłącz ligatury"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Wyłącz ligatury czcionek programistycznych, takie jak -> i !=, w terminalu"
+
+msgid "Detach Tab to Window"
+msgstr "Odłącz kartę do okna"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Dołącz kartę z powrotem do głównego okna"
+
+msgid "Search Projects"
+msgstr "Szukaj projektów"
+
+msgid "New Project"
+msgstr "Nowy projekt"
+
+msgid "my-project"
+msgstr "moj-projekt"
+
+msgid "No workspace folder configured."
+msgstr "Nie skonfigurowano folderu przestrzeni roboczej."
+
+msgid "No workspace folder"
+msgstr "Brak folderu przestrzeni roboczej"
+
+msgid "Workspace Folder"
+msgstr "Folder przestrzeni roboczej"
+
+msgid "Folder Name"
+msgstr "Nazwa folderu"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Create"
+msgstr "Utwórz"
+
+msgid "Hide Hidden Projects"
+msgstr "Ukryj ukryte projekty"
+
+msgid "Show Hidden Projects"
+msgstr "Pokaż ukryte projekty"
+
+msgid "Hide"
+msgstr "Ukryj"
+
+msgid "Unhide"
+msgstr "Odkryj"
+
+msgid "File not found yet"
+msgstr "Jeszcze nie znaleziono pliku"
+
+msgid "Create from Template"
+msgstr "Utwórz z szablonu"
+
+msgid "Open in Editor"
+msgstr "Otwórz w edytorze"
+
+msgid "Reload"
+msgstr "Odśwież"
+
+msgid "Session Subtopic"
+msgstr "Podtemat sesji"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "np. Auth, API, refaktoryzacja…"
+
+msgid "Save"
+msgstr "Zapisz"
+
+msgid "Window"
+msgstr "Okno"
+
+msgid "Window Blur"
+msgstr "Rozmycie okna"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Zastosuj efekt półprzezroczystego rozmycia za oknem terminala"
+
+msgid "Background Opacity"
+msgstr "Krycie tła"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Pozwalaj programom kopiować tekst do schowka"
+
+msgid "A program copied text to the clipboard"
+msgstr "Program skopiował tekst do schowka"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Ten element może uruchomić programy na komputerze. Czy mimo to go otworzyć?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Ten odnośnik prowadzi pod inny adres niż wyświetlany. Czy mimo to go otworzyć?"
+
+msgid "Header Opacity"
+msgstr "Krycie paska nagłówka"

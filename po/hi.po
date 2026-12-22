@@ -1,0 +1,722 @@
+# Hindi translation for velocitty
+# Copyright (C) 2026 velocitty contributors
+# This file is distributed under the same license as the velocitty package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: velocitty\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-05 15:38+0000\n"
+"PO-Revision-Date: 2026-12-22 14:05-0300\n"
+"Last-Translator: \n"
+"Language-Team: Hindi <hi@li.org>\n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Terminal"
+msgstr "टर्मिनल"
+
+msgid "Terminal Emulator"
+msgstr "टर्मिनल एमुलेटर"
+
+msgid "Use the command line"
+msgstr "कमांड लाइन का उपयोग करें"
+
+msgid "terminal;command;prompt;shell;console;ssh;"
+msgstr "टर्मिनल;कमांड;प्रॉम्प्ट;शेल;कंसोल;ssh;"
+
+msgid "New Window"
+msgstr "नई विंडो"
+
+msgid "New Tab"
+msgstr "नया टैब"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Command to run"
+msgstr "चलाने के लिए कमांड"
+
+msgid "No Color"
+msgstr "कोई रंग नहीं"
+
+msgid "Startup Tab"
+msgstr "स्टार्टअप टैब"
+
+msgid "Opens when the terminal launches"
+msgstr "टर्मिनल शुरू होने पर खुलता है"
+
+msgid "Custom Tabs"
+msgstr "कस्टम टैब"
+
+msgid "Open"
+msgstr "खोलें"
+
+msgid "Select All"
+msgstr "सभी चुनें"
+
+msgid "Already open"
+msgstr "पहले से खुला है"
+
+msgid "Remove"
+msgstr "हटाएँ"
+
+msgid "Select None"
+msgstr "कुछ न चुनें"
+
+msgid "Preferences"
+msgstr "प्राथमिकताएँ"
+
+msgid "Appearance"
+msgstr "दिखावट"
+
+msgid "Palette"
+msgstr "पैलेट"
+
+msgid "Text"
+msgstr "टेक्स्ट"
+
+msgid "Line Spacing"
+msgstr "पंक्ति अंतराल"
+
+msgid "Column Spacing"
+msgstr "स्तंभ अंतराल"
+
+msgid "Bright Colors for Bold"
+msgstr "बोल्ड के लिए चमकीले रंग"
+
+msgid "Windows and Tabs"
+msgstr "विंडो और टैब"
+
+msgid "Windows"
+msgstr "विंडो"
+
+msgid "Columns"
+msgstr "स्तंभ"
+
+msgid "Rows"
+msgstr "पंक्तियाँ"
+
+msgid "New Terminal Opens"
+msgstr "नया टर्मिनल खुलता है"
+
+msgid "In a Tab"
+msgstr "एक टैब में"
+
+msgid "In a Window"
+msgstr "एक विंडो में"
+
+msgid "Shorten Paths"
+msgstr "पथ छोटा करें"
+
+msgid "Don't Shorten"
+msgstr "छोटा न करें"
+
+msgid "Last Folder"
+msgstr "अंतिम फ़ोल्डर"
+
+msgid "Last Two Folders"
+msgstr "अंतिम दो फ़ोल्डर"
+
+msgid "Last Three Folders"
+msgstr "अंतिम तीन फ़ोल्डर"
+
+msgid "Tabs"
+msgstr "टैब"
+
+msgid "Highlight Running Commands"
+msgstr "चल रहे कमांड हाइलाइट करें"
+
+msgid "Color the tab and the headerbar while a command is running"
+msgstr "कमांड चलते समय टैब और हेडरबार को रंगीन करें"
+
+msgid "Highlight Remote and Admin Sessions"
+msgstr "रिमोट और एडमिन सत्र हाइलाइट करें"
+
+msgid "Color the tab and the headerbar for remote and admin sessions"
+msgstr "रिमोट और एडमिन सत्रों के लिए टैब और हेडरबार को रंगीन करें"
+
+msgid "Visual Bell"
+msgstr "विज़ुअल बेल"
+
+msgid "Flash the headerbar when a program rings the bell"
+msgstr "जब कोई प्रोग्राम घंटी बजाए तो हेडरबार चमकाएँ"
+
+msgid "Scrolling"
+msgstr "स्क्रॉलिंग"
+
+msgid "Scrollbars"
+msgstr "स्क्रॉलबार"
+
+msgid "Use System Scrollbars"
+msgstr "सिस्टम स्क्रॉलबार का उपयोग करें"
+
+msgid "Always Visible"
+msgstr "हमेशा दिखाई दे"
+
+msgid "Hidden"
+msgstr "छिपा हुआ"
+
+msgid "Scroll to the bottom when you press a key"
+msgstr "कुंजी दबाने पर नीचे तक स्क्रॉल करें"
+
+msgid "Scroll to the bottom when new output is printed"
+msgstr "नया आउटपुट प्रिंट होने पर नीचे तक स्क्रॉल करें"
+
+msgid "Limit the number of printed lines"
+msgstr "प्रिंट की गई पंक्तियों की संख्या सीमित करें"
+
+msgid "Lines"
+msgstr "पंक्तियाँ"
+
+msgid "Shell"
+msgstr "शेल"
+
+msgid "System Default"
+msgstr "सिस्टम डिफ़ॉल्ट"
+
+msgid "Startup Command"
+msgstr "स्टार्टअप कमांड"
+
+msgid "Command to run at start"
+msgstr "शुरुआत में चलाने के लिए कमांड"
+
+msgid "Prompt"
+msgstr "प्रॉम्प्ट"
+
+msgid "Cursor Shape"
+msgstr "कर्सर का आकार"
+
+msgid "Block"
+msgstr "ब्लॉक"
+
+msgid "I-Beam"
+msgstr "आई-बीम"
+
+msgid "Underline"
+msgstr "अंडरलाइन"
+
+msgid "Cursor Blinking"
+msgstr "कर्सर झपकना"
+
+msgid "Follow System"
+msgstr "सिस्टम का अनुसरण करें"
+
+msgid "Enabled"
+msgstr "सक्षम"
+
+msgid "Disabled"
+msgstr "अक्षम"
+
+msgid "Only in new tabs"
+msgstr "केवल नए टैब में"
+
+msgid "Use System _Font"
+msgstr "सिस्टम फ़ॉन्ट का उपयोग करें (_F)"
+
+msgid "Font"
+msgstr "फ़ॉन्ट"
+
+msgid "Select Font"
+msgstr "फ़ॉन्ट चुनें"
+
+msgid "Search"
+msgstr "खोजें"
+
+msgid "Previous Match"
+msgstr "पिछला मिलान"
+
+msgid "Next Match"
+msgstr "अगला मिलान"
+
+msgid "Case Sensitive"
+msgstr "केस संवेदनशील"
+
+msgid "Whole Word"
+msgstr "पूरा शब्द"
+
+msgid "Wrap Around"
+msgstr "चारों ओर लपेटें"
+
+msgid "Regular Expression"
+msgstr "रेगुलर एक्सप्रेशन"
+
+msgid "Search Options"
+msgstr "खोज विकल्प"
+
+msgid "Close"
+msgstr "बंद करें"
+
+msgid "General"
+msgstr "सामान्य"
+
+msgid "Close Tab"
+msgstr "टैब बंद करें"
+
+msgid "Customize Tab"
+msgstr "टैब कस्टमाइज़ करें"
+
+msgid "View Custom Tabs"
+msgstr "कस्टम टैब देखें"
+
+msgid "View All Tabs"
+msgstr "सभी टैब देखें"
+
+msgid "Main Menu"
+msgstr "मुख्य मेनू"
+
+msgid "Full Screen"
+msgstr "पूर्ण स्क्रीन"
+
+msgid "Keyboard Shortcuts"
+msgstr "कीबोर्ड शॉर्टकट"
+
+msgid "Quit"
+msgstr "बाहर निकलें"
+
+msgid "Copy"
+msgstr "कॉपी करें"
+
+msgid "Paste"
+msgstr "पेस्ट करें"
+
+msgid "Find"
+msgstr "खोजें"
+
+msgid "Context Menu"
+msgstr "संदर्भ मेनू"
+
+msgid "Zoom In"
+msgstr "ज़ूम इन"
+
+msgid "Zoom Out"
+msgstr "ज़ूम आउट"
+
+msgid "Reset Zoom"
+msgstr "ज़ूम रीसेट करें"
+
+msgid "Previous Tab"
+msgstr "पिछला टैब"
+
+msgid "Next Tab"
+msgstr "अगला टैब"
+
+msgid "Last Active Tab"
+msgstr "अंतिम सक्रिय टैब"
+
+msgid "Move Tab Left"
+msgstr "टैब बाएँ ले जाएँ"
+
+msgid "Move Tab Right"
+msgstr "टैब दाएँ ले जाएँ"
+
+msgid "Switch to Tab 1"
+msgstr "टैब 1 पर स्विच करें"
+
+msgid "Switch to Tab 2"
+msgstr "टैब 2 पर स्विच करें"
+
+msgid "Switch to Tab 3"
+msgstr "टैब 3 पर स्विच करें"
+
+msgid "Switch to Tab 4"
+msgstr "टैब 4 पर स्विच करें"
+
+msgid "Switch to Tab 5"
+msgstr "टैब 5 पर स्विच करें"
+
+msgid "Switch to Tab 6"
+msgstr "टैब 6 पर स्विच करें"
+
+msgid "Switch to Tab 7"
+msgstr "टैब 7 पर स्विच करें"
+
+msgid "Switch to Tab 8"
+msgstr "टैब 8 पर स्विच करें"
+
+msgid "Switch to Tab 9"
+msgstr "टैब 9 पर स्विच करें"
+
+msgid "Switch to Tab 10"
+msgstr "टैब 10 पर स्विच करें"
+
+msgid "Open Link"
+msgstr "लिंक खोलें"
+
+msgid "Copy Last Output"
+msgstr "अंतिम आउटपुट कॉपी करें"
+
+msgid "Find…"
+msgstr "खोजें…"
+
+msgid "Leave Full Screen"
+msgstr "पूर्ण स्क्रीन छोड़ें"
+
+msgid "About"
+msgstr "के बारे में"
+
+msgid "Close Tab?"
+msgstr "टैब बंद करें?"
+
+msgid "Some processes are still running."
+msgstr "कुछ प्रक्रियाएँ अभी भी चल रही हैं।"
+
+msgid "_Cancel"
+msgstr "रद्द करें (_C)"
+
+msgid "_Close"
+msgstr "बंद करें (_C)"
+
+msgid "Follow System Style"
+msgstr "सिस्टम शैली का अनुसरण करें"
+
+msgid "Light Style"
+msgstr "हल्की शैली"
+
+msgid "Dark Style"
+msgstr "गहरी शैली"
+
+msgid "Close Window?"
+msgstr "विंडो बंद करें?"
+
+msgid "AI & Agents"
+msgstr "AI और एजेंट"
+
+msgid "Enable AI Integration"
+msgstr "AI एकीकरण सक्षम करें"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "टैब हुक वातावरण और एजेंट स्थिति सुविधाएँ उपलब्ध कराएँ"
+
+msgid "Default Agent"
+msgstr "डिफ़ॉल्ट एजेंट"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "AI क्रियाएँ शुरू करते समय उपयोग किया जाने वाला CLI एजेंट"
+
+msgid "Activity & Titles"
+msgstr "गतिविधि और शीर्षक"
+
+msgid "Show Agent Activity"
+msgstr "एजेंट गतिविधि दिखाएँ"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "टैब पर कार्यरत, प्रतीक्षारत और पूर्ण संकेतक दिखाएँ"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "एजेंट टैब शीर्षक अपनाएँ"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "चल रहे एजेंटों द्वारा बताए गए संक्षिप्त कार्य शीर्षक उपयोग करें"
+
+msgid "Skills"
+msgstr "कौशल"
+
+msgid "Skill Launch Mode"
+msgstr "कौशल लॉन्च मोड"
+
+msgid "Stage Draft"
+msgstr "ड्राफ़्ट तैयार करें"
+
+msgid "Run Immediately"
+msgstr "तुरंत चलाएँ"
+
+msgid "Agent Hooks"
+msgstr "एजेंट हुक्स"
+
+msgid "Install"
+msgstr "इंस्टॉल करें"
+
+msgid "Update"
+msgstr "अपडेट करें"
+
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
+msgid "Update Available"
+msgstr "अपडेट उपलब्ध है"
+
+msgid "Not Installed"
+msgstr "इंस्टॉल नहीं है"
+
+msgid "Invalid Config"
+msgstr "अमान्य कॉन्फ़िगरेशन"
+
+msgid "Working"
+msgstr "कार्यरत"
+
+msgid "Waiting"
+msgstr "प्रतीक्षारत"
+
+msgid "Done"
+msgstr "पूर्ण"
+
+msgid "Error"
+msgstr "त्रुटि"
+
+msgid "Skill Launcher"
+msgstr "कौशल लॉन्चर"
+
+msgid "Filter skills…"
+msgstr "कौशल फ़िल्टर करें…"
+
+msgid "Scanning skills…"
+msgstr "कौशल स्कैन किए जा रहे हैं…"
+
+msgid "No matching skills found"
+msgstr "कोई मेल खाने वाला कौशल नहीं मिला"
+
+msgid "Project"
+msgstr "प्रोजेक्ट"
+
+msgid "Shared"
+msgstr "साझा"
+
+msgid "Global"
+msgstr "वैश्विक"
+
+msgid "Stage"
+msgstr "तैयार करें"
+
+msgid "Run"
+msgstr "चलाएँ"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: ड्राफ़्ट तैयार करें · Shift+Enter: तुरंत चलाएँ · Tab: एजेंट बदलें · Esc: बंद करें"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: तुरंत चलाएँ · Shift+Enter: ड्राफ़्ट तैयार करें · Tab: एजेंट बदलें · Esc: बंद करें"
+
+msgid "Sessions"
+msgstr "सत्र"
+
+msgid "Save AI Session History"
+msgstr "AI सत्र इतिहास सहेजें"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "ओवरव्यू में बाद में फिर से शुरू करने या फ़ॉर्क करने के लिए एजेंट सत्र याद रखें"
+
+msgid "Saved Sessions"
+msgstr "सहेजे गए सत्र"
+
+msgid "Recent AI Sessions"
+msgstr "हालिया AI सत्र"
+
+msgid "Clear"
+msgstr "साफ़ करें"
+
+msgid "Resume"
+msgstr "फिर से शुरू करें"
+
+msgid "Fork"
+msgstr "फ़ॉर्क करें"
+
+msgid "Fork AI Session"
+msgstr "AI सत्र फ़ॉर्क करें"
+
+msgid "Just now"
+msgstr "अभी-अभी"
+
+msgid "Projects Sidebar"
+msgstr "प्रोजेक्ट साइडबार"
+
+msgid "Enable Projects Sidebar"
+msgstr "प्रोजेक्ट साइडबार सक्षम करें"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "प्रोजेक्ट के अनुसार टैब और AI सत्रों को समूहीकृत करने वाला संकुचित करने योग्य साइडबार दिखाएँ"
+
+msgid "Open Sidebar on Startup"
+msgstr "स्टार्टअप पर साइडबार खोलें"
+
+msgid "Only Show AI Context Folders"
+msgstr "केवल AI संदर्भ फ़ोल्डर दिखाएँ"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "फ़ोल्डरों को *-Hub या AGENTS.md / CLAUDE.md वाली निर्देशिकाओं तक फ़िल्टर करें"
+
+msgid "Workspace Folders"
+msgstr "कार्यक्षेत्र फ़ोल्डर"
+
+msgid "Parent directories scanned for projects"
+msgstr "प्रोजेक्ट के लिए स्कैन की जाने वाली मूल निर्देशिकाएँ"
+
+msgid "Folder not found"
+msgstr "फ़ोल्डर नहीं मिला"
+
+msgid "Add"
+msgstr "जोड़ें"
+
+msgid "Filter projects…"
+msgstr "प्रोजेक्ट फ़िल्टर करें…"
+
+msgid "All Tabs"
+msgstr "सभी टैब"
+
+msgid "Other Tabs"
+msgstr "अन्य टैब"
+
+msgid "No projects found"
+msgstr "कोई प्रोजेक्ट नहीं मिला"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "प्राथमिकताओं में कार्यक्षेत्र फ़ोल्डर कॉन्फ़िगर करें"
+
+msgid "Launch Default Agent"
+msgstr "डिफ़ॉल्ट एजेंट लॉन्च करें"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "चयनित होने पर टेक्स्ट को क्लिपबोर्ड पर कॉपी करें"
+
+msgid "Drop Left"
+msgstr "बाएँ छोड़ें"
+
+msgid "Drop Right"
+msgstr "दाएँ छोड़ें"
+
+msgid "Drop Above"
+msgstr "ऊपर छोड़ें"
+
+msgid "Drop Below"
+msgstr "नीचे छोड़ें"
+
+msgid "New Split Pane"
+msgstr "नया विभाजित पेन"
+
+msgid "Split Tabs"
+msgstr "टैब विभाजित करें"
+
+msgid "panes"
+msgstr "पेन"
+
+msgid "Split Panes"
+msgstr "विभाजित पेन"
+
+msgid "Split Vertically"
+msgstr "लंबवत विभाजित करें"
+
+msgid "Split Horizontally"
+msgstr "क्षैतिज विभाजित करें"
+
+msgid "Close Active Pane / Tab"
+msgstr "सक्रिय पेन / टैब बंद करें"
+
+msgid "Focus Pane Up"
+msgstr "ऊपर वाले पेन पर फ़ोकस करें"
+
+msgid "Focus Pane Down"
+msgstr "नीचे वाले पेन पर फ़ोकस करें"
+
+msgid "Focus Pane Left"
+msgstr "बाएँ पेन पर फ़ोकस करें"
+
+msgid "Focus Pane Right"
+msgstr "दाएँ पेन पर फ़ोकस करें"
+
+msgid "Next Pane"
+msgstr "अगला पेन"
+
+msgid "Previous Pane"
+msgstr "पिछला पेन"
+
+msgid "Disable Ligatures"
+msgstr "लिगेचर अक्षम करें"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "टर्मिनल में -> और != जैसे प्रोग्रामिंग फ़ॉन्ट लिगेचर बंद करें"
+
+msgid "Detach Tab to Window"
+msgstr "टैब को विंडो में अलग करें"
+
+msgid "Reattach Tab to Main Window"
+msgstr "टैब को मुख्य विंडो से फिर से जोड़ें"
+
+msgid "Search Projects"
+msgstr "प्रोजेक्ट खोजें"
+
+msgid "New Project"
+msgstr "नया प्रोजेक्ट"
+
+msgid "my-project"
+msgstr "मेरा-प्रोजेक्ट"
+
+msgid "No workspace folder configured."
+msgstr "कोई कार्यक्षेत्र फ़ोल्डर कॉन्फ़िगर नहीं है।"
+
+msgid "No workspace folder"
+msgstr "कोई कार्यक्षेत्र फ़ोल्डर नहीं"
+
+msgid "Workspace Folder"
+msgstr "कार्यक्षेत्र फ़ोल्डर"
+
+msgid "Folder Name"
+msgstr "फ़ोल्डर का नाम"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Create"
+msgstr "बनाएँ"
+
+msgid "Hide Hidden Projects"
+msgstr "छिपे हुए प्रोजेक्ट छिपाएँ"
+
+msgid "Show Hidden Projects"
+msgstr "छिपे हुए प्रोजेक्ट दिखाएँ"
+
+msgid "Hide"
+msgstr "छिपाएँ"
+
+msgid "Unhide"
+msgstr "दिखाएँ"
+
+msgid "File not found yet"
+msgstr "फ़ाइल अभी तक नहीं मिली"
+
+msgid "Create from Template"
+msgstr "टेम्पलेट से बनाएँ"
+
+msgid "Open in Editor"
+msgstr "एडिटर में खोलें"
+
+msgid "Reload"
+msgstr "पुनः लोड करें"
+
+msgid "Session Subtopic"
+msgstr "सत्र उप-विषय"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "जैसे: Auth, API, रीफ़ैक्टर…"
+
+msgid "Save"
+msgstr "सहेजें"
+
+msgid "Window"
+msgstr "विंडो"
+
+msgid "Window Blur"
+msgstr "विंडो ब्लर"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "टर्मिनल विंडो के पीछे पारभासी ब्लर प्रभाव लागू करें"
+
+msgid "Background Opacity"
+msgstr "पृष्ठभूमि अपारदर्शिता"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "प्रोग्रामों को क्लिपबोर्ड पर टेक्स्ट कॉपी करने दें"
+
+msgid "A program copied text to the clipboard"
+msgstr "एक प्रोग्राम ने क्लिपबोर्ड पर टेक्स्ट कॉपी किया"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "यह आइटम आपके कंप्यूटर पर प्रोग्राम चला सकता है। फिर भी खोलें?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "यह लिंक दिखाए गए पते से अलग पते पर ले जाता है। फिर भी खोलें?"
+
+msgid "Header Opacity"
+msgstr "हेडर अपारदर्शिता"

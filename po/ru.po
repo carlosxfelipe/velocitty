@@ -521,3 +521,342 @@ msgstr "Тёмный стиль"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Закрыть окно?"
+
+msgid "AI & Agents"
+msgstr "ИИ и агенты"
+
+msgid "Enable AI Integration"
+msgstr "Включить интеграцию ИИ"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Передавать окружение хуков вкладок и функции статуса агентов"
+
+msgid "Default Agent"
+msgstr "Агент по умолчанию"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI-агент, используемый при запуске действий ИИ"
+
+msgid "Activity & Titles"
+msgstr "Активность и заголовки"
+
+msgid "Show Agent Activity"
+msgstr "Показывать активность агента"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Отображать индикаторы работы, ожидания и завершения на вкладках"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Использовать заголовки вкладок от агента"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Использовать краткие названия задач, сообщаемые запущенными агентами"
+
+msgid "Skills"
+msgstr "Навыки"
+
+msgid "Skill Launch Mode"
+msgstr "Режим запуска навыков"
+
+msgid "Stage Draft"
+msgstr "Подготовить черновик"
+
+msgid "Run Immediately"
+msgstr "Запустить немедленно"
+
+msgid "Agent Hooks"
+msgstr "Хуки агента"
+
+msgid "Install"
+msgstr "Установить"
+
+msgid "Update"
+msgstr "Обновить"
+
+msgid "Installed"
+msgstr "Установлено"
+
+msgid "Update Available"
+msgstr "Доступно обновление"
+
+msgid "Not Installed"
+msgstr "Не установлено"
+
+msgid "Invalid Config"
+msgstr "Недопустимая конфигурация"
+
+msgid "Working"
+msgstr "Работает"
+
+msgid "Waiting"
+msgstr "Ожидание"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "Skill Launcher"
+msgstr "Запуск навыков"
+
+msgid "Filter skills…"
+msgstr "Фильтровать навыки…"
+
+msgid "Scanning skills…"
+msgstr "Поиск навыков…"
+
+msgid "No matching skills found"
+msgstr "Подходящие навыки не найдены"
+
+msgid "Project"
+msgstr "Проект"
+
+msgid "Shared"
+msgstr "Общие"
+
+msgid "Global"
+msgstr "Глобальные"
+
+msgid "Stage"
+msgstr "Черновик"
+
+msgid "Run"
+msgstr "Запустить"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: черновик · Shift+Enter: запустить сразу · Tab: сменить агента · Esc: закрыть"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: запустить сразу · Shift+Enter: черновик · Tab: сменить агента · Esc: закрыть"
+
+msgid "Sessions"
+msgstr "Сеансы"
+
+msgid "Save AI Session History"
+msgstr "Сохранять историю сеансов ИИ"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Запоминать сеансы агентов для возобновления или ветвления в обзоре"
+
+msgid "Saved Sessions"
+msgstr "Сохранённые сеансы"
+
+msgid "Recent AI Sessions"
+msgstr "Недавние сеансы ИИ"
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "Resume"
+msgstr "Возобновить"
+
+msgid "Fork"
+msgstr "Ответвить"
+
+msgid "Fork AI Session"
+msgstr "Ответвить сеанс ИИ"
+
+msgid "Just now"
+msgstr "Только что"
+
+msgid "Projects Sidebar"
+msgstr "Боковая панель проектов"
+
+msgid "Enable Projects Sidebar"
+msgstr "Включить боковую панель проектов"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Показывать сворачиваемую панель, группирующую вкладки и сеансы ИИ по проектам"
+
+msgid "Open Sidebar on Startup"
+msgstr "Открывать боковую панель при запуске"
+
+msgid "Only Show AI Context Folders"
+msgstr "Показывать только папки с контекстом ИИ"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Фильтровать папки по *-Hub или каталогам с AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Папки рабочих областей"
+
+msgid "Parent directories scanned for projects"
+msgstr "Родительские каталоги для поиска проектов"
+
+msgid "Folder not found"
+msgstr "Папка не найдена"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "Filter projects…"
+msgstr "Фильтровать проекты…"
+
+msgid "All Tabs"
+msgstr "Все вкладки"
+
+msgid "Other Tabs"
+msgstr "Другие вкладки"
+
+msgid "No projects found"
+msgstr "Проекты не найдены"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Настройте папки рабочих областей в параметрах"
+
+msgid "Launch Default Agent"
+msgstr "Запустить агента по умолчанию"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Копировать текст в буфер обмена при выделении"
+
+msgid "Drop Left"
+msgstr "Перетащить влево"
+
+msgid "Drop Right"
+msgstr "Перетащить вправо"
+
+msgid "Drop Above"
+msgstr "Перетащить вверх"
+
+msgid "Drop Below"
+msgstr "Перетащить вниз"
+
+msgid "New Split Pane"
+msgstr "Новая разделённая панель"
+
+msgid "Split Tabs"
+msgstr "Разделить вкладки"
+
+msgid "panes"
+msgstr "панели"
+
+msgid "Split Panes"
+msgstr "Разделённые панели"
+
+msgid "Split Vertically"
+msgstr "Разделить вертикально"
+
+msgid "Split Horizontally"
+msgstr "Разделить горизонтально"
+
+msgid "Close Active Pane / Tab"
+msgstr "Закрыть активную панель / вкладку"
+
+msgid "Focus Pane Up"
+msgstr "Фокус на панель выше"
+
+msgid "Focus Pane Down"
+msgstr "Фокус на панель ниже"
+
+msgid "Focus Pane Left"
+msgstr "Фокус на панель слева"
+
+msgid "Focus Pane Right"
+msgstr "Фокус на панель справа"
+
+msgid "Next Pane"
+msgstr "Следующая панель"
+
+msgid "Previous Pane"
+msgstr "Предыдущая панель"
+
+msgid "Disable Ligatures"
+msgstr "Отключить лигатуры"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Отключить лигатуры шрифтов программирования, такие как -> и !=, в терминале"
+
+msgid "Detach Tab to Window"
+msgstr "Открепить вкладку в окно"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Вернуть вкладку в главное окно"
+
+msgid "Search Projects"
+msgstr "Поиск проектов"
+
+msgid "New Project"
+msgstr "Новый проект"
+
+msgid "my-project"
+msgstr "мой-проект"
+
+msgid "No workspace folder configured."
+msgstr "Папка рабочей области не настроена."
+
+msgid "No workspace folder"
+msgstr "Нет папки рабочей области"
+
+msgid "Workspace Folder"
+msgstr "Папка рабочей области"
+
+msgid "Folder Name"
+msgstr "Имя папки"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Create"
+msgstr "Создать"
+
+msgid "Hide Hidden Projects"
+msgstr "Скрыть скрытые проекты"
+
+msgid "Show Hidden Projects"
+msgstr "Показать скрытые проекты"
+
+msgid "Hide"
+msgstr "Скрыть"
+
+msgid "Unhide"
+msgstr "Показать"
+
+msgid "File not found yet"
+msgstr "Файл пока не найден"
+
+msgid "Create from Template"
+msgstr "Создать из шаблона"
+
+msgid "Open in Editor"
+msgstr "Открыть в редакторе"
+
+msgid "Reload"
+msgstr "Перезагрузить"
+
+msgid "Session Subtopic"
+msgstr "Подтема сеанса"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "напр., Auth, API, рефакторинг…"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Window"
+msgstr "Окно"
+
+msgid "Window Blur"
+msgstr "Размытие окна"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Применить эффект полупрозрачного размытия за окном терминала"
+
+msgid "Background Opacity"
+msgstr "Непрозрачность фона"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Разрешить программам копировать текст в буфер обмена"
+
+msgid "A program copied text to the clipboard"
+msgstr "Программа скопировала текст в буфер обмена"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Этот элемент может запускать программы на вашем компьютере. Всё равно открыть?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Эта ссылка ведёт на другой адрес, чем показано. Всё равно открыть?"
+
+msgid "Header Opacity"
+msgstr "Непрозрачность заголовка"

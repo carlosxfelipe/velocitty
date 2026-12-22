@@ -518,3 +518,342 @@ msgstr "Темний стиль"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Закрити вікно?"
+
+msgid "AI & Agents"
+msgstr "ШІ та агенти"
+
+msgid "Enable AI Integration"
+msgstr "Увімкнути інтеграцію ШІ"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Передавати середовище хуків вкладок і функції стану агента"
+
+msgid "Default Agent"
+msgstr "Типовий агент"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI-агент, що використовується під час запуску дій ШІ"
+
+msgid "Activity & Titles"
+msgstr "Активність і заголовки"
+
+msgid "Show Agent Activity"
+msgstr "Показувати активність агента"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Відображати індикатори роботи, очікування та завершення на вкладках"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Використовувати заголовки вкладок від агента"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Використовувати стислі назви завдань, про які повідомляють запущені агенти"
+
+msgid "Skills"
+msgstr "Навички"
+
+msgid "Skill Launch Mode"
+msgstr "Режим запуску навичок"
+
+msgid "Stage Draft"
+msgstr "Підготувати чернетку"
+
+msgid "Run Immediately"
+msgstr "Запустити негайно"
+
+msgid "Agent Hooks"
+msgstr "Хуки агента"
+
+msgid "Install"
+msgstr "Установити"
+
+msgid "Update"
+msgstr "Оновити"
+
+msgid "Installed"
+msgstr "Установлено"
+
+msgid "Update Available"
+msgstr "Доступне оновлення"
+
+msgid "Not Installed"
+msgstr "Не встановлено"
+
+msgid "Invalid Config"
+msgstr "Неприпустима конфігурація"
+
+msgid "Working"
+msgstr "Працює"
+
+msgid "Waiting"
+msgstr "Очікування"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Error"
+msgstr "Помилка"
+
+msgid "Skill Launcher"
+msgstr "Запуск навичок"
+
+msgid "Filter skills…"
+msgstr "Фільтрувати навички…"
+
+msgid "Scanning skills…"
+msgstr "Пошук навичок…"
+
+msgid "No matching skills found"
+msgstr "Відповідних навичок не знайдено"
+
+msgid "Project"
+msgstr "Проєкт"
+
+msgid "Shared"
+msgstr "Спільні"
+
+msgid "Global"
+msgstr "Глобальні"
+
+msgid "Stage"
+msgstr "Чернетка"
+
+msgid "Run"
+msgstr "Запустити"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: чернетка · Shift+Enter: запустити одразу · Tab: змінити агента · Esc: закрити"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: запустити одразу · Shift+Enter: чернетка · Tab: змінити агента · Esc: закрити"
+
+msgid "Sessions"
+msgstr "Сеанси"
+
+msgid "Save AI Session History"
+msgstr "Зберігати історію сеансів ШІ"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Запам’ятовувати сеанси агентів для відновлення або розгалуження в огляді"
+
+msgid "Saved Sessions"
+msgstr "Збережені сеанси"
+
+msgid "Recent AI Sessions"
+msgstr "Нещодавні сеанси ШІ"
+
+msgid "Clear"
+msgstr "Очистити"
+
+msgid "Resume"
+msgstr "Відновити"
+
+msgid "Fork"
+msgstr "Розгалужити"
+
+msgid "Fork AI Session"
+msgstr "Розгалужити сеанс ШІ"
+
+msgid "Just now"
+msgstr "Щойно"
+
+msgid "Projects Sidebar"
+msgstr "Бічна панель проєктів"
+
+msgid "Enable Projects Sidebar"
+msgstr "Увімкнути бічну панель проєктів"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Показувати згортувану панель, що групує вкладки та сеанси ШІ за проєктами"
+
+msgid "Open Sidebar on Startup"
+msgstr "Відкривати бічну панель під час запуску"
+
+msgid "Only Show AI Context Folders"
+msgstr "Показувати лише теки з контекстом ШІ"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Фільтрувати теки до *-Hub або каталогів з AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Теки робочих областей"
+
+msgid "Parent directories scanned for projects"
+msgstr "Батьківські каталоги для пошуку проєктів"
+
+msgid "Folder not found"
+msgstr "Теку не знайдено"
+
+msgid "Add"
+msgstr "Додати"
+
+msgid "Filter projects…"
+msgstr "Фільтрувати проєкти…"
+
+msgid "All Tabs"
+msgstr "Усі вкладки"
+
+msgid "Other Tabs"
+msgstr "Інші вкладки"
+
+msgid "No projects found"
+msgstr "Проєктів не знайдено"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Налаштуйте теки робочих областей у параметрах"
+
+msgid "Launch Default Agent"
+msgstr "Запустити типового агента"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Копіювати текст до буфера обміну під час виділення"
+
+msgid "Drop Left"
+msgstr "Перетягнути ліворуч"
+
+msgid "Drop Right"
+msgstr "Перетягнути праворуч"
+
+msgid "Drop Above"
+msgstr "Перетягнути вгору"
+
+msgid "Drop Below"
+msgstr "Перетягнути вниз"
+
+msgid "New Split Pane"
+msgstr "Нова розділена панель"
+
+msgid "Split Tabs"
+msgstr "Розділити вкладки"
+
+msgid "panes"
+msgstr "панелі"
+
+msgid "Split Panes"
+msgstr "Розділені панелі"
+
+msgid "Split Vertically"
+msgstr "Розділити вертикально"
+
+msgid "Split Horizontally"
+msgstr "Розділити горизонтально"
+
+msgid "Close Active Pane / Tab"
+msgstr "Закрити активну панель / вкладку"
+
+msgid "Focus Pane Up"
+msgstr "Фокус на панель вище"
+
+msgid "Focus Pane Down"
+msgstr "Фокус на панель нижче"
+
+msgid "Focus Pane Left"
+msgstr "Фокус на панель ліворуч"
+
+msgid "Focus Pane Right"
+msgstr "Фокус на панель праворуч"
+
+msgid "Next Pane"
+msgstr "Наступна панель"
+
+msgid "Previous Pane"
+msgstr "Попередня панель"
+
+msgid "Disable Ligatures"
+msgstr "Вимкнути лігатури"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Вимкнути лігатури шрифтів програмування, як-от -> і !=, у терміналі"
+
+msgid "Detach Tab to Window"
+msgstr "Відкріпити вкладку у вікно"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Повернути вкладку до головного вікна"
+
+msgid "Search Projects"
+msgstr "Пошук проєктів"
+
+msgid "New Project"
+msgstr "Новий проєкт"
+
+msgid "my-project"
+msgstr "мій-проєкт"
+
+msgid "No workspace folder configured."
+msgstr "Теку робочої області не налаштовано."
+
+msgid "No workspace folder"
+msgstr "Немає теки робочої області"
+
+msgid "Workspace Folder"
+msgstr "Тека робочої області"
+
+msgid "Folder Name"
+msgstr "Назва теки"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Create"
+msgstr "Створити"
+
+msgid "Hide Hidden Projects"
+msgstr "Приховати приховані проєкти"
+
+msgid "Show Hidden Projects"
+msgstr "Показати приховані проєкти"
+
+msgid "Hide"
+msgstr "Приховати"
+
+msgid "Unhide"
+msgstr "Показати"
+
+msgid "File not found yet"
+msgstr "Файл ще не знайдено"
+
+msgid "Create from Template"
+msgstr "Створити із шаблону"
+
+msgid "Open in Editor"
+msgstr "Відкрити в редакторі"
+
+msgid "Reload"
+msgstr "Перезавантажити"
+
+msgid "Session Subtopic"
+msgstr "Підтема сеансу"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "напр., Auth, API, рефакторинг…"
+
+msgid "Save"
+msgstr "Зберегти"
+
+msgid "Window"
+msgstr "Вікно"
+
+msgid "Window Blur"
+msgstr "Розмиття вікна"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Застосувати ефект напівпрозорого розмиття за вікном термінала"
+
+msgid "Background Opacity"
+msgstr "Непрозорість тла"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Дозволити програмам копіювати текст до буфера обміну"
+
+msgid "A program copied text to the clipboard"
+msgstr "Програма скопіювала текст до буфера обміну"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Цей елемент може запускати програми на вашому комп’ютері. Усе одно відкрити?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Це посилання веде на іншу адресу, ніж показано. Усе одно відкрити?"
+
+msgid "Header Opacity"
+msgstr "Непрозорість заголовка"
