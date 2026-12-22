@@ -342,18 +342,6 @@ impl PreferencesWindow {
                     .when(settings.window_blur, |d| {
                         d.child(div().h(px(1.0)).bg(border))
                             .child(stepper_row(
-                                "window-opacity",
-                                tr("Background Opacity"),
-                                format!("{:.0}%", (settings.window_opacity * 100.0).round()),
-                                fg,
-                                muted,
-                                cx,
-                                |delta, cx| {
-                                    adjust_opacity_step(cx, delta, |s| &mut s.window_opacity);
-                                },
-                            ))
-                            .child(div().h(px(1.0)).bg(border))
-                            .child(stepper_row(
                                 "header-opacity",
                                 tr("Header Opacity"),
                                 format!("{:.0}%", (settings.header_opacity * 100.0).round()),
@@ -362,6 +350,18 @@ impl PreferencesWindow {
                                 cx,
                                 |delta, cx| {
                                     adjust_opacity_step(cx, delta, |s| &mut s.header_opacity);
+                                },
+                            ))
+                            .child(div().h(px(1.0)).bg(border))
+                            .child(stepper_row(
+                                "window-opacity",
+                                tr("Background Opacity"),
+                                format!("{:.0}%", (settings.window_opacity * 100.0).round()),
+                                fg,
+                                muted,
+                                cx,
+                                |delta, cx| {
+                                    adjust_opacity_step(cx, delta, |s| &mut s.window_opacity);
                                 },
                             ))
                     }),
