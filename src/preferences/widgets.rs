@@ -39,6 +39,8 @@ pub(super) fn switch_row(
         .gap_4()
         .child(
             div()
+                .flex_1()
+                .min_w_0()
                 .flex()
                 .flex_col()
                 .child(div().text_sm().text_color(fg).child(title))
@@ -49,6 +51,7 @@ pub(super) fn switch_row(
         .child(
             div()
                 .id(id)
+                .flex_shrink_0()
                 .w(sp(40.0))
                 .h(sp(22.0))
                 .p(sp(2.0))
@@ -102,9 +105,11 @@ pub(super) fn stepper_row(
         .flex()
         .items_center()
         .justify_between()
-        .child(div().text_sm().text_color(fg).child(title))
+        .gap_4()
+        .child(div().flex_1().min_w_0().text_sm().text_color(fg).child(title))
         .child(
             div()
+                .flex_shrink_0()
                 .flex()
                 .items_center()
                 .gap_2()
@@ -166,6 +171,7 @@ pub(super) fn choice_row<T: Copy + PartialEq + 'static>(
         .px_4()
         .py_2p5()
         .flex()
+        .flex_wrap()
         .items_center()
         .justify_between()
         .gap_4()
@@ -173,6 +179,9 @@ pub(super) fn choice_row<T: Copy + PartialEq + 'static>(
         .child(
             div()
                 .flex()
+                .flex_wrap()
+                .justify_end()
+                .max_w_full()
                 .gap_1p5()
                 .children(choices.iter().enumerate().map(|(idx, (val, label))| {
                     let active = *val == current;

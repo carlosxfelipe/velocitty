@@ -371,11 +371,11 @@ fn open_preferences_with_tab(
     {
         return;
     }
-    let bounds = Bounds::centered(None, size(px(920.0), px(650.0)), cx);
+    let bounds = Bounds::centered(None, size(px(1020.0), px(650.0)), cx);
     let task = cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
-            window_min_size: Some(size(px(860.0), px(520.0))),
+            window_min_size: Some(size(px(980.0), px(520.0))),
             kind: WindowKind::Normal,
             #[cfg(target_os = "macos")]
             titlebar: Some(gpui::TitlebarOptions {

@@ -500,6 +500,7 @@ impl Render for PreferencesWindow {
             .child(
                 div()
                     .flex_1()
+                    .min_w_0()
                     .h_full()
                     .bg(content_bg)
                     .rounded_tr(tr_r)
@@ -546,6 +547,7 @@ impl Render for PreferencesWindow {
                         div()
                             .id("prefs-content-scroll")
                             .flex_1()
+                            .min_w_0()
                             .overflow_y_scroll()
                             .p_5()
                             .child(match self.active_tab {

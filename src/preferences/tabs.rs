@@ -400,6 +400,8 @@ impl PreferencesWindow {
                             .gap_4()
                             .child(
                                 div()
+                                    .flex_1()
+                                    .min_w_0()
                                     .flex()
                                     .flex_col()
                                     .child(div().text_sm().child(tr("Startup Command")))
@@ -410,7 +412,12 @@ impl PreferencesWindow {
                                             .child(tr("Command to run at start")),
                                     ),
                             )
-                            .child(div().w(sp(240.0)).child(self.startup_cmd_input.clone())),
+                            .child(
+                                div()
+                                    .w(sp(240.0))
+                                    .flex_shrink_0()
+                                    .child(self.startup_cmd_input.clone()),
+                            ),
                     ),
             )
             .child(section_header(tr("Prompt"), muted))
@@ -687,9 +694,17 @@ impl PreferencesWindow {
                                         .items_center()
                                         .justify_between()
                                         .gap_4()
-                                        .child(div().text_sm().text_color(fg).child(*label))
                                         .child(
                                             div()
+                                                .flex_1()
+                                                .min_w_0()
+                                                .text_sm()
+                                                .text_color(fg)
+                                                .child(*label),
+                                        )
+                                        .child(
+                                            div()
+                                                .flex_shrink_0()
                                                 .px_2()
                                                 .py_0p5()
                                                 .rounded_sm()
