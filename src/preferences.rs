@@ -340,22 +340,30 @@ impl PreferencesWindow {
                         },
                     ))
                     .when(settings.window_blur, |d| {
-                        d.child(div().h(px(1.0)).bg(border)).child(stepper_row(
-                            "window-opacity",
-                            tr("Background Opacity"),
-                            format!("{:.0}%", (settings.window_opacity * 100.0).round()),
-                            fg,
-                            muted,
-                            cx,
-                            |delta, cx| {
-                                let s = &mut cx.global_mut::<AppState>().settings;
-                                s.window_opacity =
-                                    ((s.window_opacity + delta as f32 * 0.05) * 20.0).round()
-                                        / 20.0;
-                                s.clamp();
-                                notify_all_windows_settings(cx);
-                            },
-                        ))
+                        d.child(div().h(px(1.0)).bg(border))
+                            .child(stepper_row(
+                                "window-opacity",
+                                tr("Background Opacity"),
+                                format!("{:.0}%", (settings.window_opacity * 100.0).round()),
+                                fg,
+                                muted,
+                                cx,
+                                |delta, cx| {
+                                    adjust_opacity_step(cx, delta, |s| &mut s.window_opacity);
+                                },
+                            ))
+                            .child(div().h(px(1.0)).bg(border))
+                            .child(stepper_row(
+                                "header-opacity",
+                                tr("Header Opacity"),
+                                format!("{:.0}%", (settings.header_opacity * 100.0).round()),
+                                fg,
+                                muted,
+                                cx,
+                                |delta, cx| {
+                                    adjust_opacity_step(cx, delta, |s| &mut s.header_opacity);
+                                },
+                            ))
                     }),
             )
             .child(section_header(tr("Text"), muted))
@@ -2692,6 +2700,18 @@ fn switch_row(
                     on_toggle(!value, cx);
                 })),
         )
+}
+
+fn adjust_opacity_step(
+    cx: &mut gpui::App,
+    delta: i32,
+    field: impl FnOnce(&mut crate::config::Settings) -> &mut f32,
+) {
+    let s = &mut cx.global_mut::<AppState>().settings;
+    let val = field(s);
+    *val = ((*val + delta as f32 * 0.05) * 20.0).round() / 20.0;
+    s.clamp();
+    notify_all_windows_settings(cx);
 }
 
 fn stepper_row(

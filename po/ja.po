@@ -855,3 +855,6 @@ msgstr "この項目はコンピューター上でプログラムを実行する
 
 msgid "This link leads to a different address than it shows. Open it anyway?"
 msgstr "このリンクは表示とは異なるアドレスに移動します。それでも開きますか？"
+
+msgid "Header Opacity"
+msgstr "ヘッダーの不透明度"

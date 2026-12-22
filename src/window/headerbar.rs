@@ -325,8 +325,8 @@ impl TermWindow {
         } else {
             (self.scheme.overview_bg, self.scheme.foreground)
         };
-        let window_opacity = cx.global::<AppState>().settings.effective_window_opacity();
-        let header_bg = base_bg.to_rgba(window_opacity);
+        let header_opacity = cx.global::<AppState>().settings.effective_header_opacity();
+        let header_bg = base_bg.to_rgba(header_opacity);
         let header_fg = base_fg.to_hsla();
         let is_running = self.view_mode == ViewMode::Terminal
             && active_tab.is_some_and(|t| t.is_running_highlighted());
@@ -715,11 +715,15 @@ impl TermWindow {
     }
 
     pub(super) fn render_tab_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let (window_blur, window_opacity) = {
+        let (window_blur, window_opacity, header_opacity) = {
             let s = &cx.global::<AppState>().settings;
-            (s.window_blur, s.effective_window_opacity())
+            (
+                s.window_blur,
+                s.effective_window_opacity(),
+                s.effective_header_opacity(),
+            )
         };
-        let tb = self.scheme.titlebar.to_rgba(window_opacity);
+        let tb = self.scheme.titlebar.to_rgba(header_opacity);
         let tf = self.scheme.titlebar_text.to_hsla();
         let wash = self.scheme.active_wash();
 
@@ -728,8 +732,6 @@ impl TermWindow {
             .w_full()
             .h(sp(32.0))
             .when(!window_blur, |d| d.bg(tb))
-            .border_b_1()
-            .border_color(tf.opacity(0.10))
             .flex()
             .items_stretch()
             .overflow_hidden()
@@ -757,6 +759,21 @@ impl TermWindow {
                 let running = panes.iter().any(|p| p.read(cx).is_running_highlighted());
                 let drag_info = DraggedTab { index: idx };
 
+                let tab_base = if active {
+                    self.scheme.background
+                } else {
+                    self.scheme.titlebar
+                };
+                let tab_alpha = if active {
+                    window_opacity
+                } else {
+                    header_opacity
+                };
+                let tab_bg = tab_base.to_rgba(tab_alpha);
+                let tab_hover_bg = tab_base
+                    .mix(self.scheme.titlebar_text, 0.92)
+                    .to_rgba(tab_alpha);
+
                 div()
                     .id(("tab-item", tab_id))
                     .flex_1()
@@ -764,14 +781,11 @@ impl TermWindow {
                     .relative()
                     .px_2p5()
                     .cursor_pointer()
-                    .bg(if active {
-                        self.scheme.background.to_rgba(window_opacity)
-                    } else {
-                        tb
-                    })
-                    .hover(|s| s.bg(tf.opacity(0.08)))
+                    .bg(tab_bg)
+                    .hover(move |s| s.bg(tab_hover_bg))
+                    .border_b_1()
                     .border_r_1()
-                    .border_color(tf.opacity(0.08))
+                    .border_color(tf.opacity(0.10))
                     .flex()
                     .items_center()
                     .justify_between()

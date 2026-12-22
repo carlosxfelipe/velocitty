@@ -853,3 +853,6 @@ msgstr "Dieses Element kann Programme auf Ihrem Computer ausführen. Trotzdem ö
 
 msgid "This link leads to a different address than it shows. Open it anyway?"
 msgstr "Dieser Link führt zu einer anderen Adresse als angezeigt. Trotzdem öffnen?"
+
+msgid "Header Opacity"
+msgstr "Kopfzeilen-Deckkraft"

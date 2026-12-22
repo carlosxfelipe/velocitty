@@ -853,3 +853,6 @@ msgstr "此項目可能會在您的電腦上執行程式。仍要開啟嗎？"
 
 msgid "This link leads to a different address than it shows. Open it anyway?"
 msgstr "此連結指向的位址與顯示的不同。仍要開啟嗎？"
+
+msgid "Header Opacity"
+msgstr "標題列不透明度"

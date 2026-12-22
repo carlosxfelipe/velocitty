@@ -77,6 +77,7 @@ pub struct Settings {
     pub zoom: f32,
     pub window_blur: bool,
     pub window_opacity: f32,
+    pub header_opacity: f32,
     pub scrollbars: ScrollbarVisibility,
     pub scroll_on_keystroke: bool,
     pub copy_on_select: bool,
@@ -132,6 +133,7 @@ impl Default for Settings {
             zoom: 1.0,
             window_blur: false,
             window_opacity: 0.85,
+            header_opacity: 0.85,
             scrollbars: ScrollbarVisibility::System,
             scroll_on_keystroke: true,
             copy_on_select: true,
@@ -195,10 +197,8 @@ impl Settings {
         self.default_columns = self.default_columns.clamp(20, 400);
         self.default_rows = self.default_rows.clamp(5, 200);
         self.zoom = self.zoom.clamp(0.5, 4.0);
-        if !self.window_opacity.is_finite() {
-            self.window_opacity = 0.85;
-        }
-        self.window_opacity = self.window_opacity.clamp(0.25, 0.95);
+        self.window_opacity = clamp_opacity(self.window_opacity, 0.25, 0.95, 0.85);
+        self.header_opacity = clamp_opacity(self.header_opacity, 0.25, 1.0, 0.85);
         self.scrollback_lines = self.scrollback_lines.min(1_000_000);
         self.ai_sidebar_width = self.ai_sidebar_width.clamp(200.0, 420.0);
     }
@@ -222,11 +222,15 @@ impl Settings {
 
     pub fn effective_window_opacity(&self) -> f32 {
         if self.window_blur {
-            if self.window_opacity.is_finite() {
-                self.window_opacity.clamp(0.25, 0.95)
-            } else {
-                0.85
-            }
+            clamp_opacity(self.window_opacity, 0.25, 0.95, 0.85)
+        } else {
+            1.0
+        }
+    }
+
+    pub fn effective_header_opacity(&self) -> f32 {
+        if self.window_blur {
+            clamp_opacity(self.header_opacity, 0.25, 1.0, 0.85)
         } else {
             1.0
         }
@@ -249,6 +253,14 @@ impl Settings {
             .unwrap_or(ZOOM_DEFAULT_INDEX);
         let next = (nearest as i32 + step).clamp(0, (ZOOM_LEVELS.len() - 1) as i32) as usize;
         ZOOM_LEVELS[next]
+    }
+}
+
+fn clamp_opacity(value: f32, min: f32, max: f32, default: f32) -> f32 {
+    if value.is_finite() {
+        value.clamp(min, max)
+    } else {
+        default
     }
 }
 
@@ -363,25 +375,36 @@ mod tests {
         let mut s = Settings::default();
         assert!(!s.window_blur);
         assert_eq!(s.window_opacity, 0.85);
+        assert_eq!(s.header_opacity, 0.85);
         assert_eq!(s.effective_window_opacity(), 1.0);
+        assert_eq!(s.effective_header_opacity(), 1.0);
 
         s.window_blur = true;
         s.window_opacity = 0.1;
+        s.header_opacity = 0.1;
         s.clamp();
         assert_eq!(s.window_opacity, 0.25);
+        assert_eq!(s.header_opacity, 0.25);
         assert_eq!(s.effective_window_opacity(), 0.25);
+        assert_eq!(s.effective_header_opacity(), 0.25);
 
         s.window_opacity = 1.5;
+        s.header_opacity = 1.5;
         s.clamp();
         assert_eq!(s.window_opacity, 0.95);
+        assert_eq!(s.header_opacity, 1.0);
+        assert_eq!(s.effective_header_opacity(), 1.0);
 
         s.window_opacity = f32::NAN;
+        s.header_opacity = f32::NAN;
         s.clamp();
         assert_eq!(s.window_opacity, 0.85);
+        assert_eq!(s.header_opacity, 0.85);
 
         let parsed: Settings = serde_json::from_str("{}").expect("empty JSON should deserialize");
         assert!(!parsed.window_blur);
         assert!(parsed.allow_program_copy);
         assert_eq!(parsed.window_opacity, 0.85);
+        assert_eq!(parsed.header_opacity, 0.85);
     }
 }

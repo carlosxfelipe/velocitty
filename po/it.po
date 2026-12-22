@@ -858,3 +858,6 @@ msgstr "Questo elemento potrebbe eseguire programmi sul computer. Aprirlo comunq
 
 msgid "This link leads to a different address than it shows. Open it anyway?"
 msgstr "Questo link porta a un indirizzo diverso da quello mostrato. Aprirlo comunque?"
+
+msgid "Header Opacity"
+msgstr "Opacità dell'intestazione"
