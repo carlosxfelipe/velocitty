@@ -523,3 +523,342 @@ msgstr "Style sombre"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Fermer la fenêtre?"
+
+msgid "AI & Agents"
+msgstr "IA et Agents"
+
+msgid "Enable AI Integration"
+msgstr "Activer l’intégration IA"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Exposer les variables d’environnement des hooks et l’état des agents dans les onglets"
+
+msgid "Default Agent"
+msgstr "Agent par défaut"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Agent en ligne de commande utilisé pour lancer les actions IA"
+
+msgid "Activity & Titles"
+msgstr "Activité et Titres"
+
+msgid "Show Agent Activity"
+msgstr "Afficher l’activité des agents"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Afficher les indicateurs de travail, d’attente et de fin sur les onglets"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Adopter les titres d’agent sur les onglets"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Utiliser les titres concis de tâche signalés par les agents actifs"
+
+msgid "Skills"
+msgstr "Skills"
+
+msgid "Skill Launch Mode"
+msgstr "Mode de lancement des skills"
+
+msgid "Stage Draft"
+msgstr "Préparer un brouillon"
+
+msgid "Run Immediately"
+msgstr "Exécuter immédiatement"
+
+msgid "Agent Hooks"
+msgstr "Hooks des agents"
+
+msgid "Install"
+msgstr "Installer"
+
+msgid "Update"
+msgstr "Mettre à jour"
+
+msgid "Installed"
+msgstr "Installé"
+
+msgid "Update Available"
+msgstr "Mise à jour disponible"
+
+msgid "Not Installed"
+msgstr "Non installé"
+
+msgid "Invalid Config"
+msgstr "Configuration invalide"
+
+msgid "Working"
+msgstr "En cours"
+
+msgid "Waiting"
+msgstr "En attente"
+
+msgid "Done"
+msgstr "Terminé"
+
+msgid "Error"
+msgstr "Erreur"
+
+msgid "Skill Launcher"
+msgstr "Lanceur de skills"
+
+msgid "Filter skills…"
+msgstr "Filtrer les skills…"
+
+msgid "Scanning skills…"
+msgstr "Recherche des skills…"
+
+msgid "No matching skills found"
+msgstr "Aucune skill correspondante trouvée"
+
+msgid "Project"
+msgstr "Projet"
+
+msgid "Shared"
+msgstr "Partagé"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Préparer"
+
+msgid "Run"
+msgstr "Exécuter"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Entrée : brouillon · Maj+Entrée : exécuter · Tab : changer d’agent · Échap : fermer"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Entrée : exécuter · Maj+Entrée : brouillon · Tab : changer d’agent · Échap : fermer"
+
+msgid "Sessions"
+msgstr "Sessions"
+
+msgid "Save AI Session History"
+msgstr "Enregistrer l’historique des sessions IA"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Mémoriser les sessions d’agents pour les reprendre ou les bifurquer dans la Vue d’ensemble"
+
+msgid "Saved Sessions"
+msgstr "Sessions enregistrées"
+
+msgid "Recent AI Sessions"
+msgstr "Sessions IA récentes"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Resume"
+msgstr "Reprendre"
+
+msgid "Fork"
+msgstr "Bifurquer"
+
+msgid "Fork AI Session"
+msgstr "Bifurquer la session IA"
+
+msgid "Just now"
+msgstr "À l’instant"
+
+msgid "Projects Sidebar"
+msgstr "Barre latérale des projets"
+
+msgid "Enable Projects Sidebar"
+msgstr "Activer la barre latérale des projets"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Afficher une barre latérale repliable regroupant onglets et sessions IA par projet"
+
+msgid "Open Sidebar on Startup"
+msgstr "Ouvrir la barre latérale au démarrage"
+
+msgid "Only Show AI Context Folders"
+msgstr "Afficher uniquement les dossiers de contexte IA"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtrer les dossiers vers *-Hub ou contenant AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Dossiers d’espace de travail"
+
+msgid "Parent directories scanned for projects"
+msgstr "Dossiers parents analysés pour découvrir les projets"
+
+msgid "Folder not found"
+msgstr "Dossier introuvable"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Filter projects…"
+msgstr "Filtrer les projets…"
+
+msgid "All Tabs"
+msgstr "Tous les onglets"
+
+msgid "Other Tabs"
+msgstr "Autres onglets"
+
+msgid "No projects found"
+msgstr "Aucun projet trouvé"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Configurez les dossiers d’espace de travail dans les Préférences"
+
+msgid "Launch Default Agent"
+msgstr "Lancer l’agent par défaut"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Copier le texte dans le presse-papiers lors de la sélection"
+
+msgid "Drop Left"
+msgstr "Déposer à gauche"
+
+msgid "Drop Right"
+msgstr "Déposer à droite"
+
+msgid "Drop Above"
+msgstr "Déposer en haut"
+
+msgid "Drop Below"
+msgstr "Déposer en bas"
+
+msgid "New Split Pane"
+msgstr "Nouveau volet divisé"
+
+msgid "Split Tabs"
+msgstr "Diviser les onglets"
+
+msgid "panes"
+msgstr "volets"
+
+msgid "Split Panes"
+msgstr "Volets divisés"
+
+msgid "Split Vertically"
+msgstr "Diviser verticalement"
+
+msgid "Split Horizontally"
+msgstr "Diviser horizontalement"
+
+msgid "Close Active Pane / Tab"
+msgstr "Fermer le volet / l’onglet actif"
+
+msgid "Focus Pane Up"
+msgstr "Activer le volet du haut"
+
+msgid "Focus Pane Down"
+msgstr "Activer le volet du bas"
+
+msgid "Focus Pane Left"
+msgstr "Activer le volet de gauche"
+
+msgid "Focus Pane Right"
+msgstr "Activer le volet de droite"
+
+msgid "Next Pane"
+msgstr "Volet suivant"
+
+msgid "Previous Pane"
+msgstr "Volet précédent"
+
+msgid "Disable Ligatures"
+msgstr "Désactiver les ligatures"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Désactive les ligatures de polices de programmation telles que -> et != dans le terminal"
+
+msgid "Detach Tab to Window"
+msgstr "Détacher l’onglet dans une fenêtre"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Rattacher l’onglet à la fenêtre principale"
+
+msgid "Search Projects"
+msgstr "Rechercher des projets"
+
+msgid "New Project"
+msgstr "Nouveau projet"
+
+msgid "my-project"
+msgstr "mon-projet"
+
+msgid "No workspace folder configured."
+msgstr "Aucun dossier d’espace de travail configuré."
+
+msgid "No workspace folder"
+msgstr "Aucun dossier d’espace de travail"
+
+msgid "Workspace Folder"
+msgstr "Dossier d’espace de travail"
+
+msgid "Folder Name"
+msgstr "Nom du dossier"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Create"
+msgstr "Créer"
+
+msgid "Hide Hidden Projects"
+msgstr "Masquer les projets masqués"
+
+msgid "Show Hidden Projects"
+msgstr "Afficher les projets masqués"
+
+msgid "Hide"
+msgstr "Masquer"
+
+msgid "Unhide"
+msgstr "Réafficher"
+
+msgid "File not found yet"
+msgstr "Fichier pas encore trouvé"
+
+msgid "Create from Template"
+msgstr "Créer depuis le modèle"
+
+msgid "Open in Editor"
+msgstr "Ouvrir dans l’éditeur"
+
+msgid "Reload"
+msgstr "Recharger"
+
+msgid "Session Subtopic"
+msgstr "Sous-sujet de la session"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "ex. : Auth, API, Refactorisation…"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Window"
+msgstr "Fenêtre"
+
+msgid "Window Blur"
+msgstr "Flou de la fenêtre"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Applique un effet de flou translucide derrière la fenêtre du terminal"
+
+msgid "Background Opacity"
+msgstr "Opacité de l'arrière-plan"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Autoriser les programmes à copier du texte dans le presse-papiers"
+
+msgid "A program copied text to the clipboard"
+msgstr "Un programme a copié du texte dans le presse-papiers"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Cet élément peut exécuter des programmes sur votre ordinateur. L’ouvrir quand même ?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Ce lien mène à une adresse différente de celle affichée. L’ouvrir quand même ?"
+
+msgid "Header Opacity"
+msgstr "Opacité de l'en-tête"

@@ -517,3 +517,342 @@ msgstr ""
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr ""
+
+msgid "AI & Agents"
+msgstr "AI și agenți"
+
+msgid "Enable AI Integration"
+msgstr "Activează integrarea AI"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Expune mediul de hook-uri al filei și funcțiile de stare a agentului"
+
+msgid "Default Agent"
+msgstr "Agent implicit"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Agent CLI utilizat la lansarea acțiunilor AI"
+
+msgid "Activity & Titles"
+msgstr "Activitate și titluri"
+
+msgid "Show Agent Activity"
+msgstr "Afișează activitatea agentului"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Afișează pe file indicatori pentru lucru, așteptare și finalizat"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Adoptă titlurile de filă ale agentului"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Folosește titluri concise de sarcină raportate de agenții activi"
+
+msgid "Skills"
+msgstr "Abilități"
+
+msgid "Skill Launch Mode"
+msgstr "Mod de lansare a abilităților"
+
+msgid "Stage Draft"
+msgstr "Pregătește schiță"
+
+msgid "Run Immediately"
+msgstr "Rulează imediat"
+
+msgid "Agent Hooks"
+msgstr "Hook-uri agent"
+
+msgid "Install"
+msgstr "Instalează"
+
+msgid "Update"
+msgstr "Actualizează"
+
+msgid "Installed"
+msgstr "Instalat"
+
+msgid "Update Available"
+msgstr "Actualizare disponibilă"
+
+msgid "Not Installed"
+msgstr "Neinstalat"
+
+msgid "Invalid Config"
+msgstr "Configurație nevalidă"
+
+msgid "Working"
+msgstr "Lucrează"
+
+msgid "Waiting"
+msgstr "Așteaptă"
+
+msgid "Done"
+msgstr "Gata"
+
+msgid "Error"
+msgstr "Eroare"
+
+msgid "Skill Launcher"
+msgstr "Lansator de abilități"
+
+msgid "Filter skills…"
+msgstr "Filtrează abilitățile…"
+
+msgid "Scanning skills…"
+msgstr "Se scanează abilitățile…"
+
+msgid "No matching skills found"
+msgstr "Nu s-au găsit abilități potrivite"
+
+msgid "Project"
+msgstr "Proiect"
+
+msgid "Shared"
+msgstr "Partajat"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Pregătește"
+
+msgid "Run"
+msgstr "Rulează"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: pregătește schiță · Shift+Enter: rulează imediat · Tab: schimbă agentul · Esc: închide"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: rulează imediat · Shift+Enter: pregătește schiță · Tab: schimbă agentul · Esc: închide"
+
+msgid "Sessions"
+msgstr "Sesiuni"
+
+msgid "Save AI Session History"
+msgstr "Salvează istoricul sesiunilor AI"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Reține sesiunile agenților pentru a le relua sau bifurca mai târziu în Prezentare generală"
+
+msgid "Saved Sessions"
+msgstr "Sesiuni salvate"
+
+msgid "Recent AI Sessions"
+msgstr "Sesiuni AI recente"
+
+msgid "Clear"
+msgstr "Golește"
+
+msgid "Resume"
+msgstr "Reia"
+
+msgid "Fork"
+msgstr "Bifurcă"
+
+msgid "Fork AI Session"
+msgstr "Bifurcă sesiunea AI"
+
+msgid "Just now"
+msgstr "Chiar acum"
+
+msgid "Projects Sidebar"
+msgstr "Bara laterală de proiecte"
+
+msgid "Enable Projects Sidebar"
+msgstr "Activează bara laterală de proiecte"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Afișează o bară laterală pliabilă care grupează filele și sesiunile AI pe proiecte"
+
+msgid "Open Sidebar on Startup"
+msgstr "Deschide bara laterală la pornire"
+
+msgid "Only Show AI Context Folders"
+msgstr "Afișează doar dosarele cu context AI"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtrează dosarele la *-Hub sau directoare cu AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Dosare spațiu de lucru"
+
+msgid "Parent directories scanned for projects"
+msgstr "Directoare părinte scanate pentru proiecte"
+
+msgid "Folder not found"
+msgstr "Dosarul nu a fost găsit"
+
+msgid "Add"
+msgstr "Adaugă"
+
+msgid "Filter projects…"
+msgstr "Filtrează proiectele…"
+
+msgid "All Tabs"
+msgstr "Toate filele"
+
+msgid "Other Tabs"
+msgstr "Alte file"
+
+msgid "No projects found"
+msgstr "Nu s-au găsit proiecte"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Configurează dosarele spațiului de lucru în Preferințe"
+
+msgid "Launch Default Agent"
+msgstr "Lansează agentul implicit"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Copiază textul în clipboard la selectare"
+
+msgid "Drop Left"
+msgstr "Plasează la stânga"
+
+msgid "Drop Right"
+msgstr "Plasează la dreapta"
+
+msgid "Drop Above"
+msgstr "Plasează deasupra"
+
+msgid "Drop Below"
+msgstr "Plasează dedesubt"
+
+msgid "New Split Pane"
+msgstr "Panou divizat nou"
+
+msgid "Split Tabs"
+msgstr "Divizează filele"
+
+msgid "panes"
+msgstr "panouri"
+
+msgid "Split Panes"
+msgstr "Panouri divizate"
+
+msgid "Split Vertically"
+msgstr "Divizează vertical"
+
+msgid "Split Horizontally"
+msgstr "Divizează orizontal"
+
+msgid "Close Active Pane / Tab"
+msgstr "Închide panoul / fila activă"
+
+msgid "Focus Pane Up"
+msgstr "Focalizează panoul de sus"
+
+msgid "Focus Pane Down"
+msgstr "Focalizează panoul de jos"
+
+msgid "Focus Pane Left"
+msgstr "Focalizează panoul din stânga"
+
+msgid "Focus Pane Right"
+msgstr "Focalizează panoul din dreapta"
+
+msgid "Next Pane"
+msgstr "Panoul următor"
+
+msgid "Previous Pane"
+msgstr "Panoul anterior"
+
+msgid "Disable Ligatures"
+msgstr "Dezactivează ligaturile"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Dezactivează ligaturile fonturilor de programare precum -> și != în terminal"
+
+msgid "Detach Tab to Window"
+msgstr "Detașează fila într-o fereastră"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Reatașează fila la fereastra principală"
+
+msgid "Search Projects"
+msgstr "Caută proiecte"
+
+msgid "New Project"
+msgstr "Proiect nou"
+
+msgid "my-project"
+msgstr "proiectul-meu"
+
+msgid "No workspace folder configured."
+msgstr "Niciun dosar de spațiu de lucru configurat."
+
+msgid "No workspace folder"
+msgstr "Fără dosar de spațiu de lucru"
+
+msgid "Workspace Folder"
+msgstr "Dosar spațiu de lucru"
+
+msgid "Folder Name"
+msgstr "Nume dosar"
+
+msgid "Cancel"
+msgstr "Anulează"
+
+msgid "Create"
+msgstr "Creează"
+
+msgid "Hide Hidden Projects"
+msgstr "Ascunde proiectele ascunse"
+
+msgid "Show Hidden Projects"
+msgstr "Afișează proiectele ascunse"
+
+msgid "Hide"
+msgstr "Ascunde"
+
+msgid "Unhide"
+msgstr "Afișează"
+
+msgid "File not found yet"
+msgstr "Fișierul nu a fost găsit încă"
+
+msgid "Create from Template"
+msgstr "Creează din șablon"
+
+msgid "Open in Editor"
+msgstr "Deschide în editor"
+
+msgid "Reload"
+msgstr "Reîncarcă"
+
+msgid "Session Subtopic"
+msgstr "Subiect secundar sesiune"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "de ex. Auth, API, Refactorizare…"
+
+msgid "Save"
+msgstr "Salvează"
+
+msgid "Window"
+msgstr "Fereastră"
+
+msgid "Window Blur"
+msgstr "Estompare fereastră"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Aplică un efect translucid de estompare în spatele ferestrei terminalului"
+
+msgid "Background Opacity"
+msgstr "Opacitate fundal"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Permite programelor să copieze text în clipboard"
+
+msgid "A program copied text to the clipboard"
+msgstr "Un program a copiat text în clipboard"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Acest element poate rula programe pe computerul dvs. Îl deschideți oricum?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Acest link duce la o adresă diferită de cea afișată. Îl deschideți oricum?"
+
+msgid "Header Opacity"
+msgstr "Opacitate antet"

@@ -525,3 +525,342 @@ msgstr "Σκουρόχρωμο θέμα"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Κλείσιμο παραθύρου;"
+
+msgid "AI & Agents"
+msgstr "ΤΝ και πράκτορες"
+
+msgid "Enable AI Integration"
+msgstr "Ενεργοποίηση ενσωμάτωσης ΤΝ"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Έκθεση περιβάλλοντος hook καρτέλας και λειτουργιών κατάστασης πράκτορα"
+
+msgid "Default Agent"
+msgstr "Προεπιλεγμένος πράκτορας"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Πράκτορας CLI που χρησιμοποιείται κατά την εκκίνηση ενεργειών ΤΝ"
+
+msgid "Activity & Titles"
+msgstr "Δραστηριότητα και τίτλοι"
+
+msgid "Show Agent Activity"
+msgstr "Εμφάνιση δραστηριότητας πράκτορα"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Εμφάνιση ενδείξεων εργασίας, αναμονής και ολοκλήρωσης στις καρτέλες"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Υιοθέτηση τίτλων καρτελών πράκτορα"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Χρήση σύντομων τίτλων εργασιών που αναφέρονται από τους εκτελούμενους πράκτορες"
+
+msgid "Skills"
+msgstr "Δεξιότητες"
+
+msgid "Skill Launch Mode"
+msgstr "Λειτουργία εκκίνησης δεξιοτήτων"
+
+msgid "Stage Draft"
+msgstr "Προετοιμασία προσχεδίου"
+
+msgid "Run Immediately"
+msgstr "Άμεση εκτέλεση"
+
+msgid "Agent Hooks"
+msgstr "Hooks πράκτορα"
+
+msgid "Install"
+msgstr "Εγκατάσταση"
+
+msgid "Update"
+msgstr "Ενημέρωση"
+
+msgid "Installed"
+msgstr "Εγκατεστημένο"
+
+msgid "Update Available"
+msgstr "Διαθέσιμη ενημέρωση"
+
+msgid "Not Installed"
+msgstr "Μη εγκατεστημένο"
+
+msgid "Invalid Config"
+msgstr "Μη έγκυρη διαμόρφωση"
+
+msgid "Working"
+msgstr "Εργάζεται"
+
+msgid "Waiting"
+msgstr "Αναμονή"
+
+msgid "Done"
+msgstr "Ολοκληρώθηκε"
+
+msgid "Error"
+msgstr "Σφάλμα"
+
+msgid "Skill Launcher"
+msgstr "Εκκινητής δεξιοτήτων"
+
+msgid "Filter skills…"
+msgstr "Φιλτράρισμα δεξιοτήτων…"
+
+msgid "Scanning skills…"
+msgstr "Σάρωση δεξιοτήτων…"
+
+msgid "No matching skills found"
+msgstr "Δεν βρέθηκαν αντίστοιχες δεξιότητες"
+
+msgid "Project"
+msgstr "Έργο"
+
+msgid "Shared"
+msgstr "Κοινόχρηστο"
+
+msgid "Global"
+msgstr "Καθολικό"
+
+msgid "Stage"
+msgstr "Προετοιμασία"
+
+msgid "Run"
+msgstr "Εκτέλεση"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: προετοιμασία προσχεδίου · Shift+Enter: άμεση εκτέλεση · Tab: αλλαγή πράκτορα · Esc: κλείσιμο"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: άμεση εκτέλεση · Shift+Enter: προετοιμασία προσχεδίου · Tab: αλλαγή πράκτορα · Esc: κλείσιμο"
+
+msgid "Sessions"
+msgstr "Συνεδρίες"
+
+msgid "Save AI Session History"
+msgstr "Αποθήκευση ιστορικού συνεδριών ΤΝ"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Απομνημόνευση συνεδριών πρακτόρων για συνέχιση ή διακλάδωση αργότερα στην Επισκόπηση"
+
+msgid "Saved Sessions"
+msgstr "Αποθηκευμένες συνεδρίες"
+
+msgid "Recent AI Sessions"
+msgstr "Πρόσφατες συνεδρίες ΤΝ"
+
+msgid "Clear"
+msgstr "Εκκαθάριση"
+
+msgid "Resume"
+msgstr "Συνέχιση"
+
+msgid "Fork"
+msgstr "Διακλάδωση"
+
+msgid "Fork AI Session"
+msgstr "Διακλάδωση συνεδρίας ΤΝ"
+
+msgid "Just now"
+msgstr "Μόλις τώρα"
+
+msgid "Projects Sidebar"
+msgstr "Πλαϊνή στήλη έργων"
+
+msgid "Enable Projects Sidebar"
+msgstr "Ενεργοποίηση πλαϊνής στήλης έργων"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Εμφάνιση πτυσσόμενης πλαϊνής στήλης που ομαδοποιεί καρτέλες και συνεδρίες ΤΝ ανά έργο"
+
+msgid "Open Sidebar on Startup"
+msgstr "Άνοιγμα πλαϊνής στήλης κατά την εκκίνηση"
+
+msgid "Only Show AI Context Folders"
+msgstr "Εμφάνιση μόνο φακέλων πλαισίου ΤΝ"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Φιλτράρισμα φακέλων σε *-Hub ή καταλόγους με AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Φάκελοι χώρου εργασίας"
+
+msgid "Parent directories scanned for projects"
+msgstr "Γονικοί κατάλογοι που σαρώνονται για έργα"
+
+msgid "Folder not found"
+msgstr "Ο φάκελος δεν βρέθηκε"
+
+msgid "Add"
+msgstr "Προσθήκη"
+
+msgid "Filter projects…"
+msgstr "Φιλτράρισμα έργων…"
+
+msgid "All Tabs"
+msgstr "Όλες οι καρτέλες"
+
+msgid "Other Tabs"
+msgstr "Άλλες καρτέλες"
+
+msgid "No projects found"
+msgstr "Δεν βρέθηκαν έργα"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Διαμορφώστε τους φακέλους χώρου εργασίας στις Προτιμήσεις"
+
+msgid "Launch Default Agent"
+msgstr "Εκκίνηση προεπιλεγμένου πράκτορα"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Αντιγραφή κειμένου στο πρόχειρο κατά την επιλογή"
+
+msgid "Drop Left"
+msgstr "Απόθεση αριστερά"
+
+msgid "Drop Right"
+msgstr "Απόθεση δεξιά"
+
+msgid "Drop Above"
+msgstr "Απόθεση επάνω"
+
+msgid "Drop Below"
+msgstr "Απόθεση κάτω"
+
+msgid "New Split Pane"
+msgstr "Νέο διαιρεμένο πλαίσιο"
+
+msgid "Split Tabs"
+msgstr "Διαίρεση καρτελών"
+
+msgid "panes"
+msgstr "πλαίσια"
+
+msgid "Split Panes"
+msgstr "Διαιρεμένα πλαίσια"
+
+msgid "Split Vertically"
+msgstr "Κάθετη διαίρεση"
+
+msgid "Split Horizontally"
+msgstr "Οριζόντια διαίρεση"
+
+msgid "Close Active Pane / Tab"
+msgstr "Κλείσιμο ενεργού πλαισίου / καρτέλας"
+
+msgid "Focus Pane Up"
+msgstr "Εστίαση στο επάνω πλαίσιο"
+
+msgid "Focus Pane Down"
+msgstr "Εστίαση στο κάτω πλαίσιο"
+
+msgid "Focus Pane Left"
+msgstr "Εστίαση στο αριστερό πλαίσιο"
+
+msgid "Focus Pane Right"
+msgstr "Εστίαση στο δεξί πλαίσιο"
+
+msgid "Next Pane"
+msgstr "Επόμενο πλαίσιο"
+
+msgid "Previous Pane"
+msgstr "Προηγούμενο πλαίσιο"
+
+msgid "Disable Ligatures"
+msgstr "Απενεργοποίηση συμπλεγμάτων"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Απενεργοποίηση συμπλεγμάτων γραμματοσειράς προγραμματισμού όπως -> και != στο τερματικό"
+
+msgid "Detach Tab to Window"
+msgstr "Απόσπαση καρτέλας σε παράθυρο"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Επανασύνδεση καρτέλας στο κύριο παράθυρο"
+
+msgid "Search Projects"
+msgstr "Αναζήτηση έργων"
+
+msgid "New Project"
+msgstr "Νέο έργο"
+
+msgid "my-project"
+msgstr "to-ergo-mou"
+
+msgid "No workspace folder configured."
+msgstr "Δεν έχει διαμορφωθεί φάκελος χώρου εργασίας."
+
+msgid "No workspace folder"
+msgstr "Χωρίς φάκελο χώρου εργασίας"
+
+msgid "Workspace Folder"
+msgstr "Φάκελος χώρου εργασίας"
+
+msgid "Folder Name"
+msgstr "Όνομα φακέλου"
+
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+msgid "Create"
+msgstr "Δημιουργία"
+
+msgid "Hide Hidden Projects"
+msgstr "Απόκρυψη κρυφών έργων"
+
+msgid "Show Hidden Projects"
+msgstr "Εμφάνιση κρυφών έργων"
+
+msgid "Hide"
+msgstr "Απόκρυψη"
+
+msgid "Unhide"
+msgstr "Επανεμφάνιση"
+
+msgid "File not found yet"
+msgstr "Το αρχείο δεν βρέθηκε ακόμη"
+
+msgid "Create from Template"
+msgstr "Δημιουργία από πρότυπο"
+
+msgid "Open in Editor"
+msgstr "Άνοιγμα στον επεξεργαστή"
+
+msgid "Reload"
+msgstr "Επαναφόρτωση"
+
+msgid "Session Subtopic"
+msgstr "Υποθέμα συνεδρίας"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "π.χ. Auth, API, Αναδόμηση…"
+
+msgid "Save"
+msgstr "Αποθήκευση"
+
+msgid "Window"
+msgstr "Παράθυρο"
+
+msgid "Window Blur"
+msgstr "Θόλωση παραθύρου"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Εφαρμογή ημιδιαφανούς εφέ θόλωσης πίσω από το παράθυρο του τερματικού"
+
+msgid "Background Opacity"
+msgstr "Αδιαφάνεια φόντου"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Να επιτρέπεται στα προγράμματα η αντιγραφή κειμένου στο πρόχειρο"
+
+msgid "A program copied text to the clipboard"
+msgstr "Ένα πρόγραμμα αντέγραψε κείμενο στο πρόχειρο"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Αυτό το στοιχείο ενδέχεται να εκτελέσει προγράμματα στον υπολογιστή σας. Να ανοίξει ούτως ή άλλως;"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Αυτός ο σύνδεσμος οδηγεί σε διαφορετική διεύθυνση από αυτή που εμφανίζει. Να ανοίξει ούτως ή άλλως;"
+
+msgid "Header Opacity"
+msgstr "Αδιαφάνεια κεφαλίδας"

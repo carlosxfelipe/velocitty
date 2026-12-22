@@ -517,3 +517,342 @@ msgstr ""
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr ""
+
+msgid "AI & Agents"
+msgstr "AI & Agents"
+
+msgid "Enable AI Integration"
+msgstr "Enable AI Integration"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Expose tab hook environment and agent status features"
+
+msgid "Default Agent"
+msgstr "Default Agent"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI agent used when launching AI actions"
+
+msgid "Activity & Titles"
+msgstr "Activity & Titles"
+
+msgid "Show Agent Activity"
+msgstr "Show Agent Activity"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Display working, waiting, and done indicators on tabs"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Adopt Agent Tab Titles"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Use concise task titles reported by running agents"
+
+msgid "Skills"
+msgstr "Skills"
+
+msgid "Skill Launch Mode"
+msgstr "Skill Launch Mode"
+
+msgid "Stage Draft"
+msgstr "Stage Draft"
+
+msgid "Run Immediately"
+msgstr "Run Immediately"
+
+msgid "Agent Hooks"
+msgstr "Agent Hooks"
+
+msgid "Install"
+msgstr "Install"
+
+msgid "Update"
+msgstr "Update"
+
+msgid "Installed"
+msgstr "Installed"
+
+msgid "Update Available"
+msgstr "Update Available"
+
+msgid "Not Installed"
+msgstr "Not Installed"
+
+msgid "Invalid Config"
+msgstr "Invalid Config"
+
+msgid "Working"
+msgstr "Working"
+
+msgid "Waiting"
+msgstr "Waiting"
+
+msgid "Done"
+msgstr "Done"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Skill Launcher"
+msgstr "Skill Launcher"
+
+msgid "Filter skills…"
+msgstr "Filter skills…"
+
+msgid "Scanning skills…"
+msgstr "Scanning skills…"
+
+msgid "No matching skills found"
+msgstr "No matching skills found"
+
+msgid "Project"
+msgstr "Project"
+
+msgid "Shared"
+msgstr "Shared"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Stage"
+
+msgid "Run"
+msgstr "Run"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+
+msgid "Sessions"
+msgstr "Sessions"
+
+msgid "Save AI Session History"
+msgstr "Save AI Session History"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Remember agent sessions to resume or fork later in Overview"
+
+msgid "Saved Sessions"
+msgstr "Saved Sessions"
+
+msgid "Recent AI Sessions"
+msgstr "Recent AI Sessions"
+
+msgid "Clear"
+msgstr "Clear"
+
+msgid "Resume"
+msgstr "Resume"
+
+msgid "Fork"
+msgstr "Fork"
+
+msgid "Fork AI Session"
+msgstr "Fork AI Session"
+
+msgid "Just now"
+msgstr "Just now"
+
+msgid "Projects Sidebar"
+msgstr "Projects Sidebar"
+
+msgid "Enable Projects Sidebar"
+msgstr "Enable Projects Sidebar"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Show a collapsible sidebar grouping tabs and AI sessions by project"
+
+msgid "Open Sidebar on Startup"
+msgstr "Open Sidebar on Startup"
+
+msgid "Only Show AI Context Folders"
+msgstr "Only Show AI Context Folders"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Workspace Folders"
+
+msgid "Parent directories scanned for projects"
+msgstr "Parent directories scanned for projects"
+
+msgid "Folder not found"
+msgstr "Folder not found"
+
+msgid "Add"
+msgstr "Add"
+
+msgid "Filter projects…"
+msgstr "Filter projects…"
+
+msgid "All Tabs"
+msgstr "All Tabs"
+
+msgid "Other Tabs"
+msgstr "Other Tabs"
+
+msgid "No projects found"
+msgstr "No projects found"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Configure Workspace Folders in Preferences"
+
+msgid "Launch Default Agent"
+msgstr "Launch Default Agent"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Copy text to the clipboard when selected"
+
+msgid "Drop Left"
+msgstr "Drop Left"
+
+msgid "Drop Right"
+msgstr "Drop Right"
+
+msgid "Drop Above"
+msgstr "Drop Above"
+
+msgid "Drop Below"
+msgstr "Drop Below"
+
+msgid "New Split Pane"
+msgstr "New Split Pane"
+
+msgid "Split Tabs"
+msgstr "Split Tabs"
+
+msgid "panes"
+msgstr "panes"
+
+msgid "Split Panes"
+msgstr "Split Panes"
+
+msgid "Split Vertically"
+msgstr "Split Vertically"
+
+msgid "Split Horizontally"
+msgstr "Split Horizontally"
+
+msgid "Close Active Pane / Tab"
+msgstr "Close Active Pane / Tab"
+
+msgid "Focus Pane Up"
+msgstr "Focus Pane Up"
+
+msgid "Focus Pane Down"
+msgstr "Focus Pane Down"
+
+msgid "Focus Pane Left"
+msgstr "Focus Pane Left"
+
+msgid "Focus Pane Right"
+msgstr "Focus Pane Right"
+
+msgid "Next Pane"
+msgstr "Next Pane"
+
+msgid "Previous Pane"
+msgstr "Previous Pane"
+
+msgid "Disable Ligatures"
+msgstr "Disable Ligatures"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Turn off programming font ligatures such as -> and != in the terminal"
+
+msgid "Detach Tab to Window"
+msgstr "Detach Tab to Window"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Reattach Tab to Main Window"
+
+msgid "Search Projects"
+msgstr "Search Projects"
+
+msgid "New Project"
+msgstr "New Project"
+
+msgid "my-project"
+msgstr "my-project"
+
+msgid "No workspace folder configured."
+msgstr "No workspace folder configured."
+
+msgid "No workspace folder"
+msgstr "No workspace folder"
+
+msgid "Workspace Folder"
+msgstr "Workspace Folder"
+
+msgid "Folder Name"
+msgstr "Folder Name"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Create"
+msgstr "Create"
+
+msgid "Hide Hidden Projects"
+msgstr "Hide Hidden Projects"
+
+msgid "Show Hidden Projects"
+msgstr "Show Hidden Projects"
+
+msgid "Hide"
+msgstr "Hide"
+
+msgid "Unhide"
+msgstr "Unhide"
+
+msgid "File not found yet"
+msgstr "File not found yet"
+
+msgid "Create from Template"
+msgstr "Create from Template"
+
+msgid "Open in Editor"
+msgstr "Open in Editor"
+
+msgid "Reload"
+msgstr "Reload"
+
+msgid "Session Subtopic"
+msgstr "Session Subtopic"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "e.g. Auth, API, Refactor…"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Window"
+msgstr "Window"
+
+msgid "Window Blur"
+msgstr "Window Blur"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Apply a translucent blur effect behind the terminal window"
+
+msgid "Background Opacity"
+msgstr "Background Opacity"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Let programs copy text to the clipboard"
+
+msgid "A program copied text to the clipboard"
+msgstr "A program copied text to the clipboard"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "This item may run programs on your computer. Open it anyway?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "This link leads to a different address than it shows. Open it anyway?"
+
+msgid "Header Opacity"
+msgstr "Header Opacity"

@@ -519,3 +519,342 @@ msgstr "Sötét stílus"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Be kívánja zárni az ablakot?"
+
+msgid "AI & Agents"
+msgstr "MI és ügynökök"
+
+msgid "Enable AI Integration"
+msgstr "MI-integráció engedélyezése"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Lap hook-környezetének és az ügynök állapotfunkcióinak elérhetővé tétele"
+
+msgid "Default Agent"
+msgstr "Alapértelmezett ügynök"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Az MI-műveletek indításakor használt CLI-ügynök"
+
+msgid "Activity & Titles"
+msgstr "Tevékenység és címek"
+
+msgid "Show Agent Activity"
+msgstr "Ügynök tevékenységének megjelenítése"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Dolgozik, várakozik és kész jelzők megjelenítése a lapokon"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Ügynök lapcímeinek átvétele"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "A futó ügynökök által jelentett tömör feladatcímek használata"
+
+msgid "Skills"
+msgstr "Képességek"
+
+msgid "Skill Launch Mode"
+msgstr "Képesség indítási módja"
+
+msgid "Stage Draft"
+msgstr "Vázlat előkészítése"
+
+msgid "Run Immediately"
+msgstr "Azonnali futtatás"
+
+msgid "Agent Hooks"
+msgstr "Ügynök hookok"
+
+msgid "Install"
+msgstr "Telepítés"
+
+msgid "Update"
+msgstr "Frissítés"
+
+msgid "Installed"
+msgstr "Telepítve"
+
+msgid "Update Available"
+msgstr "Frissítés érhető el"
+
+msgid "Not Installed"
+msgstr "Nincs telepítve"
+
+msgid "Invalid Config"
+msgstr "Érvénytelen beállítás"
+
+msgid "Working"
+msgstr "Dolgozik"
+
+msgid "Waiting"
+msgstr "Várakozik"
+
+msgid "Done"
+msgstr "Kész"
+
+msgid "Error"
+msgstr "Hiba"
+
+msgid "Skill Launcher"
+msgstr "Képességindító"
+
+msgid "Filter skills…"
+msgstr "Képességek szűrése…"
+
+msgid "Scanning skills…"
+msgstr "Képességek keresése…"
+
+msgid "No matching skills found"
+msgstr "Nem található egyező képesség"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Shared"
+msgstr "Megosztott"
+
+msgid "Global"
+msgstr "Globális"
+
+msgid "Stage"
+msgstr "Előkészítés"
+
+msgid "Run"
+msgstr "Futtatás"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: vázlat előkészítése · Shift+Enter: azonnali futtatás · Tab: ügynökváltás · Esc: bezárás"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: azonnali futtatás · Shift+Enter: vázlat előkészítése · Tab: ügynökváltás · Esc: bezárás"
+
+msgid "Sessions"
+msgstr "Munkamenetek"
+
+msgid "Save AI Session History"
+msgstr "MI-munkamenet előzményeinek mentése"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Ügynök-munkamenetek megjegyzése későbbi folytatáshoz vagy elágaztatáshoz az Áttekintésben"
+
+msgid "Saved Sessions"
+msgstr "Mentett munkamenetek"
+
+msgid "Recent AI Sessions"
+msgstr "Legutóbbi MI-munkamenetek"
+
+msgid "Clear"
+msgstr "Törlés"
+
+msgid "Resume"
+msgstr "Folytatás"
+
+msgid "Fork"
+msgstr "Elágaztatás"
+
+msgid "Fork AI Session"
+msgstr "MI-munkamenet elágaztatása"
+
+msgid "Just now"
+msgstr "Éppen most"
+
+msgid "Projects Sidebar"
+msgstr "Projektek oldalsáv"
+
+msgid "Enable Projects Sidebar"
+msgstr "Projektek oldalsáv engedélyezése"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Összecsukható oldalsáv megjelenítése, amely projekt szerint csoportosítja a lapokat és az MI-munkameneteket"
+
+msgid "Open Sidebar on Startup"
+msgstr "Oldalsáv megnyitása indításkor"
+
+msgid "Only Show AI Context Folders"
+msgstr "Csak MI-kontextus mappák megjelenítése"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Mappák szűrése *-Hub vagy AGENTS.md / CLAUDE.md fájlt tartalmazó könyvtárakra"
+
+msgid "Workspace Folders"
+msgstr "Munkaterület-mappák"
+
+msgid "Parent directories scanned for projects"
+msgstr "Projektekhez átvizsgált szülőkönyvtárak"
+
+msgid "Folder not found"
+msgstr "A mappa nem található"
+
+msgid "Add"
+msgstr "Hozzáadás"
+
+msgid "Filter projects…"
+msgstr "Projektek szűrése…"
+
+msgid "All Tabs"
+msgstr "Összes lap"
+
+msgid "Other Tabs"
+msgstr "Egyéb lapok"
+
+msgid "No projects found"
+msgstr "Nem találhatók projektek"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Munkaterület-mappák beállítása a Beállításokban"
+
+msgid "Launch Default Agent"
+msgstr "Alapértelmezett ügynök indítása"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Szöveg másolása a vágólapra kijelöléskor"
+
+msgid "Drop Left"
+msgstr "Ejtés balra"
+
+msgid "Drop Right"
+msgstr "Ejtés jobbra"
+
+msgid "Drop Above"
+msgstr "Ejtés felülre"
+
+msgid "Drop Below"
+msgstr "Ejtés alulra"
+
+msgid "New Split Pane"
+msgstr "Új osztott panel"
+
+msgid "Split Tabs"
+msgstr "Lapok felosztása"
+
+msgid "panes"
+msgstr "panel"
+
+msgid "Split Panes"
+msgstr "Osztott panelek"
+
+msgid "Split Vertically"
+msgstr "Függőleges felosztás"
+
+msgid "Split Horizontally"
+msgstr "Vízszintes felosztás"
+
+msgid "Close Active Pane / Tab"
+msgstr "Aktív panel / lap bezárása"
+
+msgid "Focus Pane Up"
+msgstr "Fókusz a felső panelre"
+
+msgid "Focus Pane Down"
+msgstr "Fókusz az alsó panelre"
+
+msgid "Focus Pane Left"
+msgstr "Fókusz a bal panelre"
+
+msgid "Focus Pane Right"
+msgstr "Fókusz a jobb panelre"
+
+msgid "Next Pane"
+msgstr "Következő panel"
+
+msgid "Previous Pane"
+msgstr "Előző panel"
+
+msgid "Disable Ligatures"
+msgstr "Ligatúrák kikapcsolása"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Programozói betűtípus-ligatúrák (például -> és !=) kikapcsolása a terminálban"
+
+msgid "Detach Tab to Window"
+msgstr "Lap leválasztása ablakba"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Lap visszacsatolása a főablakba"
+
+msgid "Search Projects"
+msgstr "Projektek keresése"
+
+msgid "New Project"
+msgstr "Új projekt"
+
+msgid "my-project"
+msgstr "sajat-projekt"
+
+msgid "No workspace folder configured."
+msgstr "Nincs beállítva munkaterület-mappa."
+
+msgid "No workspace folder"
+msgstr "Nincs munkaterület-mappa"
+
+msgid "Workspace Folder"
+msgstr "Munkaterület-mappa"
+
+msgid "Folder Name"
+msgstr "Mappa neve"
+
+msgid "Cancel"
+msgstr "Mégse"
+
+msgid "Create"
+msgstr "Létrehozás"
+
+msgid "Hide Hidden Projects"
+msgstr "Rejtett projektek elrejtése"
+
+msgid "Show Hidden Projects"
+msgstr "Rejtett projektek megjelenítése"
+
+msgid "Hide"
+msgstr "Elrejtés"
+
+msgid "Unhide"
+msgstr "Megjelenítés"
+
+msgid "File not found yet"
+msgstr "A fájl még nem található"
+
+msgid "Create from Template"
+msgstr "Létrehozás sablonból"
+
+msgid "Open in Editor"
+msgstr "Megnyitás szerkesztőben"
+
+msgid "Reload"
+msgstr "Újratöltés"
+
+msgid "Session Subtopic"
+msgstr "Munkamenet altémája"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "pl. Auth, API, Refaktorálás…"
+
+msgid "Save"
+msgstr "Mentés"
+
+msgid "Window"
+msgstr "Ablak"
+
+msgid "Window Blur"
+msgstr "Ablak elmosása"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Áttetsző elmosási effektus alkalmazása a terminálablak mögött"
+
+msgid "Background Opacity"
+msgstr "Háttér átlátszatlansága"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Programok számára szöveg másolásának engedélyezése a vágólapra"
+
+msgid "A program copied text to the clipboard"
+msgstr "Egy program szöveget másolt a vágólapra"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Ez az elem programokat futtathat a számítógépen. Mindenképp megnyitja?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Ez a hivatkozás a megjelenítettől eltérő címre mutat. Mindenképp megnyitja?"
+
+msgid "Header Opacity"
+msgstr "Fejléc átlátszatlansága"

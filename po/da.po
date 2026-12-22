@@ -518,3 +518,342 @@ msgstr "Mørk stil"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Luk vindue?"
+
+msgid "AI & Agents"
+msgstr "AI og agenter"
+
+msgid "Enable AI Integration"
+msgstr "Aktivér AI-integration"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Eksponér fanebladets hook-miljø og agentstatusfunktioner"
+
+msgid "Default Agent"
+msgstr "Standardagent"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI-agent der bruges ved start af AI-handlinger"
+
+msgid "Activity & Titles"
+msgstr "Aktivitet og titler"
+
+msgid "Show Agent Activity"
+msgstr "Vis agentaktivitet"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Vis indikatorer for arbejdende, ventende og færdig på faneblade"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Brug agentens fanebladstitler"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Brug korte opgavetitler rapporteret af kørende agenter"
+
+msgid "Skills"
+msgstr "Færdigheder"
+
+msgid "Skill Launch Mode"
+msgstr "Starttilstand for færdigheder"
+
+msgid "Stage Draft"
+msgstr "Klargør kladde"
+
+msgid "Run Immediately"
+msgstr "Kør med det samme"
+
+msgid "Agent Hooks"
+msgstr "Agent-hooks"
+
+msgid "Install"
+msgstr "Installer"
+
+msgid "Update"
+msgstr "Opdater"
+
+msgid "Installed"
+msgstr "Installeret"
+
+msgid "Update Available"
+msgstr "Opdatering tilgængelig"
+
+msgid "Not Installed"
+msgstr "Ikke installeret"
+
+msgid "Invalid Config"
+msgstr "Ugyldig konfiguration"
+
+msgid "Working"
+msgstr "Arbejder"
+
+msgid "Waiting"
+msgstr "Venter"
+
+msgid "Done"
+msgstr "Færdig"
+
+msgid "Error"
+msgstr "Fejl"
+
+msgid "Skill Launcher"
+msgstr "Færdighedsstarter"
+
+msgid "Filter skills…"
+msgstr "Filtrér færdigheder…"
+
+msgid "Scanning skills…"
+msgstr "Scanner færdigheder…"
+
+msgid "No matching skills found"
+msgstr "Ingen matchende færdigheder fundet"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Shared"
+msgstr "Delt"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Klargør"
+
+msgid "Run"
+msgstr "Kør"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: klargør kladde · Shift+Enter: kør med det samme · Tab: skift agent · Esc: luk"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: kør med det samme · Shift+Enter: klargør kladde · Tab: skift agent · Esc: luk"
+
+msgid "Sessions"
+msgstr "Sessioner"
+
+msgid "Save AI Session History"
+msgstr "Gem AI-sessionshistorik"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Husk agentsessioner for at genoptage eller forgrene dem senere i Oversigt"
+
+msgid "Saved Sessions"
+msgstr "Gemte sessioner"
+
+msgid "Recent AI Sessions"
+msgstr "Seneste AI-sessioner"
+
+msgid "Clear"
+msgstr "Ryd"
+
+msgid "Resume"
+msgstr "Genoptag"
+
+msgid "Fork"
+msgstr "Forgren"
+
+msgid "Fork AI Session"
+msgstr "Forgren AI-session"
+
+msgid "Just now"
+msgstr "Lige nu"
+
+msgid "Projects Sidebar"
+msgstr "Projektsidepanel"
+
+msgid "Enable Projects Sidebar"
+msgstr "Aktivér projektsidepanel"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Vis et sammenklappeligt sidepanel, der grupperer faneblade og AI-sessioner efter projekt"
+
+msgid "Open Sidebar on Startup"
+msgstr "Åbn sidepanel ved opstart"
+
+msgid "Only Show AI Context Folders"
+msgstr "Vis kun AI-kontekstmapper"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtrér mapper til *-Hub eller mapper med AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Arbejdsområdemapper"
+
+msgid "Parent directories scanned for projects"
+msgstr "Overordnede mapper der scannes for projekter"
+
+msgid "Folder not found"
+msgstr "Mappe ikke fundet"
+
+msgid "Add"
+msgstr "Tilføj"
+
+msgid "Filter projects…"
+msgstr "Filtrér projekter…"
+
+msgid "All Tabs"
+msgstr "Alle faneblade"
+
+msgid "Other Tabs"
+msgstr "Andre faneblade"
+
+msgid "No projects found"
+msgstr "Ingen projekter fundet"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Konfigurér arbejdsområdemapper i Indstillinger"
+
+msgid "Launch Default Agent"
+msgstr "Start standardagent"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Kopiér tekst til udklipsholderen ved markering"
+
+msgid "Drop Left"
+msgstr "Slip til venstre"
+
+msgid "Drop Right"
+msgstr "Slip til højre"
+
+msgid "Drop Above"
+msgstr "Slip ovenover"
+
+msgid "Drop Below"
+msgstr "Slip nedenunder"
+
+msgid "New Split Pane"
+msgstr "Nyt opdelt panel"
+
+msgid "Split Tabs"
+msgstr "Opdel faneblade"
+
+msgid "panes"
+msgstr "paneler"
+
+msgid "Split Panes"
+msgstr "Opdelte paneler"
+
+msgid "Split Vertically"
+msgstr "Opdel lodret"
+
+msgid "Split Horizontally"
+msgstr "Opdel vandret"
+
+msgid "Close Active Pane / Tab"
+msgstr "Luk aktivt panel / faneblad"
+
+msgid "Focus Pane Up"
+msgstr "Fokusér panel op"
+
+msgid "Focus Pane Down"
+msgstr "Fokusér panel ned"
+
+msgid "Focus Pane Left"
+msgstr "Fokusér panel til venstre"
+
+msgid "Focus Pane Right"
+msgstr "Fokusér panel til højre"
+
+msgid "Next Pane"
+msgstr "Næste panel"
+
+msgid "Previous Pane"
+msgstr "Forrige panel"
+
+msgid "Disable Ligatures"
+msgstr "Deaktivér ligaturer"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Slå skrifttypeligaturer til programmering såsom -> og != fra i terminalen"
+
+msgid "Detach Tab to Window"
+msgstr "Frigør faneblad til vindue"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Fastgør faneblad til hovedvindue igen"
+
+msgid "Search Projects"
+msgstr "Søg i projekter"
+
+msgid "New Project"
+msgstr "Nyt projekt"
+
+msgid "my-project"
+msgstr "mit-projekt"
+
+msgid "No workspace folder configured."
+msgstr "Ingen arbejdsområdemappe konfigureret."
+
+msgid "No workspace folder"
+msgstr "Ingen arbejdsområdemappe"
+
+msgid "Workspace Folder"
+msgstr "Arbejdsområdemappe"
+
+msgid "Folder Name"
+msgstr "Mappenavn"
+
+msgid "Cancel"
+msgstr "Annuller"
+
+msgid "Create"
+msgstr "Opret"
+
+msgid "Hide Hidden Projects"
+msgstr "Skjul skjulte projekter"
+
+msgid "Show Hidden Projects"
+msgstr "Vis skjulte projekter"
+
+msgid "Hide"
+msgstr "Skjul"
+
+msgid "Unhide"
+msgstr "Vis igen"
+
+msgid "File not found yet"
+msgstr "Fil ikke fundet endnu"
+
+msgid "Create from Template"
+msgstr "Opret fra skabelon"
+
+msgid "Open in Editor"
+msgstr "Åbn i editor"
+
+msgid "Reload"
+msgstr "Genindlæs"
+
+msgid "Session Subtopic"
+msgstr "Sessionsunderemne"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "f.eks. Auth, API, Refaktorering…"
+
+msgid "Save"
+msgstr "Gem"
+
+msgid "Window"
+msgstr "Vindue"
+
+msgid "Window Blur"
+msgstr "Vinduessløring"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Anvend en gennemsigtig sløringseffekt bag terminalvinduet"
+
+msgid "Background Opacity"
+msgstr "Baggrundsgennemsigtighed"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Tillad programmer at kopiere tekst til udklipsholderen"
+
+msgid "A program copied text to the clipboard"
+msgstr "Et program kopierede tekst til udklipsholderen"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Dette element kan køre programmer på din computer. Åbn det alligevel?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Dette link fører til en anden adresse, end det viser. Åbn det alligevel?"
+
+msgid "Header Opacity"
+msgstr "Titelbjælkens gennemsigtighed"

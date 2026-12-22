@@ -518,3 +518,342 @@ msgstr "Mörk stil"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Stäng fönster?"
+
+msgid "AI & Agents"
+msgstr "AI och agenter"
+
+msgid "Enable AI Integration"
+msgstr "Aktivera AI-integrering"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Exponera flikens hook-miljö och agentstatusfunktioner"
+
+msgid "Default Agent"
+msgstr "Standardagent"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI-agent som används vid start av AI-åtgärder"
+
+msgid "Activity & Titles"
+msgstr "Aktivitet och titlar"
+
+msgid "Show Agent Activity"
+msgstr "Visa agentaktivitet"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Visa indikatorer för arbetar, väntar och klar på flikar"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Använd agentens fliktitlar"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Använd kortfattade uppgiftstitlar som rapporteras av körande agenter"
+
+msgid "Skills"
+msgstr "Färdigheter"
+
+msgid "Skill Launch Mode"
+msgstr "Startläge för färdigheter"
+
+msgid "Stage Draft"
+msgstr "Förbered utkast"
+
+msgid "Run Immediately"
+msgstr "Kör omedelbart"
+
+msgid "Agent Hooks"
+msgstr "Agent-hooks"
+
+msgid "Install"
+msgstr "Installera"
+
+msgid "Update"
+msgstr "Uppdatera"
+
+msgid "Installed"
+msgstr "Installerad"
+
+msgid "Update Available"
+msgstr "Uppdatering tillgänglig"
+
+msgid "Not Installed"
+msgstr "Inte installerad"
+
+msgid "Invalid Config"
+msgstr "Ogiltig konfiguration"
+
+msgid "Working"
+msgstr "Arbetar"
+
+msgid "Waiting"
+msgstr "Väntar"
+
+msgid "Done"
+msgstr "Klar"
+
+msgid "Error"
+msgstr "Fel"
+
+msgid "Skill Launcher"
+msgstr "Färdighetsstartare"
+
+msgid "Filter skills…"
+msgstr "Filtrera färdigheter…"
+
+msgid "Scanning skills…"
+msgstr "Söker efter färdigheter…"
+
+msgid "No matching skills found"
+msgstr "Inga matchande färdigheter hittades"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Shared"
+msgstr "Delad"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Förbered"
+
+msgid "Run"
+msgstr "Kör"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: förbered utkast · Shift+Enter: kör omedelbart · Tab: byt agent · Esc: stäng"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: kör omedelbart · Shift+Enter: förbered utkast · Tab: byt agent · Esc: stäng"
+
+msgid "Sessions"
+msgstr "Sessioner"
+
+msgid "Save AI Session History"
+msgstr "Spara AI-sessionshistorik"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Kom ihåg agentsessioner för att återuppta eller förgrena senare i Översikt"
+
+msgid "Saved Sessions"
+msgstr "Sparade sessioner"
+
+msgid "Recent AI Sessions"
+msgstr "Senaste AI-sessioner"
+
+msgid "Clear"
+msgstr "Rensa"
+
+msgid "Resume"
+msgstr "Återuppta"
+
+msgid "Fork"
+msgstr "Förgrena"
+
+msgid "Fork AI Session"
+msgstr "Förgrena AI-session"
+
+msgid "Just now"
+msgstr "Just nu"
+
+msgid "Projects Sidebar"
+msgstr "Projektsidopanel"
+
+msgid "Enable Projects Sidebar"
+msgstr "Aktivera projektsidopanel"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Visa en hopfällbar sidopanel som grupperar flikar och AI-sessioner efter projekt"
+
+msgid "Open Sidebar on Startup"
+msgstr "Öppna sidopanel vid start"
+
+msgid "Only Show AI Context Folders"
+msgstr "Visa endast AI-kontextmappar"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtrera mappar till *-Hub eller kataloger med AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Arbetsytemappar"
+
+msgid "Parent directories scanned for projects"
+msgstr "Överordnade kataloger som genomsöks efter projekt"
+
+msgid "Folder not found"
+msgstr "Mappen hittades inte"
+
+msgid "Add"
+msgstr "Lägg till"
+
+msgid "Filter projects…"
+msgstr "Filtrera projekt…"
+
+msgid "All Tabs"
+msgstr "Alla flikar"
+
+msgid "Other Tabs"
+msgstr "Andra flikar"
+
+msgid "No projects found"
+msgstr "Inga projekt hittades"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Konfigurera arbetsytemappar i Inställningar"
+
+msgid "Launch Default Agent"
+msgstr "Starta standardagent"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Kopiera text till urklipp vid markering"
+
+msgid "Drop Left"
+msgstr "Släpp till vänster"
+
+msgid "Drop Right"
+msgstr "Släpp till höger"
+
+msgid "Drop Above"
+msgstr "Släpp ovanför"
+
+msgid "Drop Below"
+msgstr "Släpp nedanför"
+
+msgid "New Split Pane"
+msgstr "Ny delad panel"
+
+msgid "Split Tabs"
+msgstr "Dela flikar"
+
+msgid "panes"
+msgstr "paneler"
+
+msgid "Split Panes"
+msgstr "Delade paneler"
+
+msgid "Split Vertically"
+msgstr "Dela vertikalt"
+
+msgid "Split Horizontally"
+msgstr "Dela horisontellt"
+
+msgid "Close Active Pane / Tab"
+msgstr "Stäng aktiv panel / flik"
+
+msgid "Focus Pane Up"
+msgstr "Fokusera panel uppåt"
+
+msgid "Focus Pane Down"
+msgstr "Fokusera panel nedåt"
+
+msgid "Focus Pane Left"
+msgstr "Fokusera panel till vänster"
+
+msgid "Focus Pane Right"
+msgstr "Fokusera panel till höger"
+
+msgid "Next Pane"
+msgstr "Nästa panel"
+
+msgid "Previous Pane"
+msgstr "Föregående panel"
+
+msgid "Disable Ligatures"
+msgstr "Inaktivera ligaturer"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Stäng av teckensnittsligaturer för programmering såsom -> och != i terminalen"
+
+msgid "Detach Tab to Window"
+msgstr "Koppla loss flik till fönster"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Återanslut flik till huvudfönster"
+
+msgid "Search Projects"
+msgstr "Sök projekt"
+
+msgid "New Project"
+msgstr "Nytt projekt"
+
+msgid "my-project"
+msgstr "mitt-projekt"
+
+msgid "No workspace folder configured."
+msgstr "Ingen arbetsytemapp konfigurerad."
+
+msgid "No workspace folder"
+msgstr "Ingen arbetsytemapp"
+
+msgid "Workspace Folder"
+msgstr "Arbetsytemapp"
+
+msgid "Folder Name"
+msgstr "Mappnamn"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Create"
+msgstr "Skapa"
+
+msgid "Hide Hidden Projects"
+msgstr "Dölj dolda projekt"
+
+msgid "Show Hidden Projects"
+msgstr "Visa dolda projekt"
+
+msgid "Hide"
+msgstr "Dölj"
+
+msgid "Unhide"
+msgstr "Visa igen"
+
+msgid "File not found yet"
+msgstr "Filen hittades inte än"
+
+msgid "Create from Template"
+msgstr "Skapa från mall"
+
+msgid "Open in Editor"
+msgstr "Öppna i redigerare"
+
+msgid "Reload"
+msgstr "Ladda om"
+
+msgid "Session Subtopic"
+msgstr "Sessionsunderämne"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "t.ex. Auth, API, Refaktorering…"
+
+msgid "Save"
+msgstr "Spara"
+
+msgid "Window"
+msgstr "Fönster"
+
+msgid "Window Blur"
+msgstr "Fönsteroskärpa"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Använd en genomskinlig oskärpeeffekt bakom terminalfönstret"
+
+msgid "Background Opacity"
+msgstr "Bakgrundsopacitet"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Tillåt program att kopiera text till urklipp"
+
+msgid "A program copied text to the clipboard"
+msgstr "Ett program kopierade text till urklipp"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Det här objektet kan köra program på din dator. Öppna det ändå?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Den här länken leder till en annan adress än den visar. Öppna den ändå?"
+
+msgid "Header Opacity"
+msgstr "Rubrikopacitet"

@@ -519,3 +519,342 @@ msgstr "Donkere stijl"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Venster sluiten?"
+
+msgid "AI & Agents"
+msgstr "AI en agents"
+
+msgid "Enable AI Integration"
+msgstr "AI-integratie inschakelen"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Tabblad-hookomgeving en agentstatusfuncties beschikbaar maken"
+
+msgid "Default Agent"
+msgstr "Standaardagent"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI-agent gebruikt bij het starten van AI-acties"
+
+msgid "Activity & Titles"
+msgstr "Activiteit en titels"
+
+msgid "Show Agent Activity"
+msgstr "Agentactiviteit tonen"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Indicatoren voor bezig, wachtend en gereed op tabbladen tonen"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Tabbladtitels van agent overnemen"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Beknopte taaktitels gebruiken die door actieve agents worden gemeld"
+
+msgid "Skills"
+msgstr "Vaardigheden"
+
+msgid "Skill Launch Mode"
+msgstr "Startmodus voor vaardigheden"
+
+msgid "Stage Draft"
+msgstr "Concept klaarzetten"
+
+msgid "Run Immediately"
+msgstr "Direct uitvoeren"
+
+msgid "Agent Hooks"
+msgstr "Agent-hooks"
+
+msgid "Install"
+msgstr "Installeren"
+
+msgid "Update"
+msgstr "Bijwerken"
+
+msgid "Installed"
+msgstr "Geïnstalleerd"
+
+msgid "Update Available"
+msgstr "Update beschikbaar"
+
+msgid "Not Installed"
+msgstr "Niet geïnstalleerd"
+
+msgid "Invalid Config"
+msgstr "Ongeldige configuratie"
+
+msgid "Working"
+msgstr "Bezig"
+
+msgid "Waiting"
+msgstr "Wachtend"
+
+msgid "Done"
+msgstr "Gereed"
+
+msgid "Error"
+msgstr "Fout"
+
+msgid "Skill Launcher"
+msgstr "Vaardighedenstarter"
+
+msgid "Filter skills…"
+msgstr "Vaardigheden filteren…"
+
+msgid "Scanning skills…"
+msgstr "Vaardigheden scannen…"
+
+msgid "No matching skills found"
+msgstr "Geen overeenkomende vaardigheden gevonden"
+
+msgid "Project"
+msgstr "Project"
+
+msgid "Shared"
+msgstr "Gedeeld"
+
+msgid "Global"
+msgstr "Globaal"
+
+msgid "Stage"
+msgstr "Klaarzetten"
+
+msgid "Run"
+msgstr "Uitvoeren"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: concept klaarzetten · Shift+Enter: direct uitvoeren · Tab: agent wisselen · Esc: sluiten"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: direct uitvoeren · Shift+Enter: concept klaarzetten · Tab: agent wisselen · Esc: sluiten"
+
+msgid "Sessions"
+msgstr "Sessies"
+
+msgid "Save AI Session History"
+msgstr "AI-sessiegeschiedenis opslaan"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Agentsessies onthouden om later in Overzicht te hervatten of te forken"
+
+msgid "Saved Sessions"
+msgstr "Opgeslagen sessies"
+
+msgid "Recent AI Sessions"
+msgstr "Recente AI-sessies"
+
+msgid "Clear"
+msgstr "Wissen"
+
+msgid "Resume"
+msgstr "Hervatten"
+
+msgid "Fork"
+msgstr "Forken"
+
+msgid "Fork AI Session"
+msgstr "AI-sessie forken"
+
+msgid "Just now"
+msgstr "Zojuist"
+
+msgid "Projects Sidebar"
+msgstr "Projectenzijbalk"
+
+msgid "Enable Projects Sidebar"
+msgstr "Projectenzijbalk inschakelen"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Inklapbare zijbalk tonen die tabbladen en AI-sessies per project groepeert"
+
+msgid "Open Sidebar on Startup"
+msgstr "Zijbalk openen bij opstarten"
+
+msgid "Only Show AI Context Folders"
+msgstr "Alleen AI-contextmappen tonen"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Mappen filteren op *-Hub of mappen met AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Werkruimtemappen"
+
+msgid "Parent directories scanned for projects"
+msgstr "Bovenliggende mappen gescand op projecten"
+
+msgid "Folder not found"
+msgstr "Map niet gevonden"
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "Filter projects…"
+msgstr "Projecten filteren…"
+
+msgid "All Tabs"
+msgstr "Alle tabbladen"
+
+msgid "Other Tabs"
+msgstr "Overige tabbladen"
+
+msgid "No projects found"
+msgstr "Geen projecten gevonden"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Werkruimtemappen configureren in Voorkeuren"
+
+msgid "Launch Default Agent"
+msgstr "Standaardagent starten"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Tekst naar het klembord kopiëren bij selectie"
+
+msgid "Drop Left"
+msgstr "Links neerzetten"
+
+msgid "Drop Right"
+msgstr "Rechts neerzetten"
+
+msgid "Drop Above"
+msgstr "Boven neerzetten"
+
+msgid "Drop Below"
+msgstr "Onder neerzetten"
+
+msgid "New Split Pane"
+msgstr "Nieuw gesplitst deelvenster"
+
+msgid "Split Tabs"
+msgstr "Tabbladen splitsen"
+
+msgid "panes"
+msgstr "deelvensters"
+
+msgid "Split Panes"
+msgstr "Gesplitste deelvensters"
+
+msgid "Split Vertically"
+msgstr "Verticaal splitsen"
+
+msgid "Split Horizontally"
+msgstr "Horizontaal splitsen"
+
+msgid "Close Active Pane / Tab"
+msgstr "Actief deelvenster / tabblad sluiten"
+
+msgid "Focus Pane Up"
+msgstr "Focus naar deelvenster boven"
+
+msgid "Focus Pane Down"
+msgstr "Focus naar deelvenster onder"
+
+msgid "Focus Pane Left"
+msgstr "Focus naar deelvenster links"
+
+msgid "Focus Pane Right"
+msgstr "Focus naar deelvenster rechts"
+
+msgid "Next Pane"
+msgstr "Volgend deelvenster"
+
+msgid "Previous Pane"
+msgstr "Vorig deelvenster"
+
+msgid "Disable Ligatures"
+msgstr "Ligaturen uitschakelen"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Schakel programmeerlettertype-ligaturen zoals -> en != in de terminal uit"
+
+msgid "Detach Tab to Window"
+msgstr "Tabblad loskoppelen naar venster"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Tabblad weer vastkoppelen aan hoofdvenster"
+
+msgid "Search Projects"
+msgstr "Projecten zoeken"
+
+msgid "New Project"
+msgstr "Nieuw project"
+
+msgid "my-project"
+msgstr "mijn-project"
+
+msgid "No workspace folder configured."
+msgstr "Geen werkruimtemap geconfigureerd."
+
+msgid "No workspace folder"
+msgstr "Geen werkruimtemap"
+
+msgid "Workspace Folder"
+msgstr "Werkruimtemap"
+
+msgid "Folder Name"
+msgstr "Mapnaam"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Create"
+msgstr "Aanmaken"
+
+msgid "Hide Hidden Projects"
+msgstr "Verborgen projecten verbergen"
+
+msgid "Show Hidden Projects"
+msgstr "Verborgen projecten tonen"
+
+msgid "Hide"
+msgstr "Verbergen"
+
+msgid "Unhide"
+msgstr "Zichtbaar maken"
+
+msgid "File not found yet"
+msgstr "Bestand nog niet gevonden"
+
+msgid "Create from Template"
+msgstr "Aanmaken vanuit sjabloon"
+
+msgid "Open in Editor"
+msgstr "Openen in editor"
+
+msgid "Reload"
+msgstr "Herladen"
+
+msgid "Session Subtopic"
+msgstr "Sessie-subonderwerp"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "bijv. Auth, API, Refactor…"
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Window"
+msgstr "Venster"
+
+msgid "Window Blur"
+msgstr "Venstervervaging"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Een doorschijnend vervagingseffect achter het terminalvenster toepassen"
+
+msgid "Background Opacity"
+msgstr "Achtergronddekking"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Programma's tekst naar het klembord laten kopiëren"
+
+msgid "A program copied text to the clipboard"
+msgstr "Een programma heeft tekst naar het klembord gekopieerd"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Dit item kan programma's op uw computer uitvoeren. Toch openen?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Deze link leidt naar een ander adres dan wordt weergegeven. Toch openen?"
+
+msgid "Header Opacity"
+msgstr "Koptekstdekking"

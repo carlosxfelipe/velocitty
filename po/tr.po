@@ -517,3 +517,342 @@ msgstr "Koyu Tarz"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Pencere Kapatılsın mı?"
+
+msgid "AI & Agents"
+msgstr "Yapay Zeka ve Ajanlar"
+
+msgid "Enable AI Integration"
+msgstr "Yapay Zeka Entegrasyonunu Etkinleştir"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Sekme kanca ortamını ve ajan durumu özelliklerini kullanıma sun"
+
+msgid "Default Agent"
+msgstr "Varsayılan Ajan"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Yapay zeka eylemleri başlatılırken kullanılan CLI ajanı"
+
+msgid "Activity & Titles"
+msgstr "Etkinlik ve Başlıklar"
+
+msgid "Show Agent Activity"
+msgstr "Ajan Etkinliğini Göster"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Sekmelerde çalışıyor, bekliyor ve tamamlandı göstergelerini göster"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Ajan Sekme Başlıklarını Kullan"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Çalışan ajanların bildirdiği kısa görev başlıklarını kullan"
+
+msgid "Skills"
+msgstr "Yetenekler"
+
+msgid "Skill Launch Mode"
+msgstr "Yetenek Başlatma Kipi"
+
+msgid "Stage Draft"
+msgstr "Taslak Hazırla"
+
+msgid "Run Immediately"
+msgstr "Hemen Çalıştır"
+
+msgid "Agent Hooks"
+msgstr "Ajan Kancaları"
+
+msgid "Install"
+msgstr "Kur"
+
+msgid "Update"
+msgstr "Güncelle"
+
+msgid "Installed"
+msgstr "Kurulu"
+
+msgid "Update Available"
+msgstr "Güncelleme Mevcut"
+
+msgid "Not Installed"
+msgstr "Kurulu Değil"
+
+msgid "Invalid Config"
+msgstr "Geçersiz Yapılandırma"
+
+msgid "Working"
+msgstr "Çalışıyor"
+
+msgid "Waiting"
+msgstr "Bekliyor"
+
+msgid "Done"
+msgstr "Tamamlandı"
+
+msgid "Error"
+msgstr "Hata"
+
+msgid "Skill Launcher"
+msgstr "Yetenek Başlatıcı"
+
+msgid "Filter skills…"
+msgstr "Yetenekleri filtrele…"
+
+msgid "Scanning skills…"
+msgstr "Yetenekler taranıyor…"
+
+msgid "No matching skills found"
+msgstr "Eşleşen yetenek bulunamadı"
+
+msgid "Project"
+msgstr "Proje"
+
+msgid "Shared"
+msgstr "Paylaşılan"
+
+msgid "Global"
+msgstr "Genel"
+
+msgid "Stage"
+msgstr "Hazırla"
+
+msgid "Run"
+msgstr "Çalıştır"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: taslak hazırla · Shift+Enter: hemen çalıştır · Tab: ajan değiştir · Esc: kapat"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: hemen çalıştır · Shift+Enter: taslak hazırla · Tab: ajan değiştir · Esc: kapat"
+
+msgid "Sessions"
+msgstr "Oturumlar"
+
+msgid "Save AI Session History"
+msgstr "Yapay Zeka Oturum Geçmişini Kaydet"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Genel Bakış'ta daha sonra sürdürmek veya çatallamak için ajan oturumlarını hatırla"
+
+msgid "Saved Sessions"
+msgstr "Kayıtlı Oturumlar"
+
+msgid "Recent AI Sessions"
+msgstr "Son Yapay Zeka Oturumları"
+
+msgid "Clear"
+msgstr "Temizle"
+
+msgid "Resume"
+msgstr "Sürdür"
+
+msgid "Fork"
+msgstr "Çatalla"
+
+msgid "Fork AI Session"
+msgstr "Yapay Zeka Oturumunu Çatalla"
+
+msgid "Just now"
+msgstr "Az önce"
+
+msgid "Projects Sidebar"
+msgstr "Projeler Kenar Çubuğu"
+
+msgid "Enable Projects Sidebar"
+msgstr "Projeler Kenar Çubuğunu Etkinleştir"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Sekmeleri ve yapay zeka oturumlarını projeye göre gruplayan daraltılabilir bir kenar çubuğu göster"
+
+msgid "Open Sidebar on Startup"
+msgstr "Başlangıçta Kenar Çubuğunu Aç"
+
+msgid "Only Show AI Context Folders"
+msgstr "Yalnızca Yapay Zeka Bağlam Klasörlerini Göster"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Klasörleri *-Hub veya AGENTS.md / CLAUDE.md içeren dizinlerle filtrele"
+
+msgid "Workspace Folders"
+msgstr "Çalışma Alanı Klasörleri"
+
+msgid "Parent directories scanned for projects"
+msgstr "Projeler için taranan üst dizinler"
+
+msgid "Folder not found"
+msgstr "Klasör bulunamadı"
+
+msgid "Add"
+msgstr "Ekle"
+
+msgid "Filter projects…"
+msgstr "Projeleri filtrele…"
+
+msgid "All Tabs"
+msgstr "Tüm Sekmeler"
+
+msgid "Other Tabs"
+msgstr "Diğer Sekmeler"
+
+msgid "No projects found"
+msgstr "Proje bulunamadı"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Tercihler'de Çalışma Alanı Klasörlerini Yapılandır"
+
+msgid "Launch Default Agent"
+msgstr "Varsayılan Ajanı Başlat"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Seçildiğinde metni panoya kopyala"
+
+msgid "Drop Left"
+msgstr "Sola Bırak"
+
+msgid "Drop Right"
+msgstr "Sağa Bırak"
+
+msgid "Drop Above"
+msgstr "Üste Bırak"
+
+msgid "Drop Below"
+msgstr "Alta Bırak"
+
+msgid "New Split Pane"
+msgstr "Yeni Bölünmüş Bölme"
+
+msgid "Split Tabs"
+msgstr "Sekmeleri Böl"
+
+msgid "panes"
+msgstr "bölmeler"
+
+msgid "Split Panes"
+msgstr "Bölünmüş Bölmeler"
+
+msgid "Split Vertically"
+msgstr "Dikey Böl"
+
+msgid "Split Horizontally"
+msgstr "Yatay Böl"
+
+msgid "Close Active Pane / Tab"
+msgstr "Etkin Bölmeyi / Sekmeyi Kapat"
+
+msgid "Focus Pane Up"
+msgstr "Üstteki Bölmeye Odaklan"
+
+msgid "Focus Pane Down"
+msgstr "Alttaki Bölmeye Odaklan"
+
+msgid "Focus Pane Left"
+msgstr "Soldaki Bölmeye Odaklan"
+
+msgid "Focus Pane Right"
+msgstr "Sağdaki Bölmeye Odaklan"
+
+msgid "Next Pane"
+msgstr "Sonraki Bölme"
+
+msgid "Previous Pane"
+msgstr "Önceki Bölme"
+
+msgid "Disable Ligatures"
+msgstr "Bitişik Harfleri Devre Dışı Bırak"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Terminalde -> ve != gibi programlama yazı tipi bitişik harflerini kapat"
+
+msgid "Detach Tab to Window"
+msgstr "Sekmeyi Pencereye Ayır"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Sekmeyi Ana Pencereye Geri Bağla"
+
+msgid "Search Projects"
+msgstr "Projelerde Ara"
+
+msgid "New Project"
+msgstr "Yeni Proje"
+
+msgid "my-project"
+msgstr "projem"
+
+msgid "No workspace folder configured."
+msgstr "Yapılandırılmış çalışma alanı klasörü yok."
+
+msgid "No workspace folder"
+msgstr "Çalışma alanı klasörü yok"
+
+msgid "Workspace Folder"
+msgstr "Çalışma Alanı Klasörü"
+
+msgid "Folder Name"
+msgstr "Klasör Adı"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Create"
+msgstr "Oluştur"
+
+msgid "Hide Hidden Projects"
+msgstr "Gizli Projeleri Gizle"
+
+msgid "Show Hidden Projects"
+msgstr "Gizli Projeleri Göster"
+
+msgid "Hide"
+msgstr "Gizle"
+
+msgid "Unhide"
+msgstr "Göster"
+
+msgid "File not found yet"
+msgstr "Dosya henüz bulunamadı"
+
+msgid "Create from Template"
+msgstr "Şablondan Oluştur"
+
+msgid "Open in Editor"
+msgstr "Düzenleyicide Aç"
+
+msgid "Reload"
+msgstr "Yeniden Yükle"
+
+msgid "Session Subtopic"
+msgstr "Oturum Alt Konusu"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "ör. Auth, API, Yeniden Düzenleme…"
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Window"
+msgstr "Pencere"
+
+msgid "Window Blur"
+msgstr "Pencere Bulanıklığı"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Terminal penceresinin arkasına yarı saydam bulanıklık efekti uygula"
+
+msgid "Background Opacity"
+msgstr "Arka Plan Opaklığı"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Programların panoya metin kopyalamasına izin ver"
+
+msgid "A program copied text to the clipboard"
+msgstr "Bir program panoya metin kopyaladı"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Bu öğe bilgisayarınızda programlar çalıştırabilir. Yine de açılsın mı?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Bu bağlantı gösterdiğinden farklı bir adrese gidiyor. Yine de açılsın mı?"
+
+msgid "Header Opacity"
+msgstr "Üst Bilgi Opaklığı"

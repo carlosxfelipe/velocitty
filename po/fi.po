@@ -518,3 +518,342 @@ msgstr "Tumma teema"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Suljetaanko ikkuna?"
+
+msgid "AI & Agents"
+msgstr "Tekoäly ja agentit"
+
+msgid "Enable AI Integration"
+msgstr "Ota tekoälyintegraatio käyttöön"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Välitä välilehden hook-ympäristö ja agentin tilatoiminnot"
+
+msgid "Default Agent"
+msgstr "Oletusagentti"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Tekoälytoimintoja käynnistettäessä käytettävä CLI-agentti"
+
+msgid "Activity & Titles"
+msgstr "Toiminta ja otsikot"
+
+msgid "Show Agent Activity"
+msgstr "Näytä agentin toiminta"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Näytä välilehdissä työskentelee-, odottaa- ja valmis-ilmaisimet"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Käytä agentin välilehtiotsikoita"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Käytä käynnissä olevien agenttien ilmoittamia tiiviitä tehtäväotsikoita"
+
+msgid "Skills"
+msgstr "Taidot"
+
+msgid "Skill Launch Mode"
+msgstr "Taidon käynnistystila"
+
+msgid "Stage Draft"
+msgstr "Valmistele luonnos"
+
+msgid "Run Immediately"
+msgstr "Suorita heti"
+
+msgid "Agent Hooks"
+msgstr "Agentin hookit"
+
+msgid "Install"
+msgstr "Asenna"
+
+msgid "Update"
+msgstr "Päivitä"
+
+msgid "Installed"
+msgstr "Asennettu"
+
+msgid "Update Available"
+msgstr "Päivitys saatavilla"
+
+msgid "Not Installed"
+msgstr "Ei asennettu"
+
+msgid "Invalid Config"
+msgstr "Virheellinen määritys"
+
+msgid "Working"
+msgstr "Työskentelee"
+
+msgid "Waiting"
+msgstr "Odottaa"
+
+msgid "Done"
+msgstr "Valmis"
+
+msgid "Error"
+msgstr "Virhe"
+
+msgid "Skill Launcher"
+msgstr "Taitojen käynnistin"
+
+msgid "Filter skills…"
+msgstr "Suodata taitoja…"
+
+msgid "Scanning skills…"
+msgstr "Haetaan taitoja…"
+
+msgid "No matching skills found"
+msgstr "Vastaavia taitoja ei löytynyt"
+
+msgid "Project"
+msgstr "Projekti"
+
+msgid "Shared"
+msgstr "Jaettu"
+
+msgid "Global"
+msgstr "Globaali"
+
+msgid "Stage"
+msgstr "Valmistele"
+
+msgid "Run"
+msgstr "Suorita"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: valmistele luonnos · Shift+Enter: suorita heti · Tab: vaihda agenttia · Esc: sulje"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: suorita heti · Shift+Enter: valmistele luonnos · Tab: vaihda agenttia · Esc: sulje"
+
+msgid "Sessions"
+msgstr "Istunnot"
+
+msgid "Save AI Session History"
+msgstr "Tallenna tekoälyistuntojen historia"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Muista agentti-istunnot jatkamista tai haarauttamista varten Yleiskatsauksessa"
+
+msgid "Saved Sessions"
+msgstr "Tallennetut istunnot"
+
+msgid "Recent AI Sessions"
+msgstr "Viimeisimmät tekoälyistunnot"
+
+msgid "Clear"
+msgstr "Tyhjennä"
+
+msgid "Resume"
+msgstr "Jatka"
+
+msgid "Fork"
+msgstr "Haarauta"
+
+msgid "Fork AI Session"
+msgstr "Haarauta tekoälyistunto"
+
+msgid "Just now"
+msgstr "Juuri nyt"
+
+msgid "Projects Sidebar"
+msgstr "Projektien sivupalkki"
+
+msgid "Enable Projects Sidebar"
+msgstr "Ota projektien sivupalkki käyttöön"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Näytä kokoontaitettava sivupalkki, joka ryhmittelee välilehdet ja tekoälyistunnot projekteittain"
+
+msgid "Open Sidebar on Startup"
+msgstr "Avaa sivupalkki käynnistettäessä"
+
+msgid "Only Show AI Context Folders"
+msgstr "Näytä vain tekoälykontekstin kansiot"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Suodata kansiot *-Hub-kansioihin tai hakemistoihin, joissa on AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Työtilakansiot"
+
+msgid "Parent directories scanned for projects"
+msgstr "Yläkansiot, joista projekteja haetaan"
+
+msgid "Folder not found"
+msgstr "Kansiota ei löytynyt"
+
+msgid "Add"
+msgstr "Lisää"
+
+msgid "Filter projects…"
+msgstr "Suodata projekteja…"
+
+msgid "All Tabs"
+msgstr "Kaikki välilehdet"
+
+msgid "Other Tabs"
+msgstr "Muut välilehdet"
+
+msgid "No projects found"
+msgstr "Projekteja ei löytynyt"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Määritä työtilakansiot Asetuksissa"
+
+msgid "Launch Default Agent"
+msgstr "Käynnistä oletusagentti"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Kopioi teksti leikepöydälle valittaessa"
+
+msgid "Drop Left"
+msgstr "Pudota vasemmalle"
+
+msgid "Drop Right"
+msgstr "Pudota oikealle"
+
+msgid "Drop Above"
+msgstr "Pudota yläpuolelle"
+
+msgid "Drop Below"
+msgstr "Pudota alapuolelle"
+
+msgid "New Split Pane"
+msgstr "Uusi jaettu ruutu"
+
+msgid "Split Tabs"
+msgstr "Jaa välilehdet"
+
+msgid "panes"
+msgstr "ruutua"
+
+msgid "Split Panes"
+msgstr "Jaetut ruudut"
+
+msgid "Split Vertically"
+msgstr "Jaa pystysuunnassa"
+
+msgid "Split Horizontally"
+msgstr "Jaa vaakasuunnassa"
+
+msgid "Close Active Pane / Tab"
+msgstr "Sulje aktiivinen ruutu / välilehti"
+
+msgid "Focus Pane Up"
+msgstr "Kohdista ylempään ruutuun"
+
+msgid "Focus Pane Down"
+msgstr "Kohdista alempaan ruutuun"
+
+msgid "Focus Pane Left"
+msgstr "Kohdista vasempaan ruutuun"
+
+msgid "Focus Pane Right"
+msgstr "Kohdista oikeaan ruutuun"
+
+msgid "Next Pane"
+msgstr "Seuraava ruutu"
+
+msgid "Previous Pane"
+msgstr "Edellinen ruutu"
+
+msgid "Disable Ligatures"
+msgstr "Poista ligatuurit käytöstä"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Poista ohjelmointifonttien ligatuurit, kuten -> ja !=, käytöstä päätteessä"
+
+msgid "Detach Tab to Window"
+msgstr "Irrota välilehti ikkunaksi"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Kiinnitä välilehti takaisin pääikkunaan"
+
+msgid "Search Projects"
+msgstr "Etsi projekteja"
+
+msgid "New Project"
+msgstr "Uusi projekti"
+
+msgid "my-project"
+msgstr "oma-projekti"
+
+msgid "No workspace folder configured."
+msgstr "Työtilakansiota ei ole määritetty."
+
+msgid "No workspace folder"
+msgstr "Ei työtilakansiota"
+
+msgid "Workspace Folder"
+msgstr "Työtilakansio"
+
+msgid "Folder Name"
+msgstr "Kansion nimi"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "Create"
+msgstr "Luo"
+
+msgid "Hide Hidden Projects"
+msgstr "Piilota piilotetut projektit"
+
+msgid "Show Hidden Projects"
+msgstr "Näytä piilotetut projektit"
+
+msgid "Hide"
+msgstr "Piilota"
+
+msgid "Unhide"
+msgstr "Näytä"
+
+msgid "File not found yet"
+msgstr "Tiedostoa ei löytynyt vielä"
+
+msgid "Create from Template"
+msgstr "Luo mallipohjasta"
+
+msgid "Open in Editor"
+msgstr "Avaa editorissa"
+
+msgid "Reload"
+msgstr "Lataa uudelleen"
+
+msgid "Session Subtopic"
+msgstr "Istunnon ala-aihe"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "esim. Auth, API, Refaktorointi…"
+
+msgid "Save"
+msgstr "Tallenna"
+
+msgid "Window"
+msgstr "Ikkuna"
+
+msgid "Window Blur"
+msgstr "Ikkunan sumennus"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Käytä läpikuultavaa sumennustehostetta pääteikkunan takana"
+
+msgid "Background Opacity"
+msgstr "Taustan peittävyys"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Salli ohjelmien kopioida tekstiä leikepöydälle"
+
+msgid "A program copied text to the clipboard"
+msgstr "Ohjelma kopioi tekstiä leikepöydälle"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Tämä kohde saattaa suorittaa ohjelmia tietokoneellasi. Avataanko se silti?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Tämä linkki johtaa eri osoitteeseen kuin se näyttää. Avataanko se silti?"
+
+msgid "Header Opacity"
+msgstr "Otsikkopalkin peittävyys"

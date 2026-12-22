@@ -518,3 +518,342 @@ msgstr "סגנון כהה"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "לסגור חלון?"
+
+msgid "AI & Agents"
+msgstr "בינה מלאכותית וסוכנים"
+
+msgid "Enable AI Integration"
+msgstr "הפעלת שילוב בינה מלאכותית"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "חשיפת סביבת ה־hook של הלשונית ותכונות מצב הסוכן"
+
+msgid "Default Agent"
+msgstr "סוכן ברירת מחדל"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "סוכן שורת הפקודה המשמש בעת הפעלת פעולות AI"
+
+msgid "Activity & Titles"
+msgstr "פעילות וכותרות"
+
+msgid "Show Agent Activity"
+msgstr "הצגת פעילות סוכן"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "הצגת מחווני עבודה, המתנה וסיום בלשוניות"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "אימוץ כותרות לשונית מהסוכן"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "שימוש בכותרות משימה תמציתיות שמדווחים סוכנים פעילים"
+
+msgid "Skills"
+msgstr "מיומנויות"
+
+msgid "Skill Launch Mode"
+msgstr "מצב הפעלת מיומנויות"
+
+msgid "Stage Draft"
+msgstr "הכנת טיוטה"
+
+msgid "Run Immediately"
+msgstr "הרצה מיידית"
+
+msgid "Agent Hooks"
+msgstr "Hooks של סוכן"
+
+msgid "Install"
+msgstr "התקנה"
+
+msgid "Update"
+msgstr "עדכון"
+
+msgid "Installed"
+msgstr "מותקן"
+
+msgid "Update Available"
+msgstr "עדכון זמין"
+
+msgid "Not Installed"
+msgstr "לא מותקן"
+
+msgid "Invalid Config"
+msgstr "תצורה לא תקינה"
+
+msgid "Working"
+msgstr "עובד"
+
+msgid "Waiting"
+msgstr "ממתין"
+
+msgid "Done"
+msgstr "הושלם"
+
+msgid "Error"
+msgstr "שגיאה"
+
+msgid "Skill Launcher"
+msgstr "מפעיל מיומנויות"
+
+msgid "Filter skills…"
+msgstr "סינון מיומנויות…"
+
+msgid "Scanning skills…"
+msgstr "סורק מיומנויות…"
+
+msgid "No matching skills found"
+msgstr "לא נמצאו מיומנויות תואמות"
+
+msgid "Project"
+msgstr "פרויקט"
+
+msgid "Shared"
+msgstr "משותף"
+
+msgid "Global"
+msgstr "גלובלי"
+
+msgid "Stage"
+msgstr "טיוטה"
+
+msgid "Run"
+msgstr "הרצה"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: הכנת טיוטה · Shift+Enter: הרצה מיידית · Tab: החלפת סוכן · Esc: סגירה"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: הרצה מיידית · Shift+Enter: הכנת טיוטה · Tab: החלפת סוכן · Esc: סגירה"
+
+msgid "Sessions"
+msgstr "הפעלות"
+
+msgid "Save AI Session History"
+msgstr "שמירת היסטוריית הפעלות AI"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "זכירת הפעלות סוכנים להמשך או פיצול מאוחר יותר בסקירה"
+
+msgid "Saved Sessions"
+msgstr "הפעלות שמורות"
+
+msgid "Recent AI Sessions"
+msgstr "הפעלות AI אחרונות"
+
+msgid "Clear"
+msgstr "ניקוי"
+
+msgid "Resume"
+msgstr "המשך"
+
+msgid "Fork"
+msgstr "פיצול"
+
+msgid "Fork AI Session"
+msgstr "פיצול הפעלת AI"
+
+msgid "Just now"
+msgstr "ממש עכשיו"
+
+msgid "Projects Sidebar"
+msgstr "סרגל צד לפרויקטים"
+
+msgid "Enable Projects Sidebar"
+msgstr "הפעלת סרגל הצד לפרויקטים"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "הצגת סרגל צד מתקפל המקבץ לשוניות והפעלות AI לפי פרויקט"
+
+msgid "Open Sidebar on Startup"
+msgstr "פתיחת סרגל הצד בהפעלה"
+
+msgid "Only Show AI Context Folders"
+msgstr "הצגת תיקיות הקשר AI בלבד"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "סינון תיקיות ל־‎*-Hub או לספריות עם AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "תיקיות סביבת עבודה"
+
+msgid "Parent directories scanned for projects"
+msgstr "ספריות אב הנסרקות לאיתור פרויקטים"
+
+msgid "Folder not found"
+msgstr "התיקייה לא נמצאה"
+
+msgid "Add"
+msgstr "הוספה"
+
+msgid "Filter projects…"
+msgstr "סינון פרויקטים…"
+
+msgid "All Tabs"
+msgstr "כל הלשוניות"
+
+msgid "Other Tabs"
+msgstr "לשוניות אחרות"
+
+msgid "No projects found"
+msgstr "לא נמצאו פרויקטים"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "הגדרת תיקיות סביבת עבודה בהעדפות"
+
+msgid "Launch Default Agent"
+msgstr "הפעלת סוכן ברירת המחדל"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "העתקת טקסט ללוח בעת בחירה"
+
+msgid "Drop Left"
+msgstr "שחרור משמאל"
+
+msgid "Drop Right"
+msgstr "שחרור מימין"
+
+msgid "Drop Above"
+msgstr "שחרור מעל"
+
+msgid "Drop Below"
+msgstr "שחרור מתחת"
+
+msgid "New Split Pane"
+msgstr "חלונית מפוצלת חדשה"
+
+msgid "Split Tabs"
+msgstr "פיצול לשוניות"
+
+msgid "panes"
+msgstr "חלוניות"
+
+msgid "Split Panes"
+msgstr "חלוניות מפוצלות"
+
+msgid "Split Vertically"
+msgstr "פיצול אנכי"
+
+msgid "Split Horizontally"
+msgstr "פיצול אופקי"
+
+msgid "Close Active Pane / Tab"
+msgstr "סגירת חלונית / לשונית פעילה"
+
+msgid "Focus Pane Up"
+msgstr "מיקוד בחלונית העליונה"
+
+msgid "Focus Pane Down"
+msgstr "מיקוד בחלונית התחתונה"
+
+msgid "Focus Pane Left"
+msgstr "מיקוד בחלונית השמאלית"
+
+msgid "Focus Pane Right"
+msgstr "מיקוד בחלונית הימנית"
+
+msgid "Next Pane"
+msgstr "החלונית הבאה"
+
+msgid "Previous Pane"
+msgstr "החלונית הקודמת"
+
+msgid "Disable Ligatures"
+msgstr "השבתת ליגטורות"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "כיבוי ליגטורות גופני תכנות כגון -> ו־!= במסוף"
+
+msgid "Detach Tab to Window"
+msgstr "ניתוק לשונית לחלון"
+
+msgid "Reattach Tab to Main Window"
+msgstr "חיבור הלשונית מחדש לחלון הראשי"
+
+msgid "Search Projects"
+msgstr "חיפוש פרויקטים"
+
+msgid "New Project"
+msgstr "פרויקט חדש"
+
+msgid "my-project"
+msgstr "ha-proyekt-sheli"
+
+msgid "No workspace folder configured."
+msgstr "לא הוגדרה תיקיית סביבת עבודה."
+
+msgid "No workspace folder"
+msgstr "אין תיקיית סביבת עבודה"
+
+msgid "Workspace Folder"
+msgstr "תיקיית סביבת עבודה"
+
+msgid "Folder Name"
+msgstr "שם תיקייה"
+
+msgid "Cancel"
+msgstr "ביטול"
+
+msgid "Create"
+msgstr "יצירה"
+
+msgid "Hide Hidden Projects"
+msgstr "הסתרת פרויקטים מוסתרים"
+
+msgid "Show Hidden Projects"
+msgstr "הצגת פרויקטים מוסתרים"
+
+msgid "Hide"
+msgstr "הסתרה"
+
+msgid "Unhide"
+msgstr "ביטול הסתרה"
+
+msgid "File not found yet"
+msgstr "הקובץ טרם נמצא"
+
+msgid "Create from Template"
+msgstr "יצירה מתבנית"
+
+msgid "Open in Editor"
+msgstr "פתיחה בעורך"
+
+msgid "Reload"
+msgstr "טעינה מחדש"
+
+msgid "Session Subtopic"
+msgstr "תת־נושא של ההפעלה"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "למשל: Auth, API, ארגון מחדש…"
+
+msgid "Save"
+msgstr "שמירה"
+
+msgid "Window"
+msgstr "חלון"
+
+msgid "Window Blur"
+msgstr "טשטוש חלון"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "החלת אפקט טשטוש שקוף למחצה מאחורי חלון המסוף"
+
+msgid "Background Opacity"
+msgstr "אטימות רקע"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "מתן אפשרות לתוכניות להעתיק טקסט ללוח"
+
+msgid "A program copied text to the clipboard"
+msgstr "תוכנית העתיקה טקסט ללוח"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "פריט זה עלול להריץ תוכניות במחשב שלך. לפתוח אותו בכל זאת?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "קישור זה מוביל לכתובת שונה מזו המוצגת. לפתוח אותו בכל זאת?"
+
+msgid "Header Opacity"
+msgstr "אטימות כותרת"

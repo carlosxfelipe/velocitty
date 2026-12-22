@@ -517,3 +517,342 @@ msgstr ""
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr ""
+
+msgid "AI & Agents"
+msgstr "AI i agenti"
+
+msgid "Enable AI Integration"
+msgstr "Omogući AI integraciju"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Izloži okruženje hookova kartice i značajke statusa agenta"
+
+msgid "Default Agent"
+msgstr "Zadani agent"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI agent koji se koristi pri pokretanju AI radnji"
+
+msgid "Activity & Titles"
+msgstr "Aktivnost i naslovi"
+
+msgid "Show Agent Activity"
+msgstr "Prikaži aktivnost agenta"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Prikaži pokazatelje rada, čekanja i završetka na karticama"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Preuzmi naslove kartica agenta"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Koristi sažete naslove zadataka koje prijavljuju pokrenuti agenti"
+
+msgid "Skills"
+msgstr "Vještine"
+
+msgid "Skill Launch Mode"
+msgstr "Način pokretanja vještina"
+
+msgid "Stage Draft"
+msgstr "Pripremi skicu"
+
+msgid "Run Immediately"
+msgstr "Pokreni odmah"
+
+msgid "Agent Hooks"
+msgstr "Hookovi agenta"
+
+msgid "Install"
+msgstr "Instaliraj"
+
+msgid "Update"
+msgstr "Ažuriraj"
+
+msgid "Installed"
+msgstr "Instalirano"
+
+msgid "Update Available"
+msgstr "Dostupno ažuriranje"
+
+msgid "Not Installed"
+msgstr "Nije instalirano"
+
+msgid "Invalid Config"
+msgstr "Neispravna konfiguracija"
+
+msgid "Working"
+msgstr "Radi"
+
+msgid "Waiting"
+msgstr "Čeka"
+
+msgid "Done"
+msgstr "Gotovo"
+
+msgid "Error"
+msgstr "Greška"
+
+msgid "Skill Launcher"
+msgstr "Pokretač vještina"
+
+msgid "Filter skills…"
+msgstr "Filtriraj vještine…"
+
+msgid "Scanning skills…"
+msgstr "Pretraživanje vještina…"
+
+msgid "No matching skills found"
+msgstr "Nisu pronađene odgovarajuće vještine"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Shared"
+msgstr "Dijeljeno"
+
+msgid "Global"
+msgstr "Globalno"
+
+msgid "Stage"
+msgstr "Pripremi"
+
+msgid "Run"
+msgstr "Pokreni"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: pripremi skicu · Shift+Enter: pokreni odmah · Tab: promijeni agenta · Esc: zatvori"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: pokreni odmah · Shift+Enter: pripremi skicu · Tab: promijeni agenta · Esc: zatvori"
+
+msgid "Sessions"
+msgstr "Sesije"
+
+msgid "Save AI Session History"
+msgstr "Spremi povijest AI sesija"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Zapamti sesije agenata za kasnije nastavljanje ili grananje u Pregledu"
+
+msgid "Saved Sessions"
+msgstr "Spremljene sesije"
+
+msgid "Recent AI Sessions"
+msgstr "Nedavne AI sesije"
+
+msgid "Clear"
+msgstr "Očisti"
+
+msgid "Resume"
+msgstr "Nastavi"
+
+msgid "Fork"
+msgstr "Granaj"
+
+msgid "Fork AI Session"
+msgstr "Granaj AI sesiju"
+
+msgid "Just now"
+msgstr "Upravo sada"
+
+msgid "Projects Sidebar"
+msgstr "Bočna traka projekata"
+
+msgid "Enable Projects Sidebar"
+msgstr "Omogući bočnu traku projekata"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Prikaži sklopivu bočnu traku koja grupira kartice i AI sesije po projektu"
+
+msgid "Open Sidebar on Startup"
+msgstr "Otvori bočnu traku pri pokretanju"
+
+msgid "Only Show AI Context Folders"
+msgstr "Prikaži samo mape AI konteksta"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtriraj mape na *-Hub ili direktorije s AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Mape radnog prostora"
+
+msgid "Parent directories scanned for projects"
+msgstr "Nadređeni direktoriji koji se pretražuju za projekte"
+
+msgid "Folder not found"
+msgstr "Mapa nije pronađena"
+
+msgid "Add"
+msgstr "Dodaj"
+
+msgid "Filter projects…"
+msgstr "Filtriraj projekte…"
+
+msgid "All Tabs"
+msgstr "Sve kartice"
+
+msgid "Other Tabs"
+msgstr "Ostale kartice"
+
+msgid "No projects found"
+msgstr "Nisu pronađeni projekti"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Konfigurirajte mape radnog prostora u Postavkama"
+
+msgid "Launch Default Agent"
+msgstr "Pokreni zadanog agenta"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Kopiraj tekst u međuspremnik pri odabiru"
+
+msgid "Drop Left"
+msgstr "Ispusti lijevo"
+
+msgid "Drop Right"
+msgstr "Ispusti desno"
+
+msgid "Drop Above"
+msgstr "Ispusti iznad"
+
+msgid "Drop Below"
+msgstr "Ispusti ispod"
+
+msgid "New Split Pane"
+msgstr "Novo podijeljeno okno"
+
+msgid "Split Tabs"
+msgstr "Podijeli kartice"
+
+msgid "panes"
+msgstr "okna"
+
+msgid "Split Panes"
+msgstr "Podijeljena okna"
+
+msgid "Split Vertically"
+msgstr "Podijeli okomito"
+
+msgid "Split Horizontally"
+msgstr "Podijeli vodoravno"
+
+msgid "Close Active Pane / Tab"
+msgstr "Zatvori aktivno okno / karticu"
+
+msgid "Focus Pane Up"
+msgstr "Fokusiraj okno gore"
+
+msgid "Focus Pane Down"
+msgstr "Fokusiraj okno dolje"
+
+msgid "Focus Pane Left"
+msgstr "Fokusiraj okno lijevo"
+
+msgid "Focus Pane Right"
+msgstr "Fokusiraj okno desno"
+
+msgid "Next Pane"
+msgstr "Sljedeće okno"
+
+msgid "Previous Pane"
+msgstr "Prethodno okno"
+
+msgid "Disable Ligatures"
+msgstr "Onemogući ligature"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Isključi programske ligature fonta poput -> i != u terminalu"
+
+msgid "Detach Tab to Window"
+msgstr "Odvoji karticu u prozor"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Ponovno pripoji karticu glavnom prozoru"
+
+msgid "Search Projects"
+msgstr "Pretraži projekte"
+
+msgid "New Project"
+msgstr "Novi projekt"
+
+msgid "my-project"
+msgstr "moj-projekt"
+
+msgid "No workspace folder configured."
+msgstr "Nije konfigurirana nijedna mapa radnog prostora."
+
+msgid "No workspace folder"
+msgstr "Nema mape radnog prostora"
+
+msgid "Workspace Folder"
+msgstr "Mapa radnog prostora"
+
+msgid "Folder Name"
+msgstr "Naziv mape"
+
+msgid "Cancel"
+msgstr "Odustani"
+
+msgid "Create"
+msgstr "Stvori"
+
+msgid "Hide Hidden Projects"
+msgstr "Sakrij skrivene projekte"
+
+msgid "Show Hidden Projects"
+msgstr "Prikaži skrivene projekte"
+
+msgid "Hide"
+msgstr "Sakrij"
+
+msgid "Unhide"
+msgstr "Prikaži"
+
+msgid "File not found yet"
+msgstr "Datoteka još nije pronađena"
+
+msgid "Create from Template"
+msgstr "Stvori iz predloška"
+
+msgid "Open in Editor"
+msgstr "Otvori u uređivaču"
+
+msgid "Reload"
+msgstr "Ponovno učitaj"
+
+msgid "Session Subtopic"
+msgstr "Podtema sesije"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "npr. Auth, API, Refaktoriranje…"
+
+msgid "Save"
+msgstr "Spremi"
+
+msgid "Window"
+msgstr "Prozor"
+
+msgid "Window Blur"
+msgstr "Zamućenje prozora"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Primijeni prozirni efekt zamućenja iza prozora terminala"
+
+msgid "Background Opacity"
+msgstr "Neprozirnost pozadine"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Dopusti programima kopiranje teksta u međuspremnik"
+
+msgid "A program copied text to the clipboard"
+msgstr "Program je kopirao tekst u međuspremnik"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Ova stavka može pokrenuti programe na vašem računalu. Svejedno otvoriti?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Ova poveznica vodi na drugu adresu od prikazane. Svejedno otvoriti?"
+
+msgid "Header Opacity"
+msgstr "Neprozirnost zaglavlja"

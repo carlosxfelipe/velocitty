@@ -517,3 +517,342 @@ msgstr "Tmavý styl"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Zavřít okno?"
+
+msgid "AI & Agents"
+msgstr "AI a agenti"
+
+msgid "Enable AI Integration"
+msgstr "Povolit integraci AI"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Zpřístupnit prostředí hooků karty a funkce stavu agenta"
+
+msgid "Default Agent"
+msgstr "Výchozí agent"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI agent používaný při spouštění akcí AI"
+
+msgid "Activity & Titles"
+msgstr "Aktivita a názvy"
+
+msgid "Show Agent Activity"
+msgstr "Zobrazit aktivitu agenta"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Zobrazovat na kartách indikátory práce, čekání a dokončení"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Převzít názvy karet agenta"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Používat stručné názvy úloh hlášené běžícími agenty"
+
+msgid "Skills"
+msgstr "Dovednosti"
+
+msgid "Skill Launch Mode"
+msgstr "Režim spouštění dovedností"
+
+msgid "Stage Draft"
+msgstr "Připravit koncept"
+
+msgid "Run Immediately"
+msgstr "Spustit ihned"
+
+msgid "Agent Hooks"
+msgstr "Hooky agenta"
+
+msgid "Install"
+msgstr "Nainstalovat"
+
+msgid "Update"
+msgstr "Aktualizovat"
+
+msgid "Installed"
+msgstr "Nainstalováno"
+
+msgid "Update Available"
+msgstr "Dostupná aktualizace"
+
+msgid "Not Installed"
+msgstr "Nenainstalováno"
+
+msgid "Invalid Config"
+msgstr "Neplatná konfigurace"
+
+msgid "Working"
+msgstr "Pracuje"
+
+msgid "Waiting"
+msgstr "Čeká"
+
+msgid "Done"
+msgstr "Hotovo"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "Skill Launcher"
+msgstr "Spouštěč dovedností"
+
+msgid "Filter skills…"
+msgstr "Filtrovat dovednosti…"
+
+msgid "Scanning skills…"
+msgstr "Vyhledávání dovedností…"
+
+msgid "No matching skills found"
+msgstr "Nebyly nalezeny žádné odpovídající dovednosti"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Shared"
+msgstr "Sdílené"
+
+msgid "Global"
+msgstr "Globální"
+
+msgid "Stage"
+msgstr "Připravit"
+
+msgid "Run"
+msgstr "Spustit"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: připravit koncept · Shift+Enter: spustit ihned · Tab: přepnout agenta · Esc: zavřít"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: spustit ihned · Shift+Enter: připravit koncept · Tab: přepnout agenta · Esc: zavřít"
+
+msgid "Sessions"
+msgstr "Relace"
+
+msgid "Save AI Session History"
+msgstr "Ukládat historii relací AI"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Pamatovat si relace agentů pro pozdější obnovení nebo rozvětvení v Přehledu"
+
+msgid "Saved Sessions"
+msgstr "Uložené relace"
+
+msgid "Recent AI Sessions"
+msgstr "Nedávné relace AI"
+
+msgid "Clear"
+msgstr "Vymazat"
+
+msgid "Resume"
+msgstr "Obnovit"
+
+msgid "Fork"
+msgstr "Rozvětvit"
+
+msgid "Fork AI Session"
+msgstr "Rozvětvit relaci AI"
+
+msgid "Just now"
+msgstr "Právě teď"
+
+msgid "Projects Sidebar"
+msgstr "Postranní panel projektů"
+
+msgid "Enable Projects Sidebar"
+msgstr "Povolit postranní panel projektů"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Zobrazit sbalitelný postranní panel seskupující karty a relace AI podle projektu"
+
+msgid "Open Sidebar on Startup"
+msgstr "Otevřít postranní panel při spuštění"
+
+msgid "Only Show AI Context Folders"
+msgstr "Zobrazovat pouze složky s kontextem AI"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtrovat složky na *-Hub nebo adresáře s AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Složky pracovního prostoru"
+
+msgid "Parent directories scanned for projects"
+msgstr "Nadřazené adresáře prohledávané pro projekty"
+
+msgid "Folder not found"
+msgstr "Složka nenalezena"
+
+msgid "Add"
+msgstr "Přidat"
+
+msgid "Filter projects…"
+msgstr "Filtrovat projekty…"
+
+msgid "All Tabs"
+msgstr "Všechny karty"
+
+msgid "Other Tabs"
+msgstr "Ostatní karty"
+
+msgid "No projects found"
+msgstr "Nebyly nalezeny žádné projekty"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Nastavte složky pracovního prostoru v Předvolbách"
+
+msgid "Launch Default Agent"
+msgstr "Spustit výchozího agenta"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Kopírovat text do schránky při výběru"
+
+msgid "Drop Left"
+msgstr "Upustit vlevo"
+
+msgid "Drop Right"
+msgstr "Upustit vpravo"
+
+msgid "Drop Above"
+msgstr "Upustit nahoru"
+
+msgid "Drop Below"
+msgstr "Upustit dolů"
+
+msgid "New Split Pane"
+msgstr "Nový rozdělený panel"
+
+msgid "Split Tabs"
+msgstr "Rozdělit karty"
+
+msgid "panes"
+msgstr "panely"
+
+msgid "Split Panes"
+msgstr "Rozdělené panely"
+
+msgid "Split Vertically"
+msgstr "Rozdělit svisle"
+
+msgid "Split Horizontally"
+msgstr "Rozdělit vodorovně"
+
+msgid "Close Active Pane / Tab"
+msgstr "Zavřít aktivní panel / kartu"
+
+msgid "Focus Pane Up"
+msgstr "Zaměřit panel nahoře"
+
+msgid "Focus Pane Down"
+msgstr "Zaměřit panel dole"
+
+msgid "Focus Pane Left"
+msgstr "Zaměřit panel vlevo"
+
+msgid "Focus Pane Right"
+msgstr "Zaměřit panel vpravo"
+
+msgid "Next Pane"
+msgstr "Další panel"
+
+msgid "Previous Pane"
+msgstr "Předchozí panel"
+
+msgid "Disable Ligatures"
+msgstr "Zakázat ligatury"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Vypnout programátorské ligatury písem, jako jsou -> a !=, v terminálu"
+
+msgid "Detach Tab to Window"
+msgstr "Oddělit kartu do okna"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Připojit kartu zpět k hlavnímu oknu"
+
+msgid "Search Projects"
+msgstr "Hledat projekty"
+
+msgid "New Project"
+msgstr "Nový projekt"
+
+msgid "my-project"
+msgstr "muj-projekt"
+
+msgid "No workspace folder configured."
+msgstr "Není nastavena žádná složka pracovního prostoru."
+
+msgid "No workspace folder"
+msgstr "Žádná složka pracovního prostoru"
+
+msgid "Workspace Folder"
+msgstr "Složka pracovního prostoru"
+
+msgid "Folder Name"
+msgstr "Název složky"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Create"
+msgstr "Vytvořit"
+
+msgid "Hide Hidden Projects"
+msgstr "Skrýt skryté projekty"
+
+msgid "Show Hidden Projects"
+msgstr "Zobrazit skryté projekty"
+
+msgid "Hide"
+msgstr "Skrýt"
+
+msgid "Unhide"
+msgstr "Zobrazit"
+
+msgid "File not found yet"
+msgstr "Soubor zatím nenalezen"
+
+msgid "Create from Template"
+msgstr "Vytvořit ze šablony"
+
+msgid "Open in Editor"
+msgstr "Otevřít v editoru"
+
+msgid "Reload"
+msgstr "Znovu načíst"
+
+msgid "Session Subtopic"
+msgstr "Podtéma relace"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "např. Auth, API, Refaktoring…"
+
+msgid "Save"
+msgstr "Uložit"
+
+msgid "Window"
+msgstr "Okno"
+
+msgid "Window Blur"
+msgstr "Rozmazání okna"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Použít průsvitný efekt rozmazání za oknem terminálu"
+
+msgid "Background Opacity"
+msgstr "Neprůhlednost pozadí"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Povolit programům kopírovat text do schránky"
+
+msgid "A program copied text to the clipboard"
+msgstr "Program zkopíroval text do schránky"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Tato položka může na vašem počítači spouštět programy. Přesto ji otevřít?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Tento odkaz vede na jinou adresu, než jakou zobrazuje. Přesto jej otevřít?"
+
+msgid "Header Opacity"
+msgstr "Neprůhlednost záhlaví"

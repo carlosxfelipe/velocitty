@@ -522,3 +522,342 @@ msgstr "Estilo escuro"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Pechar a xanela?"
+
+msgid "AI & Agents"
+msgstr "IA e axentes"
+
+msgid "Enable AI Integration"
+msgstr "Activar a integración de IA"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Expoñer o contorno de hooks da lapela e as funcións de estado do axente"
+
+msgid "Default Agent"
+msgstr "Axente predeterminado"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Axente CLI empregado ao iniciar accións de IA"
+
+msgid "Activity & Titles"
+msgstr "Actividade e títulos"
+
+msgid "Show Agent Activity"
+msgstr "Mostrar a actividade do axente"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Mostrar indicadores de traballando, agardando e rematado nas lapelas"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Adoptar os títulos de lapela do axente"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Empregar títulos breves de tarefa indicados polos axentes en execución"
+
+msgid "Skills"
+msgstr "Habilidades"
+
+msgid "Skill Launch Mode"
+msgstr "Modo de inicio de habilidades"
+
+msgid "Stage Draft"
+msgstr "Preparar borrador"
+
+msgid "Run Immediately"
+msgstr "Executar inmediatamente"
+
+msgid "Agent Hooks"
+msgstr "Hooks do axente"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Update"
+msgstr "Actualizar"
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Update Available"
+msgstr "Actualización dispoñible"
+
+msgid "Not Installed"
+msgstr "Non instalado"
+
+msgid "Invalid Config"
+msgstr "Configuración non válida"
+
+msgid "Working"
+msgstr "Traballando"
+
+msgid "Waiting"
+msgstr "Agardando"
+
+msgid "Done"
+msgstr "Feito"
+
+msgid "Error"
+msgstr "Erro"
+
+msgid "Skill Launcher"
+msgstr "Lanzador de habilidades"
+
+msgid "Filter skills…"
+msgstr "Filtrar habilidades…"
+
+msgid "Scanning skills…"
+msgstr "Buscando habilidades…"
+
+msgid "No matching skills found"
+msgstr "Non se atoparon habilidades coincidentes"
+
+msgid "Project"
+msgstr "Proxecto"
+
+msgid "Shared"
+msgstr "Compartido"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Preparar"
+
+msgid "Run"
+msgstr "Executar"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: preparar borrador · Shift+Enter: executar inmediatamente · Tab: cambiar de axente · Esc: pechar"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: executar inmediatamente · Shift+Enter: preparar borrador · Tab: cambiar de axente · Esc: pechar"
+
+msgid "Sessions"
+msgstr "Sesións"
+
+msgid "Save AI Session History"
+msgstr "Gardar o historial de sesións de IA"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Lembrar as sesións dos axentes para retomalas ou bifurcalas máis tarde na Vista xeral"
+
+msgid "Saved Sessions"
+msgstr "Sesións gardadas"
+
+msgid "Recent AI Sessions"
+msgstr "Sesións de IA recentes"
+
+msgid "Clear"
+msgstr "Limpar"
+
+msgid "Resume"
+msgstr "Retomar"
+
+msgid "Fork"
+msgstr "Bifurcar"
+
+msgid "Fork AI Session"
+msgstr "Bifurcar sesión de IA"
+
+msgid "Just now"
+msgstr "Agora mesmo"
+
+msgid "Projects Sidebar"
+msgstr "Barra lateral de proxectos"
+
+msgid "Enable Projects Sidebar"
+msgstr "Activar a barra lateral de proxectos"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Mostrar unha barra lateral pregable que agrupa lapelas e sesións de IA por proxecto"
+
+msgid "Open Sidebar on Startup"
+msgstr "Abrir a barra lateral ao iniciar"
+
+msgid "Only Show AI Context Folders"
+msgstr "Mostrar só cartafoles de contexto de IA"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtrar cartafoles a *-Hub ou directorios con AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Cartafoles de espazo de traballo"
+
+msgid "Parent directories scanned for projects"
+msgstr "Directorios principais analizados en busca de proxectos"
+
+msgid "Folder not found"
+msgstr "Non se atopou o cartafol"
+
+msgid "Add"
+msgstr "Engadir"
+
+msgid "Filter projects…"
+msgstr "Filtrar proxectos…"
+
+msgid "All Tabs"
+msgstr "Todas as lapelas"
+
+msgid "Other Tabs"
+msgstr "Outras lapelas"
+
+msgid "No projects found"
+msgstr "Non se atoparon proxectos"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Configurar os cartafoles de espazo de traballo nas Preferencias"
+
+msgid "Launch Default Agent"
+msgstr "Iniciar o axente predeterminado"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Copiar o texto ao portapapeis ao seleccionalo"
+
+msgid "Drop Left"
+msgstr "Soltar á esquerda"
+
+msgid "Drop Right"
+msgstr "Soltar á dereita"
+
+msgid "Drop Above"
+msgstr "Soltar arriba"
+
+msgid "Drop Below"
+msgstr "Soltar abaixo"
+
+msgid "New Split Pane"
+msgstr "Novo panel dividido"
+
+msgid "Split Tabs"
+msgstr "Dividir lapelas"
+
+msgid "panes"
+msgstr "paneis"
+
+msgid "Split Panes"
+msgstr "Paneis divididos"
+
+msgid "Split Vertically"
+msgstr "Dividir verticalmente"
+
+msgid "Split Horizontally"
+msgstr "Dividir horizontalmente"
+
+msgid "Close Active Pane / Tab"
+msgstr "Pechar o panel / a lapela activa"
+
+msgid "Focus Pane Up"
+msgstr "Enfocar o panel superior"
+
+msgid "Focus Pane Down"
+msgstr "Enfocar o panel inferior"
+
+msgid "Focus Pane Left"
+msgstr "Enfocar o panel esquerdo"
+
+msgid "Focus Pane Right"
+msgstr "Enfocar o panel dereito"
+
+msgid "Next Pane"
+msgstr "Seguinte panel"
+
+msgid "Previous Pane"
+msgstr "Panel anterior"
+
+msgid "Disable Ligatures"
+msgstr "Desactivar ligaduras"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Desactivar as ligaduras de tipos de letra de programación como -> e != no terminal"
+
+msgid "Detach Tab to Window"
+msgstr "Separar lapela a unha xanela"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Volver unir a lapela á xanela principal"
+
+msgid "Search Projects"
+msgstr "Buscar proxectos"
+
+msgid "New Project"
+msgstr "Novo proxecto"
+
+msgid "my-project"
+msgstr "meu-proxecto"
+
+msgid "No workspace folder configured."
+msgstr "Non hai ningún cartafol de espazo de traballo configurado."
+
+msgid "No workspace folder"
+msgstr "Sen cartafol de espazo de traballo"
+
+msgid "Workspace Folder"
+msgstr "Cartafol de espazo de traballo"
+
+msgid "Folder Name"
+msgstr "Nome do cartafol"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Hide Hidden Projects"
+msgstr "Ocultar proxectos ocultos"
+
+msgid "Show Hidden Projects"
+msgstr "Mostrar proxectos ocultos"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Unhide"
+msgstr "Mostrar"
+
+msgid "File not found yet"
+msgstr "Aínda non se atopou o ficheiro"
+
+msgid "Create from Template"
+msgstr "Crear desde modelo"
+
+msgid "Open in Editor"
+msgstr "Abrir no editor"
+
+msgid "Reload"
+msgstr "Recargar"
+
+msgid "Session Subtopic"
+msgstr "Subtema da sesión"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "p. ex. Auth, API, Refactorización…"
+
+msgid "Save"
+msgstr "Gardar"
+
+msgid "Window"
+msgstr "Xanela"
+
+msgid "Window Blur"
+msgstr "Desenfocamento da xanela"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Aplicar un efecto de desenfocamento translúcido detrás da xanela do terminal"
+
+msgid "Background Opacity"
+msgstr "Opacidade do fondo"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Permitir que os programas copien texto ao portapapeis"
+
+msgid "A program copied text to the clipboard"
+msgstr "Un programa copiou texto ao portapapeis"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Este elemento pode executar programas no seu ordenador. Abrilo de todos os xeitos?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Esta ligazón leva a un enderezo diferente do que mostra. Abrila de todos os xeitos?"
+
+msgid "Header Opacity"
+msgstr "Opacidade da cabeceira"

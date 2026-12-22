@@ -520,3 +520,342 @@ msgstr "Estil fosc"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Voleu tancar la finestra?"
+
+msgid "AI & Agents"
+msgstr "IA i agents"
+
+msgid "Enable AI Integration"
+msgstr "Activa la integració d'IA"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Exposa l'entorn de hooks de la pestanya i les funcions d'estat de l'agent"
+
+msgid "Default Agent"
+msgstr "Agent predeterminat"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Agent CLI utilitzat en iniciar accions d'IA"
+
+msgid "Activity & Titles"
+msgstr "Activitat i títols"
+
+msgid "Show Agent Activity"
+msgstr "Mostra l'activitat de l'agent"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Mostra indicadors de treballant, esperant i fet a les pestanyes"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Adopta els títols de pestanya de l'agent"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Utilitza títols de tasques concisos comunicats pels agents en execució"
+
+msgid "Skills"
+msgstr "Habilitats"
+
+msgid "Skill Launch Mode"
+msgstr "Mode d'execució d'habilitats"
+
+msgid "Stage Draft"
+msgstr "Prepara esborrany"
+
+msgid "Run Immediately"
+msgstr "Executa immediatament"
+
+msgid "Agent Hooks"
+msgstr "Hooks d'agent"
+
+msgid "Install"
+msgstr "Instal·la"
+
+msgid "Update"
+msgstr "Actualitza"
+
+msgid "Installed"
+msgstr "Instal·lat"
+
+msgid "Update Available"
+msgstr "Actualització disponible"
+
+msgid "Not Installed"
+msgstr "No instal·lat"
+
+msgid "Invalid Config"
+msgstr "Configuració no vàlida"
+
+msgid "Working"
+msgstr "Treballant"
+
+msgid "Waiting"
+msgstr "Esperant"
+
+msgid "Done"
+msgstr "Fet"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Skill Launcher"
+msgstr "Llançador d'habilitats"
+
+msgid "Filter skills…"
+msgstr "Filtra habilitats…"
+
+msgid "Scanning skills…"
+msgstr "S'estan cercant habilitats…"
+
+msgid "No matching skills found"
+msgstr "No s'han trobat habilitats coincidents"
+
+msgid "Project"
+msgstr "Projecte"
+
+msgid "Shared"
+msgstr "Compartit"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Stage"
+msgstr "Prepara"
+
+msgid "Run"
+msgstr "Executa"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Retorn: prepara esborrany · Maj+Retorn: executa immediatament · Tab: canvia d'agent · Esc: tanca"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Retorn: executa immediatament · Maj+Retorn: prepara esborrany · Tab: canvia d'agent · Esc: tanca"
+
+msgid "Sessions"
+msgstr "Sessions"
+
+msgid "Save AI Session History"
+msgstr "Desa l'historial de sessions d'IA"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Recorda les sessions d'agents per reprendre-les o bifurcar-les més tard a la vista general"
+
+msgid "Saved Sessions"
+msgstr "Sessions desades"
+
+msgid "Recent AI Sessions"
+msgstr "Sessions d'IA recents"
+
+msgid "Clear"
+msgstr "Neteja"
+
+msgid "Resume"
+msgstr "Reprèn"
+
+msgid "Fork"
+msgstr "Bifurca"
+
+msgid "Fork AI Session"
+msgstr "Bifurca la sessió d'IA"
+
+msgid "Just now"
+msgstr "Ara mateix"
+
+msgid "Projects Sidebar"
+msgstr "Barra lateral de projectes"
+
+msgid "Enable Projects Sidebar"
+msgstr "Activa la barra lateral de projectes"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Mostra una barra lateral plegable que agrupa pestanyes i sessions d'IA per projecte"
+
+msgid "Open Sidebar on Startup"
+msgstr "Obre la barra lateral a l'inici"
+
+msgid "Only Show AI Context Folders"
+msgstr "Mostra només carpetes de context d'IA"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtra les carpetes a *-Hub o directoris amb AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Carpetes d'espai de treball"
+
+msgid "Parent directories scanned for projects"
+msgstr "Directoris pare escanejats per a projectes"
+
+msgid "Folder not found"
+msgstr "No s'ha trobat la carpeta"
+
+msgid "Add"
+msgstr "Afegeix"
+
+msgid "Filter projects…"
+msgstr "Filtra projectes…"
+
+msgid "All Tabs"
+msgstr "Totes les pestanyes"
+
+msgid "Other Tabs"
+msgstr "Altres pestanyes"
+
+msgid "No projects found"
+msgstr "No s'han trobat projectes"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Configura les carpetes d'espai de treball a les Preferències"
+
+msgid "Launch Default Agent"
+msgstr "Inicia l'agent predeterminat"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Copia el text al porta-retalls en seleccionar-lo"
+
+msgid "Drop Left"
+msgstr "Deixa anar a l'esquerra"
+
+msgid "Drop Right"
+msgstr "Deixa anar a la dreta"
+
+msgid "Drop Above"
+msgstr "Deixa anar a dalt"
+
+msgid "Drop Below"
+msgstr "Deixa anar a baix"
+
+msgid "New Split Pane"
+msgstr "Nou subfinestra dividida"
+
+msgid "Split Tabs"
+msgstr "Divideix pestanyes"
+
+msgid "panes"
+msgstr "subfinestres"
+
+msgid "Split Panes"
+msgstr "Subfinestres dividides"
+
+msgid "Split Vertically"
+msgstr "Divideix verticalment"
+
+msgid "Split Horizontally"
+msgstr "Divideix horitzontalment"
+
+msgid "Close Active Pane / Tab"
+msgstr "Tanca la subfinestra / pestanya activa"
+
+msgid "Focus Pane Up"
+msgstr "Enfoca la subfinestra superior"
+
+msgid "Focus Pane Down"
+msgstr "Enfoca la subfinestra inferior"
+
+msgid "Focus Pane Left"
+msgstr "Enfoca la subfinestra esquerra"
+
+msgid "Focus Pane Right"
+msgstr "Enfoca la subfinestra dreta"
+
+msgid "Next Pane"
+msgstr "Subfinestra següent"
+
+msgid "Previous Pane"
+msgstr "Subfinestra anterior"
+
+msgid "Disable Ligatures"
+msgstr "Desactiva les lligadures"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Desactiva les lligadures de tipus de lletra de programació com -> i != al terminal"
+
+msgid "Detach Tab to Window"
+msgstr "Desacobla la pestanya en una finestra"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Torna a acoblar la pestanya a la finestra principal"
+
+msgid "Search Projects"
+msgstr "Cerca projectes"
+
+msgid "New Project"
+msgstr "Projecte nou"
+
+msgid "my-project"
+msgstr "el-meu-projecte"
+
+msgid "No workspace folder configured."
+msgstr "No s'ha configurat cap carpeta d'espai de treball."
+
+msgid "No workspace folder"
+msgstr "Sense carpeta d'espai de treball"
+
+msgid "Workspace Folder"
+msgstr "Carpeta d'espai de treball"
+
+msgid "Folder Name"
+msgstr "Nom de la carpeta"
+
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgid "Create"
+msgstr "Crea"
+
+msgid "Hide Hidden Projects"
+msgstr "Amaga els projectes ocults"
+
+msgid "Show Hidden Projects"
+msgstr "Mostra els projectes ocults"
+
+msgid "Hide"
+msgstr "Amaga"
+
+msgid "Unhide"
+msgstr "Mostra"
+
+msgid "File not found yet"
+msgstr "Encara no s'ha trobat el fitxer"
+
+msgid "Create from Template"
+msgstr "Crea des d'una plantilla"
+
+msgid "Open in Editor"
+msgstr "Obre a l'editor"
+
+msgid "Reload"
+msgstr "Recarrega"
+
+msgid "Session Subtopic"
+msgstr "Subtema de la sessió"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "p. ex. Auth, API, Refactorització…"
+
+msgid "Save"
+msgstr "Desa"
+
+msgid "Window"
+msgstr "Finestra"
+
+msgid "Window Blur"
+msgstr "Desenfocament de la finestra"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Aplica un efecte de desenfocament translúcid darrere la finestra del terminal"
+
+msgid "Background Opacity"
+msgstr "Opacitat del fons"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Permet que els programes copiïn text al porta-retalls"
+
+msgid "A program copied text to the clipboard"
+msgstr "Un programa ha copiat text al porta-retalls"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Aquest element pot executar programes al vostre ordinador. Voleu obrir-lo igualment?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Aquest enllaç porta a una adreça diferent de la que mostra. Voleu obrir-lo igualment?"
+
+msgid "Header Opacity"
+msgstr "Opacitat de la capçalera"
