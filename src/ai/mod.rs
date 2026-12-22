@@ -85,6 +85,11 @@ impl AgentProfile {
     pub fn draws_inline(self) -> bool {
         matches!(self, Self::Kli)
     }
+
+    /// Whether the TUI keeps redrawing now and then while it waits for a prompt.
+    pub fn animates_idle(self) -> bool {
+        matches!(self, Self::Kli)
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
