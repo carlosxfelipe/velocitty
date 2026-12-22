@@ -333,6 +333,15 @@ mod tests {
             "sl_SI.UTF-8",
             "el_GR.UTF-8",
             "he_IL.UTF-8",
+            "bg_BG.UTF-8",
+            "sr_RS.UTF-8",
+            "af_ZA.UTF-8",
+            "lt_LT.UTF-8",
+            "lv_LV.UTF-8",
+            "is_IS.UTF-8",
+            "nn_NO.UTF-8",
+            "eu_ES.UTF-8",
+            "cy_GB.UTF-8",
         ] {
             let content = find_po_for_locale(locale).expect("locale po should exist");
             let parsed = parse_po(content);

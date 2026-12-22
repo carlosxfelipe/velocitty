@@ -520,3 +520,342 @@ msgstr "Dökkur stíll"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Loka glugga?"
+
+msgid "AI & Agents"
+msgstr "Gervigreind og þjónar"
+
+msgid "Enable AI Integration"
+msgstr "Virkja gervigreindarsamþættingu"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Veita aðgang að hook-umhverfi flipa og stöðueiginleikum þjóns"
+
+msgid "Default Agent"
+msgstr "Sjálfgefinn þjónn"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI-þjónn sem notaður er við ræsingu gervigreindaraðgerða"
+
+msgid "Activity & Titles"
+msgstr "Virkni og titlar"
+
+msgid "Show Agent Activity"
+msgstr "Sýna virkni þjóns"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Sýna vinnu-, bið- og lokavísa á flipum"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Nota flipatitla frá þjóni"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Nota hnitmiðaða verkefnatitla sem keyrandi þjónar tilkynna"
+
+msgid "Skills"
+msgstr "Færni"
+
+msgid "Skill Launch Mode"
+msgstr "Ræsingarhamur færni"
+
+msgid "Stage Draft"
+msgstr "Undirbúa drög"
+
+msgid "Run Immediately"
+msgstr "Keyra strax"
+
+msgid "Agent Hooks"
+msgstr "Hooks þjóns"
+
+msgid "Install"
+msgstr "Setja upp"
+
+msgid "Update"
+msgstr "Uppfæra"
+
+msgid "Installed"
+msgstr "Uppsett"
+
+msgid "Update Available"
+msgstr "Uppfærsla í boði"
+
+msgid "Not Installed"
+msgstr "Ekki uppsett"
+
+msgid "Invalid Config"
+msgstr "Ógild stilling"
+
+msgid "Working"
+msgstr "Í vinnslu"
+
+msgid "Waiting"
+msgstr "Bíður"
+
+msgid "Done"
+msgstr "Lokið"
+
+msgid "Error"
+msgstr "Villa"
+
+msgid "Skill Launcher"
+msgstr "Færniræsir"
+
+msgid "Filter skills…"
+msgstr "Sía færni…"
+
+msgid "Scanning skills…"
+msgstr "Skanna færni…"
+
+msgid "No matching skills found"
+msgstr "Engin samsvarandi færni fannst"
+
+msgid "Project"
+msgstr "Verkefni"
+
+msgid "Shared"
+msgstr "Deilt"
+
+msgid "Global"
+msgstr "Almennt"
+
+msgid "Stage"
+msgstr "Undirbúa"
+
+msgid "Run"
+msgstr "Keyra"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: undirbúa drög · Shift+Enter: keyra strax · Tab: skipta um þjón · Esc: loka"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: keyra strax · Shift+Enter: undirbúa drög · Tab: skipta um þjón · Esc: loka"
+
+msgid "Sessions"
+msgstr "Setur"
+
+msgid "Save AI Session History"
+msgstr "Vista sögu gervigreindarseta"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Muna þjónasetur til að halda áfram eða greina síðar í Yfirliti"
+
+msgid "Saved Sessions"
+msgstr "Vistaðar setur"
+
+msgid "Recent AI Sessions"
+msgstr "Nýlegar gervigreindarsetur"
+
+msgid "Clear"
+msgstr "Hreinsa"
+
+msgid "Resume"
+msgstr "Halda áfram"
+
+msgid "Fork"
+msgstr "Greina"
+
+msgid "Fork AI Session"
+msgstr "Greina gervigreindarsetu"
+
+msgid "Just now"
+msgstr "Rétt í þessu"
+
+msgid "Projects Sidebar"
+msgstr "Hliðarstika verkefna"
+
+msgid "Enable Projects Sidebar"
+msgstr "Virkja hliðarstiku verkefna"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Sýna samanfellanlega hliðarstiku sem flokkar flipa og gervigreindarsetur eftir verkefnum"
+
+msgid "Open Sidebar on Startup"
+msgstr "Opna hliðarstiku við ræsingu"
+
+msgid "Only Show AI Context Folders"
+msgstr "Sýna aðeins gervigreindarsamhengismöppur"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Sía möppur í *-Hub eða möppur með AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Vinnusvæðismöppur"
+
+msgid "Parent directories scanned for projects"
+msgstr "Yfirmöppur sem skannaðar eru fyrir verkefni"
+
+msgid "Folder not found"
+msgstr "Mappa fannst ekki"
+
+msgid "Add"
+msgstr "Bæta við"
+
+msgid "Filter projects…"
+msgstr "Sía verkefni…"
+
+msgid "All Tabs"
+msgstr "Allir flipar"
+
+msgid "Other Tabs"
+msgstr "Aðrir flipar"
+
+msgid "No projects found"
+msgstr "Engin verkefni fundust"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Stilla vinnusvæðismöppur í Kjörstillingum"
+
+msgid "Launch Default Agent"
+msgstr "Ræsa sjálfgefinn þjón"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Afrita texta á klippiborð þegar hann er valinn"
+
+msgid "Drop Left"
+msgstr "Sleppa til vinstri"
+
+msgid "Drop Right"
+msgstr "Sleppa til hægri"
+
+msgid "Drop Above"
+msgstr "Sleppa fyrir ofan"
+
+msgid "Drop Below"
+msgstr "Sleppa fyrir neðan"
+
+msgid "New Split Pane"
+msgstr "Nýr skiptur rúðurammi"
+
+msgid "Split Tabs"
+msgstr "Skipta flipum"
+
+msgid "panes"
+msgstr "rúður"
+
+msgid "Split Panes"
+msgstr "Skiptar rúður"
+
+msgid "Split Vertically"
+msgstr "Skipta lóðrétt"
+
+msgid "Split Horizontally"
+msgstr "Skipta lárétt"
+
+msgid "Close Active Pane / Tab"
+msgstr "Loka virkri rúðu / flipa"
+
+msgid "Focus Pane Up"
+msgstr "Færa fókus á rúðu fyrir ofan"
+
+msgid "Focus Pane Down"
+msgstr "Færa fókus á rúðu fyrir neðan"
+
+msgid "Focus Pane Left"
+msgstr "Færa fókus á rúðu til vinstri"
+
+msgid "Focus Pane Right"
+msgstr "Færa fókus á rúðu til hægri"
+
+msgid "Next Pane"
+msgstr "Næsta rúða"
+
+msgid "Previous Pane"
+msgstr "Fyrri rúða"
+
+msgid "Disable Ligatures"
+msgstr "Afvirkja lígatúrur"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Slökkva á forritunarleturlígatúrum eins og -> og != í skjáherminum"
+
+msgid "Detach Tab to Window"
+msgstr "Losa flipa í nýjan glugga"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Tengja flipa aftur við aðalglugga"
+
+msgid "Search Projects"
+msgstr "Leita í verkefnum"
+
+msgid "New Project"
+msgstr "Nýtt verkefni"
+
+msgid "my-project"
+msgstr "mitt-verkefni"
+
+msgid "No workspace folder configured."
+msgstr "Engin vinnusvæðismappa stillt."
+
+msgid "No workspace folder"
+msgstr "Engin vinnusvæðismappa"
+
+msgid "Workspace Folder"
+msgstr "Vinnusvæðismappa"
+
+msgid "Folder Name"
+msgstr "Heiti möppu"
+
+msgid "Cancel"
+msgstr "Hætta við"
+
+msgid "Create"
+msgstr "Búa til"
+
+msgid "Hide Hidden Projects"
+msgstr "Fela falin verkefni"
+
+msgid "Show Hidden Projects"
+msgstr "Sýna falin verkefni"
+
+msgid "Hide"
+msgstr "Fela"
+
+msgid "Unhide"
+msgstr "Sýna"
+
+msgid "File not found yet"
+msgstr "Skrá fannst ekki enn"
+
+msgid "Create from Template"
+msgstr "Búa til úr sniðmáti"
+
+msgid "Open in Editor"
+msgstr "Opna í ritli"
+
+msgid "Reload"
+msgstr "Endurhlaða"
+
+msgid "Session Subtopic"
+msgstr "Undirefni setu"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "t.d. Auth, API, Endurskipulagning…"
+
+msgid "Save"
+msgstr "Vista"
+
+msgid "Window"
+msgstr "Gluggi"
+
+msgid "Window Blur"
+msgstr "Móða glugga"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Beita hálfgagnsærri móðuáhrifum á bak við skjáhermigluggann"
+
+msgid "Background Opacity"
+msgstr "Ógagnsæi bakgrunns"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Leyfa forritum að afrita texta á klippiborð"
+
+msgid "A program copied text to the clipboard"
+msgstr "Forrit afritaði texta á klippiborðið"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Þetta atriði gæti keyrt forrit á tölvunni þinni. Opna það samt?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Þessi tengill vísar á annað netfang en hann sýnir. Opna hann samt?"
+
+msgid "Header Opacity"
+msgstr "Ógagnsæi hausstiku"

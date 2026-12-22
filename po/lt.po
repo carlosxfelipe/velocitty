@@ -519,3 +519,342 @@ msgstr "Tamsus stilius"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Užverti langą?"
+
+msgid "AI & Agents"
+msgstr "DI ir agentai"
+
+msgid "Enable AI Integration"
+msgstr "Įjungti DI integraciją"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Pateikti kortelės hook aplinką ir agento būsenos funkcijas"
+
+msgid "Default Agent"
+msgstr "Numatytasis agentas"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI agentas, naudojamas paleidžiant DI veiksmus"
+
+msgid "Activity & Titles"
+msgstr "Veikla ir pavadinimai"
+
+msgid "Show Agent Activity"
+msgstr "Rodyti agento veiklą"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Kortelėse rodyti darbo, laukimo ir pabaigos indikatorius"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Perimti agento kortelių pavadinimus"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Naudoti trumpus užduočių pavadinimus, kuriuos praneša veikiantys agentai"
+
+msgid "Skills"
+msgstr "Įgūdžiai"
+
+msgid "Skill Launch Mode"
+msgstr "Įgūdžių paleidimo veiksena"
+
+msgid "Stage Draft"
+msgstr "Paruošti juodraštį"
+
+msgid "Run Immediately"
+msgstr "Vykdyti iškart"
+
+msgid "Agent Hooks"
+msgstr "Agento hookai"
+
+msgid "Install"
+msgstr "Įdiegti"
+
+msgid "Update"
+msgstr "Atnaujinti"
+
+msgid "Installed"
+msgstr "Įdiegta"
+
+msgid "Update Available"
+msgstr "Yra atnaujinimas"
+
+msgid "Not Installed"
+msgstr "Neįdiegta"
+
+msgid "Invalid Config"
+msgstr "Netinkama konfigūracija"
+
+msgid "Working"
+msgstr "Dirba"
+
+msgid "Waiting"
+msgstr "Laukia"
+
+msgid "Done"
+msgstr "Atlikta"
+
+msgid "Error"
+msgstr "Klaida"
+
+msgid "Skill Launcher"
+msgstr "Įgūdžių paleidiklis"
+
+msgid "Filter skills…"
+msgstr "Filtruoti įgūdžius…"
+
+msgid "Scanning skills…"
+msgstr "Ieškoma įgūdžių…"
+
+msgid "No matching skills found"
+msgstr "Atitinkančių įgūdžių nerasta"
+
+msgid "Project"
+msgstr "Projektas"
+
+msgid "Shared"
+msgstr "Bendrinama"
+
+msgid "Global"
+msgstr "Visuotinis"
+
+msgid "Stage"
+msgstr "Paruošti"
+
+msgid "Run"
+msgstr "Vykdyti"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: paruošti juodraštį · Shift+Enter: vykdyti iškart · Tab: perjungti agentą · Esc: užverti"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: vykdyti iškart · Shift+Enter: paruošti juodraštį · Tab: perjungti agentą · Esc: užverti"
+
+msgid "Sessions"
+msgstr "Seansai"
+
+msgid "Save AI Session History"
+msgstr "Įrašyti DI seansų istoriją"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Prisiminti agentų seansus, kad vėliau būtų galima tęsti arba atšakoti Apžvalgoje"
+
+msgid "Saved Sessions"
+msgstr "Įrašyti seansai"
+
+msgid "Recent AI Sessions"
+msgstr "Naujausi DI seansai"
+
+msgid "Clear"
+msgstr "Išvalyti"
+
+msgid "Resume"
+msgstr "Tęsti"
+
+msgid "Fork"
+msgstr "Atšakoti"
+
+msgid "Fork AI Session"
+msgstr "Atšakoti DI seansą"
+
+msgid "Just now"
+msgstr "Ką tik"
+
+msgid "Projects Sidebar"
+msgstr "Projektų šoninė juosta"
+
+msgid "Enable Projects Sidebar"
+msgstr "Įjungti projektų šoninę juostą"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Rodyti sutraukiamą šoninę juostą, grupuojančią korteles ir DI seansus pagal projektą"
+
+msgid "Open Sidebar on Startup"
+msgstr "Atverti šoninę juostą paleidžiant"
+
+msgid "Only Show AI Context Folders"
+msgstr "Rodyti tik DI konteksto aplankus"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtruoti aplankus pagal *-Hub arba katalogus su AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Darbo srities aplankai"
+
+msgid "Parent directories scanned for projects"
+msgstr "Tėviniai katalogai, kuriuose ieškoma projektų"
+
+msgid "Folder not found"
+msgstr "Aplankas nerastas"
+
+msgid "Add"
+msgstr "Pridėti"
+
+msgid "Filter projects…"
+msgstr "Filtruoti projektus…"
+
+msgid "All Tabs"
+msgstr "Visos kortelės"
+
+msgid "Other Tabs"
+msgstr "Kitos kortelės"
+
+msgid "No projects found"
+msgstr "Projektų nerasta"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Sukonfigūruokite darbo srities aplankus Nuostatose"
+
+msgid "Launch Default Agent"
+msgstr "Paleisti numatytąjį agentą"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Pažymėjus nukopijuoti tekstą į iškarpinę"
+
+msgid "Drop Left"
+msgstr "Numesti kairėje"
+
+msgid "Drop Right"
+msgstr "Numesti dešinėje"
+
+msgid "Drop Above"
+msgstr "Numesti viršuje"
+
+msgid "Drop Below"
+msgstr "Numesti apačioje"
+
+msgid "New Split Pane"
+msgstr "Naujas padalintas polangis"
+
+msgid "Split Tabs"
+msgstr "Padalinti korteles"
+
+msgid "panes"
+msgstr "polangiai"
+
+msgid "Split Panes"
+msgstr "Padalinti polangiai"
+
+msgid "Split Vertically"
+msgstr "Padalinti vertikaliai"
+
+msgid "Split Horizontally"
+msgstr "Padalinti horizontaliai"
+
+msgid "Close Active Pane / Tab"
+msgstr "Užverti aktyvų polangį / kortelę"
+
+msgid "Focus Pane Up"
+msgstr "Fokusuoti viršutinį polangį"
+
+msgid "Focus Pane Down"
+msgstr "Fokusuoti apatinį polangį"
+
+msgid "Focus Pane Left"
+msgstr "Fokusuoti kairįjį polangį"
+
+msgid "Focus Pane Right"
+msgstr "Fokusuoti dešinįjį polangį"
+
+msgid "Next Pane"
+msgstr "Kitas polangis"
+
+msgid "Previous Pane"
+msgstr "Ankstesnis polangis"
+
+msgid "Disable Ligatures"
+msgstr "Išjungti ligatūras"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Terminale išjungti programavimo šriftų ligatūras, tokias kaip -> ir !="
+
+msgid "Detach Tab to Window"
+msgstr "Atkabinti kortelę į langą"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Prikabinti kortelę atgal prie pagrindinio lango"
+
+msgid "Search Projects"
+msgstr "Ieškoti projektų"
+
+msgid "New Project"
+msgstr "Naujas projektas"
+
+msgid "my-project"
+msgstr "mano-projektas"
+
+msgid "No workspace folder configured."
+msgstr "Nesukonfigūruotas joks darbo srities aplankas."
+
+msgid "No workspace folder"
+msgstr "Nėra darbo srities aplanko"
+
+msgid "Workspace Folder"
+msgstr "Darbo srities aplankas"
+
+msgid "Folder Name"
+msgstr "Aplanko pavadinimas"
+
+msgid "Cancel"
+msgstr "Atsisakyti"
+
+msgid "Create"
+msgstr "Sukurti"
+
+msgid "Hide Hidden Projects"
+msgstr "Slėpti paslėptus projektus"
+
+msgid "Show Hidden Projects"
+msgstr "Rodyti paslėptus projektus"
+
+msgid "Hide"
+msgstr "Slėpti"
+
+msgid "Unhide"
+msgstr "Rodyti"
+
+msgid "File not found yet"
+msgstr "Failas dar nerastas"
+
+msgid "Create from Template"
+msgstr "Sukurti iš šablono"
+
+msgid "Open in Editor"
+msgstr "Atverti redaktoriuje"
+
+msgid "Reload"
+msgstr "Įkelti iš naujo"
+
+msgid "Session Subtopic"
+msgstr "Seanso potemė"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "pvz., Auth, API, Refaktoringas…"
+
+msgid "Save"
+msgstr "Įrašyti"
+
+msgid "Window"
+msgstr "Langas"
+
+msgid "Window Blur"
+msgstr "Lango suliejimas"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Taikyti pusiau permatomą suliejimo efektą už terminalo lango"
+
+msgid "Background Opacity"
+msgstr "Fono nepermatomumas"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Leisti programoms kopijuoti tekstą į iškarpinę"
+
+msgid "A program copied text to the clipboard"
+msgstr "Programa nukopijavo tekstą į iškarpinę"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Šis elementas gali paleisti programas jūsų kompiuteryje. Vis tiek atverti?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Ši nuoroda veda į kitą adresą, nei rodoma. Vis tiek atverti?"
+
+msgid "Header Opacity"
+msgstr "Antraštės nepermatomumas"

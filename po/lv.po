@@ -514,3 +514,342 @@ msgstr "Tumšais stils"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Aizvērt logu?"
+
+msgid "AI & Agents"
+msgstr "MI un aģenti"
+
+msgid "Enable AI Integration"
+msgstr "Iespējot MI integrāciju"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Nodrošināt cilnes hook vidi un aģenta statusa funkcijas"
+
+msgid "Default Agent"
+msgstr "Noklusējuma aģents"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI aģents, ko izmanto, palaižot MI darbības"
+
+msgid "Activity & Titles"
+msgstr "Aktivitāte un nosaukumi"
+
+msgid "Show Agent Activity"
+msgstr "Rādīt aģenta aktivitāti"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Cilnēs rādīt darba, gaidīšanas un pabeigšanas indikatorus"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Pārņemt aģenta cilņu nosaukumus"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Izmantot īsus uzdevumu nosaukumus, ko ziņo strādājošie aģenti"
+
+msgid "Skills"
+msgstr "Prasmes"
+
+msgid "Skill Launch Mode"
+msgstr "Prasmju palaišanas režīms"
+
+msgid "Stage Draft"
+msgstr "Sagatavot melnrakstu"
+
+msgid "Run Immediately"
+msgstr "Palaist nekavējoties"
+
+msgid "Agent Hooks"
+msgstr "Aģenta hooki"
+
+msgid "Install"
+msgstr "Instalēt"
+
+msgid "Update"
+msgstr "Atjaunināt"
+
+msgid "Installed"
+msgstr "Instalēts"
+
+msgid "Update Available"
+msgstr "Pieejams atjauninājums"
+
+msgid "Not Installed"
+msgstr "Nav instalēts"
+
+msgid "Invalid Config"
+msgstr "Nederīga konfigurācija"
+
+msgid "Working"
+msgstr "Strādā"
+
+msgid "Waiting"
+msgstr "Gaida"
+
+msgid "Done"
+msgstr "Pabeigts"
+
+msgid "Error"
+msgstr "Kļūda"
+
+msgid "Skill Launcher"
+msgstr "Prasmju palaidējs"
+
+msgid "Filter skills…"
+msgstr "Filtrēt prasmes…"
+
+msgid "Scanning skills…"
+msgstr "Meklē prasmes…"
+
+msgid "No matching skills found"
+msgstr "Atbilstošas prasmes nav atrastas"
+
+msgid "Project"
+msgstr "Projekts"
+
+msgid "Shared"
+msgstr "Koplietots"
+
+msgid "Global"
+msgstr "Globāls"
+
+msgid "Stage"
+msgstr "Sagatavot"
+
+msgid "Run"
+msgstr "Palaist"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: sagatavot melnrakstu · Shift+Enter: palaist nekavējoties · Tab: pārslēgt aģentu · Esc: aizvērt"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: palaist nekavējoties · Shift+Enter: sagatavot melnrakstu · Tab: pārslēgt aģentu · Esc: aizvērt"
+
+msgid "Sessions"
+msgstr "Sesijas"
+
+msgid "Save AI Session History"
+msgstr "Saglabāt MI sesiju vēsturi"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Atcerēties aģentu sesijas, lai vēlāk tās atsāktu vai atzarotu Pārskatā"
+
+msgid "Saved Sessions"
+msgstr "Saglabātās sesijas"
+
+msgid "Recent AI Sessions"
+msgstr "Nesenās MI sesijas"
+
+msgid "Clear"
+msgstr "Notīrīt"
+
+msgid "Resume"
+msgstr "Atsākt"
+
+msgid "Fork"
+msgstr "Atzarot"
+
+msgid "Fork AI Session"
+msgstr "Atzarot MI sesiju"
+
+msgid "Just now"
+msgstr "Tikko"
+
+msgid "Projects Sidebar"
+msgstr "Projektu sānjosla"
+
+msgid "Enable Projects Sidebar"
+msgstr "Iespējot projektu sānjoslu"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Rādīt sakļaujamu sānjoslu, kas grupē cilnes un MI sesijas pēc projekta"
+
+msgid "Open Sidebar on Startup"
+msgstr "Atvērt sānjoslu startējot"
+
+msgid "Only Show AI Context Folders"
+msgstr "Rādīt tikai MI konteksta mapes"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Filtrēt mapes pēc *-Hub vai direktorijiem ar AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Darbvietas mapes"
+
+msgid "Parent directories scanned for projects"
+msgstr "Vecākdirektoriji, kas tiek skenēti projektiem"
+
+msgid "Folder not found"
+msgstr "Mape nav atrasta"
+
+msgid "Add"
+msgstr "Pievienot"
+
+msgid "Filter projects…"
+msgstr "Filtrēt projektus…"
+
+msgid "All Tabs"
+msgstr "Visas cilnes"
+
+msgid "Other Tabs"
+msgstr "Citas cilnes"
+
+msgid "No projects found"
+msgstr "Projekti nav atrasti"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Konfigurējiet darbvietas mapes Iestatījumos"
+
+msgid "Launch Default Agent"
+msgstr "Palaist noklusējuma aģentu"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Kopēt tekstu starpliktuvē, kad tas ir atlasīts"
+
+msgid "Drop Left"
+msgstr "Nomest pa kreisi"
+
+msgid "Drop Right"
+msgstr "Nomest pa labi"
+
+msgid "Drop Above"
+msgstr "Nomest virs"
+
+msgid "Drop Below"
+msgstr "Nomest zem"
+
+msgid "New Split Pane"
+msgstr "Jauna sadalītā rūts"
+
+msgid "Split Tabs"
+msgstr "Sadalīt cilnes"
+
+msgid "panes"
+msgstr "rūtis"
+
+msgid "Split Panes"
+msgstr "Sadalītās rūtis"
+
+msgid "Split Vertically"
+msgstr "Sadalīt vertikāli"
+
+msgid "Split Horizontally"
+msgstr "Sadalīt horizontāli"
+
+msgid "Close Active Pane / Tab"
+msgstr "Aizvērt aktīvo rūti / cilni"
+
+msgid "Focus Pane Up"
+msgstr "Fokusēt augšējo rūti"
+
+msgid "Focus Pane Down"
+msgstr "Fokusēt apakšējo rūti"
+
+msgid "Focus Pane Left"
+msgstr "Fokusēt kreiso rūti"
+
+msgid "Focus Pane Right"
+msgstr "Fokusēt labo rūti"
+
+msgid "Next Pane"
+msgstr "Nākamā rūts"
+
+msgid "Previous Pane"
+msgstr "Iepriekšējā rūts"
+
+msgid "Disable Ligatures"
+msgstr "Atspējot ligatūras"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Terminālī izslēgt programmēšanas fontu ligatūras, piemēram, -> un !="
+
+msgid "Detach Tab to Window"
+msgstr "Atdalīt cilni logā"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Pievienot cilni atpakaļ galvenajam logam"
+
+msgid "Search Projects"
+msgstr "Meklēt projektus"
+
+msgid "New Project"
+msgstr "Jauns projekts"
+
+msgid "my-project"
+msgstr "mans-projekts"
+
+msgid "No workspace folder configured."
+msgstr "Nav konfigurēta neviena darbvietas mape."
+
+msgid "No workspace folder"
+msgstr "Nav darbvietas mapes"
+
+msgid "Workspace Folder"
+msgstr "Darbvietas mape"
+
+msgid "Folder Name"
+msgstr "Mapes nosaukums"
+
+msgid "Cancel"
+msgstr "Atcelt"
+
+msgid "Create"
+msgstr "Izveidot"
+
+msgid "Hide Hidden Projects"
+msgstr "Slēpt slēptos projektus"
+
+msgid "Show Hidden Projects"
+msgstr "Rādīt slēptos projektus"
+
+msgid "Hide"
+msgstr "Slēpt"
+
+msgid "Unhide"
+msgstr "Rādīt"
+
+msgid "File not found yet"
+msgstr "Fails vēl nav atrasts"
+
+msgid "Create from Template"
+msgstr "Izveidot no veidnes"
+
+msgid "Open in Editor"
+msgstr "Atvērt redaktorā"
+
+msgid "Reload"
+msgstr "Pārlādēt"
+
+msgid "Session Subtopic"
+msgstr "Sesijas apakštēma"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "piem., Auth, API, Refaktorēšana…"
+
+msgid "Save"
+msgstr "Saglabāt"
+
+msgid "Window"
+msgstr "Logs"
+
+msgid "Window Blur"
+msgstr "Loga izpludināšana"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Lietot daļēji caurspīdīgu izpludināšanas efektu aiz termināļa loga"
+
+msgid "Background Opacity"
+msgstr "Fona necaurspīdīgums"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Ļaut programmām kopēt tekstu starpliktuvē"
+
+msgid "A program copied text to the clipboard"
+msgstr "Programma nokopēja tekstu starpliktuvē"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Šis vienums var palaist programmas jūsu datorā. Vai tomēr atvērt?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Šī saite ved uz citu adresi, nekā tā rāda. Vai tomēr atvērt?"
+
+msgid "Header Opacity"
+msgstr "Galvenes necaurspīdīgums"

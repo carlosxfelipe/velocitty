@@ -518,3 +518,342 @@ msgstr "Arddull Tywyll"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Cau Ffenestr"
+
+msgid "AI & Agents"
+msgstr "Deallusrwydd Artiffisial ac Asiantiaid"
+
+msgid "Enable AI Integration"
+msgstr "Galluogi Integreiddio AI"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Datgelu amgylchedd hook tab a nodweddion statws asiant"
+
+msgid "Default Agent"
+msgstr "Asiant Rhagosodedig"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "Asiant CLI a ddefnyddir wrth lansio gweithredoedd AI"
+
+msgid "Activity & Titles"
+msgstr "Gweithgaredd a Theitlau"
+
+msgid "Show Agent Activity"
+msgstr "Dangos Gweithgaredd Asiant"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Dangos dangosyddion gweithio, aros a gorffen ar dabiau"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Mabwysiadu Teitlau Tab Asiant"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Defnyddio teitlau tasg cryno a adroddir gan asiantiaid sy'n rhedeg"
+
+msgid "Skills"
+msgstr "Sgiliau"
+
+msgid "Skill Launch Mode"
+msgstr "Modd Lansio Sgiliau"
+
+msgid "Stage Draft"
+msgstr "Paratoi Drafft"
+
+msgid "Run Immediately"
+msgstr "Rhedeg ar unwaith"
+
+msgid "Agent Hooks"
+msgstr "Hooks Asiant"
+
+msgid "Install"
+msgstr "Gosod"
+
+msgid "Update"
+msgstr "Diweddaru"
+
+msgid "Installed"
+msgstr "Gosodwyd"
+
+msgid "Update Available"
+msgstr "Diweddariad ar gael"
+
+msgid "Not Installed"
+msgstr "Heb ei osod"
+
+msgid "Invalid Config"
+msgstr "Ffurfweddiad Annilys"
+
+msgid "Working"
+msgstr "Yn gweithio"
+
+msgid "Waiting"
+msgstr "Yn aros"
+
+msgid "Done"
+msgstr "Gorffennwyd"
+
+msgid "Error"
+msgstr "Gwall"
+
+msgid "Skill Launcher"
+msgstr "Lansiwr Sgiliau"
+
+msgid "Filter skills…"
+msgstr "Hidlo sgiliau…"
+
+msgid "Scanning skills…"
+msgstr "Yn sganio sgiliau…"
+
+msgid "No matching skills found"
+msgstr "Ni chanfuwyd unrhyw sgiliau cyfatebol"
+
+msgid "Project"
+msgstr "Prosiect"
+
+msgid "Shared"
+msgstr "Rhannu"
+
+msgid "Global"
+msgstr "Byd-eang"
+
+msgid "Stage"
+msgstr "Paratoi"
+
+msgid "Run"
+msgstr "Rhedeg"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: paratoi drafft · Shift+Enter: rhedeg ar unwaith · Tab: newid asiant · Esc: cau"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: rhedeg ar unwaith · Shift+Enter: paratoi drafft · Tab: newid asiant · Esc: cau"
+
+msgid "Sessions"
+msgstr "Sesiynau"
+
+msgid "Save AI Session History"
+msgstr "Cadw Hanes Sesiynau AI"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Cofio sesiynau asiant i'w hailddechrau neu eu fforcio yn nes ymlaen yn y Trosolwg"
+
+msgid "Saved Sessions"
+msgstr "Sesiynau wedi'u Cadw"
+
+msgid "Recent AI Sessions"
+msgstr "Sesiynau AI Diweddar"
+
+msgid "Clear"
+msgstr "Clirio"
+
+msgid "Resume"
+msgstr "Ailddechrau"
+
+msgid "Fork"
+msgstr "Fforcio"
+
+msgid "Fork AI Session"
+msgstr "Fforcio Sesiwn AI"
+
+msgid "Just now"
+msgstr "Yn awr"
+
+msgid "Projects Sidebar"
+msgstr "Bar Ochr Prosiectau"
+
+msgid "Enable Projects Sidebar"
+msgstr "Galluogi Bar Ochr Prosiectau"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Dangos bar ochr cwympadwy sy'n grwpio tabiau a sesiynau AI yn ôl prosiect"
+
+msgid "Open Sidebar on Startup"
+msgstr "Agor Bar Ochr wrth Gychwyn"
+
+msgid "Only Show AI Context Folders"
+msgstr "Dangos Ffolderi Cyd-destun AI yn Unig"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Hidlo ffolderi i *-Hub neu gyfeiriaduron gyda AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Ffolderi Gweithle"
+
+msgid "Parent directories scanned for projects"
+msgstr "Rhiant-gyfeiriaduron sy'n cael eu sganio am brosiectau"
+
+msgid "Folder not found"
+msgstr "Ni chanfuwyd y ffolder"
+
+msgid "Add"
+msgstr "Ychwanegu"
+
+msgid "Filter projects…"
+msgstr "Hidlo prosiectau…"
+
+msgid "All Tabs"
+msgstr "Pob Tab"
+
+msgid "Other Tabs"
+msgstr "Tabiau Eraill"
+
+msgid "No projects found"
+msgstr "Ni chanfuwyd unrhyw brosiectau"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Ffurfweddu Ffolderi Gweithle yn y Dewisiadau"
+
+msgid "Launch Default Agent"
+msgstr "Lansio Asiant Rhagosodedig"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Copïo testun i'r clipfwrdd pan gaiff ei ddewis"
+
+msgid "Drop Left"
+msgstr "Gollwng i'r Chwith"
+
+msgid "Drop Right"
+msgstr "Gollwng i'r Dde"
+
+msgid "Drop Above"
+msgstr "Gollwng Uchod"
+
+msgid "Drop Below"
+msgstr "Gollwng Isod"
+
+msgid "New Split Pane"
+msgstr "Paen Hollt Newydd"
+
+msgid "Split Tabs"
+msgstr "Hollti Tabiau"
+
+msgid "panes"
+msgstr "paenau"
+
+msgid "Split Panes"
+msgstr "Paenau Hollt"
+
+msgid "Split Vertically"
+msgstr "Hollti'n Fertigol"
+
+msgid "Split Horizontally"
+msgstr "Hollti'n Llorweddol"
+
+msgid "Close Active Pane / Tab"
+msgstr "Cau'r Paen / Tab Gweithredol"
+
+msgid "Focus Pane Up"
+msgstr "Ffocysu Paen i Fyny"
+
+msgid "Focus Pane Down"
+msgstr "Ffocysu Paen i Lawr"
+
+msgid "Focus Pane Left"
+msgstr "Ffocysu Paen i'r Chwith"
+
+msgid "Focus Pane Right"
+msgstr "Ffocysu Paen i'r Dde"
+
+msgid "Next Pane"
+msgstr "Paen Nesaf"
+
+msgid "Previous Pane"
+msgstr "Paen Blaenorol"
+
+msgid "Disable Ligatures"
+msgstr "Anablu Ligaduron"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Diffodd ligaduron ffontiau rhaglennu fel -> a != yn y derfynell"
+
+msgid "Detach Tab to Window"
+msgstr "Datgysylltu Tab i Ffenestr"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Ailgysylltu Tab i'r Brif Ffenestr"
+
+msgid "Search Projects"
+msgstr "Chwilio Prosiectau"
+
+msgid "New Project"
+msgstr "Prosiect Newydd"
+
+msgid "my-project"
+msgstr "fy-mhrosiect"
+
+msgid "No workspace folder configured."
+msgstr "Dim ffolder gweithle wedi'i ffurfweddu."
+
+msgid "No workspace folder"
+msgstr "Dim ffolder gweithle"
+
+msgid "Workspace Folder"
+msgstr "Ffolder Gweithle"
+
+msgid "Folder Name"
+msgstr "Enw'r Ffolder"
+
+msgid "Cancel"
+msgstr "Diddymu"
+
+msgid "Create"
+msgstr "Creu"
+
+msgid "Hide Hidden Projects"
+msgstr "Cuddio Prosiectau Cudd"
+
+msgid "Show Hidden Projects"
+msgstr "Dangos Prosiectau Cudd"
+
+msgid "Hide"
+msgstr "Cuddio"
+
+msgid "Unhide"
+msgstr "Dadguddio"
+
+msgid "File not found yet"
+msgstr "Ni chanfuwyd y ffeil eto"
+
+msgid "Create from Template"
+msgstr "Creu o Dempled"
+
+msgid "Open in Editor"
+msgstr "Agor mewn Golygydd"
+
+msgid "Reload"
+msgstr "Ail-lwytho"
+
+msgid "Session Subtopic"
+msgstr "Is-bwnc Sesiwn"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "e.e. Auth, API, Ailstrwythuro…"
+
+msgid "Save"
+msgstr "Cadw"
+
+msgid "Window"
+msgstr "Ffenestr"
+
+msgid "Window Blur"
+msgstr "Niwlio Ffenestr"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Cymhwyso effaith niwlio lled-dryloyw y tu ôl i ffenestr y derfynell"
+
+msgid "Background Opacity"
+msgstr "Didreiddedd Cefndir"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Gadael i raglenni gopïo testun i'r clipfwrdd"
+
+msgid "A program copied text to the clipboard"
+msgstr "Copïodd rhaglen destun i'r clipfwrdd"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Gall yr eitem hon redeg rhaglenni ar eich cyfrifiadur. Agor beth bynnag?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Mae'r ddolen hon yn arwain at gyfeiriad gwahanol i'r hyn a ddangosir. Agor beth bynnag?"
+
+msgid "Header Opacity"
+msgstr "Didreiddedd Pennyn"

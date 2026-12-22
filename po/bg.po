@@ -517,3 +517,342 @@ msgstr "Тъмна тема"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Затваряне на прозореца?"
+
+msgid "AI & Agents"
+msgstr "ИИ и агенти"
+
+msgid "Enable AI Integration"
+msgstr "Включване на ИИ интеграцията"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Предоставяне на средата за куки на разделите и функциите за състояние на агента"
+
+msgid "Default Agent"
+msgstr "Агент по подразбиране"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "CLI агент, използван при стартиране на ИИ действия"
+
+msgid "Activity & Titles"
+msgstr "Активност и заглавия"
+
+msgid "Show Agent Activity"
+msgstr "Показване на активността на агента"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Показване на индикатори за работа, изчакване и завършване върху разделите"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Използване на заглавията на разделите от агента"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Използване на кратки заглавия на задачите, докладвани от работещите агенти"
+
+msgid "Skills"
+msgstr "Умения"
+
+msgid "Skill Launch Mode"
+msgstr "Режим на стартиране на умения"
+
+msgid "Stage Draft"
+msgstr "Подготви чернова"
+
+msgid "Run Immediately"
+msgstr "Изпълни веднага"
+
+msgid "Agent Hooks"
+msgstr "Куки на агента"
+
+msgid "Install"
+msgstr "Инсталиране"
+
+msgid "Update"
+msgstr "Обновяване"
+
+msgid "Installed"
+msgstr "Инсталирано"
+
+msgid "Update Available"
+msgstr "Налично е обновление"
+
+msgid "Not Installed"
+msgstr "Не е инсталирано"
+
+msgid "Invalid Config"
+msgstr "Невалидна конфигурация"
+
+msgid "Working"
+msgstr "Работи"
+
+msgid "Waiting"
+msgstr "Изчакване"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Error"
+msgstr "Грешка"
+
+msgid "Skill Launcher"
+msgstr "Стартиране на умения"
+
+msgid "Filter skills…"
+msgstr "Филтриране на умения…"
+
+msgid "Scanning skills…"
+msgstr "Търсене на умения…"
+
+msgid "No matching skills found"
+msgstr "Няма намерени съвпадащи умения"
+
+msgid "Project"
+msgstr "Проект"
+
+msgid "Shared"
+msgstr "Споделени"
+
+msgid "Global"
+msgstr "Глобални"
+
+msgid "Stage"
+msgstr "Чернова"
+
+msgid "Run"
+msgstr "Изпълни"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: чернова · Shift+Enter: изпълни веднага · Tab: смяна на агента · Esc: затваряне"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: изпълни веднага · Shift+Enter: чернова · Tab: смяна на агента · Esc: затваряне"
+
+msgid "Sessions"
+msgstr "Сесии"
+
+msgid "Save AI Session History"
+msgstr "Запазване на историята на ИИ сесиите"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Запомняне на сесиите на агентите за по-късно възобновяване или разклоняване в Обзор"
+
+msgid "Saved Sessions"
+msgstr "Запазени сесии"
+
+msgid "Recent AI Sessions"
+msgstr "Скорошни ИИ сесии"
+
+msgid "Clear"
+msgstr "Изчистване"
+
+msgid "Resume"
+msgstr "Възобновяване"
+
+msgid "Fork"
+msgstr "Разклоняване"
+
+msgid "Fork AI Session"
+msgstr "Разклоняване на ИИ сесия"
+
+msgid "Just now"
+msgstr "Току-що"
+
+msgid "Projects Sidebar"
+msgstr "Странична лента с проекти"
+
+msgid "Enable Projects Sidebar"
+msgstr "Включване на страничната лента с проекти"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Показване на свиваема странична лента, групираща разделите и ИИ сесиите по проект"
+
+msgid "Open Sidebar on Startup"
+msgstr "Отваряне на страничната лента при стартиране"
+
+msgid "Only Show AI Context Folders"
+msgstr "Показване само на папки с ИИ контекст"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Филтриране на папки до *-Hub или директории с AGENTS.md / CLAUDE.md"
+
+msgid "Workspace Folders"
+msgstr "Папки на работното пространство"
+
+msgid "Parent directories scanned for projects"
+msgstr "Родителски директории, сканирани за проекти"
+
+msgid "Folder not found"
+msgstr "Папката не е намерена"
+
+msgid "Add"
+msgstr "Добавяне"
+
+msgid "Filter projects…"
+msgstr "Филтриране на проекти…"
+
+msgid "All Tabs"
+msgstr "Всички раздели"
+
+msgid "Other Tabs"
+msgstr "Други раздели"
+
+msgid "No projects found"
+msgstr "Няма намерени проекти"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Настройте папките на работното пространство в Предпочитания"
+
+msgid "Launch Default Agent"
+msgstr "Стартиране на агента по подразбиране"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Копиране на текста в буфера за обмен при маркиране"
+
+msgid "Drop Left"
+msgstr "Пусни отляво"
+
+msgid "Drop Right"
+msgstr "Пусни отдясно"
+
+msgid "Drop Above"
+msgstr "Пусни отгоре"
+
+msgid "Drop Below"
+msgstr "Пусни отдолу"
+
+msgid "New Split Pane"
+msgstr "Нов разделен панел"
+
+msgid "Split Tabs"
+msgstr "Разделяне на раздели"
+
+msgid "panes"
+msgstr "панели"
+
+msgid "Split Panes"
+msgstr "Разделени панели"
+
+msgid "Split Vertically"
+msgstr "Раздели вертикално"
+
+msgid "Split Horizontally"
+msgstr "Раздели хоризонтално"
+
+msgid "Close Active Pane / Tab"
+msgstr "Затваряне на активния панел / раздел"
+
+msgid "Focus Pane Up"
+msgstr "Фокус върху горния панел"
+
+msgid "Focus Pane Down"
+msgstr "Фокус върху долния панел"
+
+msgid "Focus Pane Left"
+msgstr "Фокус върху левия панел"
+
+msgid "Focus Pane Right"
+msgstr "Фокус върху десния панел"
+
+msgid "Next Pane"
+msgstr "Следващ панел"
+
+msgid "Previous Pane"
+msgstr "Предишен панел"
+
+msgid "Disable Ligatures"
+msgstr "Изключване на лигатурите"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Изключване на програмните шрифтови лигатури като -> и != в терминала"
+
+msgid "Detach Tab to Window"
+msgstr "Отделяне на раздела в прозорец"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Прикрепяне на раздела към главния прозорец"
+
+msgid "Search Projects"
+msgstr "Търсене на проекти"
+
+msgid "New Project"
+msgstr "Нов проект"
+
+msgid "my-project"
+msgstr "moyat-proekt"
+
+msgid "No workspace folder configured."
+msgstr "Няма настроена папка на работното пространство."
+
+msgid "No workspace folder"
+msgstr "Няма папка на работното пространство"
+
+msgid "Workspace Folder"
+msgstr "Папка на работното пространство"
+
+msgid "Folder Name"
+msgstr "Име на папка"
+
+msgid "Cancel"
+msgstr "Отказ"
+
+msgid "Create"
+msgstr "Създаване"
+
+msgid "Hide Hidden Projects"
+msgstr "Скриване на скритите проекти"
+
+msgid "Show Hidden Projects"
+msgstr "Показване на скритите проекти"
+
+msgid "Hide"
+msgstr "Скриване"
+
+msgid "Unhide"
+msgstr "Показване"
+
+msgid "File not found yet"
+msgstr "Файлът все още не е намерен"
+
+msgid "Create from Template"
+msgstr "Създаване от шаблон"
+
+msgid "Open in Editor"
+msgstr "Отваряне в редактор"
+
+msgid "Reload"
+msgstr "Презареждане"
+
+msgid "Session Subtopic"
+msgstr "Подтема на сесията"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "напр. Auth, API, Рефакториране…"
+
+msgid "Save"
+msgstr "Запазване"
+
+msgid "Window"
+msgstr "Прозорец"
+
+msgid "Window Blur"
+msgstr "Размазване на прозореца"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Прилагане на полупрозрачен ефект на размазване зад прозореца на терминала"
+
+msgid "Background Opacity"
+msgstr "Непрозрачност на фона"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Позволяване на програмите да копират текст в буфера за обмен"
+
+msgid "A program copied text to the clipboard"
+msgstr "Програма копира текст в буфера за обмен"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Този елемент може да стартира програми на компютъра ви. Да се отвори ли въпреки това?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Тази връзка води до адрес, различен от показания. Да се отвори ли въпреки това?"
+
+msgid "Header Opacity"
+msgstr "Непрозрачност на заглавната лента"

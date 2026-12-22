@@ -521,3 +521,342 @@ msgstr "Estilo iluna"
 #: velocitty/window.py:610
 msgid "Close Window?"
 msgstr "Itxi leihoa?"
+
+msgid "AI & Agents"
+msgstr "AA eta agenteak"
+
+msgid "Enable AI Integration"
+msgstr "Gaitu AA integrazioa"
+
+msgid "Expose tab hook environment and agent status features"
+msgstr "Erakutsi fitxaren hook ingurunea eta agentearen egoera-eginbideak"
+
+msgid "Default Agent"
+msgstr "Agente lehenetsia"
+
+msgid "CLI agent used when launching AI actions"
+msgstr "AA ekintzak abiaraztean erabilitako CLI agentea"
+
+msgid "Activity & Titles"
+msgstr "Jarduera eta izenburuak"
+
+msgid "Show Agent Activity"
+msgstr "Erakutsi agentearen jarduera"
+
+msgid "Display working, waiting, and done indicators on tabs"
+msgstr "Erakutsi lanean, zain eta eginda adierazleak fitxetan"
+
+msgid "Adopt Agent Tab Titles"
+msgstr "Hartu agentearen fitxa-izenburuak"
+
+msgid "Use concise task titles reported by running agents"
+msgstr "Erabili martxan dauden agenteek jakinarazitako zeregin-izenburu laburrak"
+
+msgid "Skills"
+msgstr "Trebetasunak"
+
+msgid "Skill Launch Mode"
+msgstr "Trebetasunen abiarazte-modua"
+
+msgid "Stage Draft"
+msgstr "Prestatu zirriborroa"
+
+msgid "Run Immediately"
+msgstr "Exekutatu berehala"
+
+msgid "Agent Hooks"
+msgstr "Agentearen hook-ak"
+
+msgid "Install"
+msgstr "Instalatu"
+
+msgid "Update"
+msgstr "Eguneratu"
+
+msgid "Installed"
+msgstr "Instalatuta"
+
+msgid "Update Available"
+msgstr "Eguneraketa erabilgarri"
+
+msgid "Not Installed"
+msgstr "Instalatu gabe"
+
+msgid "Invalid Config"
+msgstr "Konfigurazio baliogabea"
+
+msgid "Working"
+msgstr "Lanean"
+
+msgid "Waiting"
+msgstr "Zain"
+
+msgid "Done"
+msgstr "Eginda"
+
+msgid "Error"
+msgstr "Errorea"
+
+msgid "Skill Launcher"
+msgstr "Trebetasun-abiarazlea"
+
+msgid "Filter skills…"
+msgstr "Iragazi trebetasunak…"
+
+msgid "Scanning skills…"
+msgstr "Trebetasunak eskaneatzen…"
+
+msgid "No matching skills found"
+msgstr "Ez da bat datorren trebetasunik aurkitu"
+
+msgid "Project"
+msgstr "Proiektua"
+
+msgid "Shared"
+msgstr "Partekatua"
+
+msgid "Global"
+msgstr "Orokorra"
+
+msgid "Stage"
+msgstr "Prestatu"
+
+msgid "Run"
+msgstr "Exekutatu"
+
+msgid "Enter: stage draft · Shift+Enter: run immediately · Tab: switch agent · Esc: close"
+msgstr "Enter: prestatu zirriborroa · Shift+Enter: exekutatu berehala · Tab: aldatu agentea · Esc: itxi"
+
+msgid "Enter: run immediately · Shift+Enter: stage draft · Tab: switch agent · Esc: close"
+msgstr "Enter: exekutatu berehala · Shift+Enter: prestatu zirriborroa · Tab: aldatu agentea · Esc: itxi"
+
+msgid "Sessions"
+msgstr "Saioak"
+
+msgid "Save AI Session History"
+msgstr "Gorde AA saioen historia"
+
+msgid "Remember agent sessions to resume or fork later in Overview"
+msgstr "Gogoratu agenteen saioak gero Ikuspegi orokorrean berrekin edo adarkatzeko"
+
+msgid "Saved Sessions"
+msgstr "Gordetako saioak"
+
+msgid "Recent AI Sessions"
+msgstr "Azken AA saioak"
+
+msgid "Clear"
+msgstr "Garbitu"
+
+msgid "Resume"
+msgstr "Berrekin"
+
+msgid "Fork"
+msgstr "Adarkatu"
+
+msgid "Fork AI Session"
+msgstr "Adarkatu AA saioa"
+
+msgid "Just now"
+msgstr "Oraintxe bertan"
+
+msgid "Projects Sidebar"
+msgstr "Proiektuen alboko barra"
+
+msgid "Enable Projects Sidebar"
+msgstr "Gaitu proiektuen alboko barra"
+
+msgid "Show a collapsible sidebar grouping tabs and AI sessions by project"
+msgstr "Erakutsi fitxak eta AA saioak proiektuka biltzen dituen alboko barra tolesgarria"
+
+msgid "Open Sidebar on Startup"
+msgstr "Ireki alboko barra abioan"
+
+msgid "Only Show AI Context Folders"
+msgstr "Erakutsi AA testuinguru-karpetak bakarrik"
+
+msgid "Filter folders to *-Hub or directories with AGENTS.md / CLAUDE.md"
+msgstr "Iragazi karpetak *-Hub edo AGENTS.md / CLAUDE.md duten direktorioetara"
+
+msgid "Workspace Folders"
+msgstr "Lan-eremuko karpetak"
+
+msgid "Parent directories scanned for projects"
+msgstr "Proiektuen bila eskaneatutako direktorio gurasoak"
+
+msgid "Folder not found"
+msgstr "Ez da karpeta aurkitu"
+
+msgid "Add"
+msgstr "Gehitu"
+
+msgid "Filter projects…"
+msgstr "Iragazi proiektuak…"
+
+msgid "All Tabs"
+msgstr "Fitxa guztiak"
+
+msgid "Other Tabs"
+msgstr "Beste fitxak"
+
+msgid "No projects found"
+msgstr "Ez da proiekturik aurkitu"
+
+msgid "Configure Workspace Folders in Preferences"
+msgstr "Konfiguratu lan-eremuko karpetak Hobespenetan"
+
+msgid "Launch Default Agent"
+msgstr "Abiarazi agente lehenetsia"
+
+msgid "Copy text to the clipboard when selected"
+msgstr "Kopiatu testua arbelean hautatzean"
+
+msgid "Drop Left"
+msgstr "Jaregin ezkerrean"
+
+msgid "Drop Right"
+msgstr "Jaregin eskuinean"
+
+msgid "Drop Above"
+msgstr "Jaregin goian"
+
+msgid "Drop Below"
+msgstr "Jaregin behean"
+
+msgid "New Split Pane"
+msgstr "Panel zatitu berria"
+
+msgid "Split Tabs"
+msgstr "Zatitu fitxak"
+
+msgid "panes"
+msgstr "panelak"
+
+msgid "Split Panes"
+msgstr "Panel zatituak"
+
+msgid "Split Vertically"
+msgstr "Zatitu bertikalki"
+
+msgid "Split Horizontally"
+msgstr "Zatitu horizontalki"
+
+msgid "Close Active Pane / Tab"
+msgstr "Itxi panel / fitxa aktiboa"
+
+msgid "Focus Pane Up"
+msgstr "Fokatu goiko panela"
+
+msgid "Focus Pane Down"
+msgstr "Fokatu beheko panela"
+
+msgid "Focus Pane Left"
+msgstr "Fokatu ezkerreko panela"
+
+msgid "Focus Pane Right"
+msgstr "Fokatu eskuineko panela"
+
+msgid "Next Pane"
+msgstr "Hurrengo panela"
+
+msgid "Previous Pane"
+msgstr "Aurreko panela"
+
+msgid "Disable Ligatures"
+msgstr "Desgaitu ligadurak"
+
+msgid "Turn off programming font ligatures such as -> and != in the terminal"
+msgstr "Desaktibatu terminaleko programazio-letraren ligadurak, hala nola -> eta !="
+
+msgid "Detach Tab to Window"
+msgstr "Askipetu fitxa leiho batera"
+
+msgid "Reattach Tab to Main Window"
+msgstr "Lotu berriro fitxa leiho nagusira"
+
+msgid "Search Projects"
+msgstr "Bilatu proiektuak"
+
+msgid "New Project"
+msgstr "Proiektu berria"
+
+msgid "my-project"
+msgstr "nire-proiektua"
+
+msgid "No workspace folder configured."
+msgstr "Ez dago lan-eremuko karpetarik konfiguratuta."
+
+msgid "No workspace folder"
+msgstr "Lan-eremuko karpetarik ez"
+
+msgid "Workspace Folder"
+msgstr "Lan-eremuko karpeta"
+
+msgid "Folder Name"
+msgstr "Karpetaren izena"
+
+msgid "Cancel"
+msgstr "Utzi"
+
+msgid "Create"
+msgstr "Sortu"
+
+msgid "Hide Hidden Projects"
+msgstr "Ezkutatu ezkutuko proiektuak"
+
+msgid "Show Hidden Projects"
+msgstr "Erakutsi ezkutuko proiektuak"
+
+msgid "Hide"
+msgstr "Ezkutatu"
+
+msgid "Unhide"
+msgstr "Erakutsi"
+
+msgid "File not found yet"
+msgstr "Fitxategia ez da oraindik aurkitu"
+
+msgid "Create from Template"
+msgstr "Sortu txantiloitik"
+
+msgid "Open in Editor"
+msgstr "Ireki editorean"
+
+msgid "Reload"
+msgstr "Birkargatu"
+
+msgid "Session Subtopic"
+msgstr "Saioaren azpigaia"
+
+msgid "e.g. Auth, API, Refactor…"
+msgstr "adib. Auth, API, Berregituratzea…"
+
+msgid "Save"
+msgstr "Gorde"
+
+msgid "Window"
+msgstr "Leihoa"
+
+msgid "Window Blur"
+msgstr "Leihoaren lausotzea"
+
+msgid "Apply a translucent blur effect behind the terminal window"
+msgstr "Aplikatu lausotze-efektu zeharrargia terminalaren leihoaren atzean"
+
+msgid "Background Opacity"
+msgstr "Atzeko planoaren opakutasuna"
+
+msgid "Let programs copy text to the clipboard"
+msgstr "Utzi programei testua arbelean kopiatzen"
+
+msgid "A program copied text to the clipboard"
+msgstr "Programa batek testua kopiatu du arbelean"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Elementu honek programak exekutatu ditzake zure ordenagailuan. Ireki hala ere?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Esteka honek erakusten duenaz bestelako helbide batera darama. Ireki hala ere?"
+
+msgid "Header Opacity"
+msgstr "Goiburuaren opakutasuna"
