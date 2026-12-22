@@ -31,17 +31,22 @@ fn format_session_age(last_active_ms: u64, now: u64) -> String {
     format!("{days}d")
 }
 
-fn collect_all_live_ai_session_ids(cx: &gpui::App) -> HashSet<String> {
-    let mut live_ids = HashSet::new();
-    for weak in &cx.global::<AppState>().windows {
-        if let Some(win) = weak.upgrade() {
-            win.read(cx).collect_live_ai_session_ids(cx, &mut live_ids);
-        }
-    }
-    live_ids
-}
-
 impl TermWindow {
+    /// Sessions open in any window. This window is read through `self`, because it is already
+    /// being updated when the overview is drawn or clicked, and reading it again would panic.
+    fn all_live_ai_session_ids(&self, cx: &Context<Self>) -> HashSet<String> {
+        let mut live_ids = HashSet::new();
+        self.collect_live_ai_session_ids(cx, &mut live_ids);
+        for weak in &cx.global::<AppState>().windows {
+            if let Some(win) = weak.upgrade()
+                && win.entity_id() != cx.entity_id()
+            {
+                win.read(cx).collect_live_ai_session_ids(cx, &mut live_ids);
+            }
+        }
+        live_ids
+    }
+
     pub(super) fn toggle_overview(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.view_mode == ViewMode::Overview {
             self.view_mode = ViewMode::Terminal;
@@ -77,7 +82,7 @@ impl TermWindow {
             if !enabled {
                 (false, Vec::new())
             } else {
-                let live_ids = collect_all_live_ai_session_ids(cx);
+                let live_ids = self.all_live_ai_session_ids(cx);
                 let dormant: Vec<AiSessionRecord> = cx
                     .global::<AppState>()
                     .ai_sessions
@@ -351,8 +356,8 @@ impl TermWindow {
                                             .text_xs()
                                             .text_color(muted)
                                             .child(tr("Clear"))
-                                            .on_click(cx.listener(|_, _, _, cx| {
-                                                let live_ids = collect_all_live_ai_session_ids(cx);
+                                            .on_click(cx.listener(|this, _, _, cx| {
+                                                let live_ids = this.all_live_ai_session_ids(cx);
                                                 cx.global_mut::<AppState>()
                                                     .ai_sessions
                                                     .clear_dormant(&live_ids);
@@ -601,5 +606,54 @@ impl TermWindow {
                         )),
                 )
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{px, size};
+
+    use super::*;
+
+    #[gpui::test]
+    async fn overview_opens_in_a_registered_window(cx: &mut gpui::TestAppContext) {
+        cx.executor().allow_parking();
+        cx.update(|cx| {
+            let mut state = AppState::new();
+            state.settings.shell = "/bin/sh".to_string();
+            state.settings.ai_enabled = true;
+            state.settings.ai_save_sessions = true;
+            state.settings.ai_workspace_roots.clear();
+            cx.set_global(state);
+            crate::fonts::setup(cx);
+        });
+        let handle = cx.open_window(size(px(900.0), px(600.0)), |window, cx| {
+            let mut win = TermWindow::new(1, window, cx);
+            win.open_initial_tab(None, Some("/tmp".into()), None, window, cx);
+            win
+        });
+        handle
+            .update(cx, |win, window, cx| {
+                let entity = cx.entity().downgrade();
+                cx.global_mut::<AppState>().windows.push(entity);
+                win.tabs[0].update(cx, |tab, _| {
+                    tab.ai_session_record_id = Some("live-session".to_string());
+                });
+                win.toggle_overview(window, cx);
+            })
+            .unwrap();
+        // Draws the overview, which looks for live sessions in every window, this one included.
+        cx.run_until_parked();
+
+        handle
+            .update(cx, |win, window, cx| {
+                assert!(win.view_mode == ViewMode::Overview);
+                // The "Clear" button makes the same lookup from a click.
+                assert!(win.all_live_ai_session_ids(cx).contains("live-session"));
+                win.hangup_all_tabs(cx);
+                win.force_close = true;
+                window.remove_window();
+            })
+            .unwrap();
     }
 }
