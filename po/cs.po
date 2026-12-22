@@ -856,3 +856,18 @@ msgstr "Tento odkaz vede na jinou adresu, než jakou zobrazuje. Přesto jej otev
 
 msgid "Header Opacity"
 msgstr "Neprůhlednost záhlaví"
+
+msgid "Technologies"
+msgstr "Technologie"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Paměťově bezpečný systémový programovací jazyk pohánějící jádro terminálu a nativní vazby platformy."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Hardwarově akcelerovaný GPU UI framework používaný k vykreslování terminálu a rozhraní."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "Stavový automat emulace terminálu VT/ANSI, mřížka a engine zpětné historie."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Multiplatformní knihovna pro spouštění a změnu velikosti pseudoterminálů (PTY)."

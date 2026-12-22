@@ -856,3 +856,18 @@ msgstr "Dieser Link führt zu einer anderen Adresse als angezeigt. Trotzdem öff
 
 msgid "Header Opacity"
 msgstr "Kopfzeilen-Deckkraft"
+
+msgid "Technologies"
+msgstr "Technologien"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Speichersichere Systemprogrammiersprache für den Terminalkern und native Plattformanbindungen."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Hardwarebeschleunigtes GPU-UI-Framework zur Darstellung des Terminals und der Oberfläche."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI-Terminalemulations-Zustandsautomat, Raster und Scrollback-Engine."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Plattformübergreifende Bibliothek zum Starten und Skalieren von Pseudoterminals (PTY)."

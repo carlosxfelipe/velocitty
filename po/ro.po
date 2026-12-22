@@ -856,3 +856,18 @@ msgstr "Acest link duce la o adresă diferită de cea afișată. Îl deschideți
 
 msgid "Header Opacity"
 msgstr "Opacitate antet"
+
+msgid "Technologies"
+msgstr "Tehnologii"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Limbaj de programare de sistem sigur pentru memorie care alimentează nucleul terminalului și legăturile native ale platformei."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Cadru UI GPU accelerat hardware folosit pentru randarea terminalului și a interfeței."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "Mașină de stări pentru emulare terminal VT/ANSI, grilă și motor de derulare a istoricului."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Bibliotecă multiplatformă pentru pornirea și redimensionarea pseudoterminalelor (PTY)."

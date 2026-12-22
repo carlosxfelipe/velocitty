@@ -858,3 +858,18 @@ msgstr "このリンクは表示とは異なるアドレスに移動します。
 
 msgid "Header Opacity"
 msgstr "ヘッダーの不透明度"
+
+msgid "Technologies"
+msgstr "使用技術"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "ターミナルのコアとネイティブプラットフォーム連携を支える、メモリ安全なシステムプログラミング言語。"
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "ターミナルとインターフェースの描画に使用されるハードウェアアクセラレーション対応 GPU UI フレームワーク。"
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI ターミナルエミュレーションの状態遷移マシン、グリッド、およびスクロールバックエンジン。"
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "クロスプラットフォームの疑似端末（PTY）生成およびリサイズ用ライブラリ。"

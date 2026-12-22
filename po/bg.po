@@ -856,3 +856,18 @@ msgstr "Тази връзка води до адрес, различен от п
 
 msgid "Header Opacity"
 msgstr "Непрозрачност на заглавната лента"
+
+msgid "Technologies"
+msgstr "Технологии"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Безопасен за паметта системен език за програмиране, задвижващ ядрото на терминала и нативните платформени връзки."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Хардуерно ускорена GPU UI рамка, използвана за рендиране на терминала и интерфейса."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI машина на състоянията за терминална емулация, решетка и буфер за превъртане."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Междуплатформена библиотека за стартиране и преоразмеряване на псевдотерминали (PTY)."

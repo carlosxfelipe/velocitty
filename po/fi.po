@@ -857,3 +857,18 @@ msgstr "Tämä linkki johtaa eri osoitteeseen kuin se näyttää. Avataanko se s
 
 msgid "Header Opacity"
 msgstr "Otsikkopalkin peittävyys"
+
+msgid "Technologies"
+msgstr "Teknologiat"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Muistiturvallinen järjestelmäohjelmointikieli, joka pyörittää päätteen ydintä ja natiiveja alustasidoksia."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Laitteistokiihdytetty GPU-käyttöliittymäkehys päätteen ja käyttöliittymän piirtämiseen."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI-pääte-emuloinnin tilakone, ruudukko ja vierityshistoriimoottori."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Alustariippumaton kirjasto näennäispäätteiden (PTY) käynnistämiseen ja koon muuttamiseen."

@@ -859,3 +859,18 @@ msgstr "Þessi tengill vísar á annað netfang en hann sýnir. Opna hann samt?"
 
 msgid "Header Opacity"
 msgstr "Ógagnsæi hausstiku"
+
+msgid "Technologies"
+msgstr "Tækni"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Minnisöruggt kerfisforritunarmál sem knýr kjarna útstöðvarinnar og innbyggðar tengingar."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Vélbúnaðarhraðað GPU-viðmótsrammi notaður til að teikna útstöðina og viðmótið."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI útstöðvarhermir, stöðuvél, grind og skrunferils-vél."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Fjölkerfa aðgerðasafn til að ræsa og breyta stærð sýndarútstöðva (PTY)."

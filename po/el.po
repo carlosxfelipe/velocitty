@@ -864,3 +864,18 @@ msgstr "Αυτός ο σύνδεσμος οδηγεί σε διαφορετικ�
 
 msgid "Header Opacity"
 msgstr "Αδιαφάνεια κεφαλίδας"
+
+msgid "Technologies"
+msgstr "Τεχνολογίες"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Γλώσσα προγραμματισμού συστημάτων ασφαλής στη μνήμη που τροφοδοτεί τον πυρήνα του τερματικού και τις εγγενείς συνδέσεις πλατφόρμας."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Πλαίσιο GPU UI με επιτάχυνση υλικού για την απόδοση του τερματικού και της διεπαφής."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "Μηχανή καταστάσεων εξομοίωσης τερματικού VT/ANSI, πλέγμα και μηχανισμός ιστορικού κύλισης."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Διαπλατφορμική βιβλιοθήκη εκκίνησης και αλλαγής μεγέθους ψευδοτερματικών (PTY)."

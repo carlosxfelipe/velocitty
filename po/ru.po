@@ -860,3 +860,18 @@ msgstr "Эта ссылка ведёт на другой адрес, чем по
 
 msgid "Header Opacity"
 msgstr "Непрозрачность заголовка"
+
+msgid "Technologies"
+msgstr "Технологии"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Безопасный для памяти язык системного программирования, обеспечивающий работу ядра терминала и нативных привязок платформы."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "UI-фреймворк с аппаратным ускорением GPU, используемый для отрисовки терминала и интерфейса."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "Конечный автомат эмуляции терминала VT/ANSI, сетка и движок буфера прокрутки."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Кроссплатформенная библиотека для запуска и изменения размера псевдотерминалов (PTY)."

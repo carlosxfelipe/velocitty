@@ -79,7 +79,6 @@ pub struct AppState {
     pub ai_sessions: AiSessionsStore,
     pub windows: Vec<WeakEntity<TermWindow>>,
     pub preferences_window: Option<gpui::WindowHandle<crate::preferences::PreferencesWindow>>,
-    pub about_window: Option<gpui::WindowHandle<crate::dialogs::AboutWindow>>,
     pub next_tab_id: u64,
     pub next_window_id: u64,
     pub launched: bool,
@@ -99,7 +98,6 @@ impl AppState {
             ai_sessions: AiSessionsStore::load(),
             windows: Vec::new(),
             preferences_window: None,
-            about_window: None,
             next_tab_id: 1,
             next_window_id: 1,
             launched: false,
@@ -261,14 +259,10 @@ pub fn notify_all_windows_settings(cx: &mut App) {
     apply_app_appearance(cx);
     cx.global_mut::<AppState>().settings.save();
     cx.defer(|cx| {
-        let (blur, prefs, about) = {
+        let (blur, prefs) = {
             let state = cx.global_mut::<AppState>();
             state.prune_windows();
-            (
-                state.settings.window_blur,
-                state.preferences_window.clone(),
-                state.about_window.clone(),
-            )
+            (state.settings.window_blur, state.preferences_window.clone())
         };
         let bg_appearance = desired_term_window_background(blur);
         for handle in cx.windows() {
@@ -289,29 +283,18 @@ pub fn notify_all_windows_settings(cx: &mut App) {
                 cx.notify();
             });
         }
-        if let Some(about) = about {
-            let _ = about.update(cx, |_, _, cx| {
-                cx.notify();
-            });
-        }
     });
 }
 
 #[cfg(target_os = "macos")]
 pub fn refresh_system_accent_windows(cx: &mut App) {
-    let (prefs, about) = {
-        let state = cx.global::<AppState>();
-        (state.preferences_window, state.about_window)
-    };
+    let prefs = cx.global::<AppState>().preferences_window;
     if let Some(prefs) = prefs {
         let _ = prefs.update(cx, |win, window, cx| {
             let is_dark = cx.global::<AppState>().is_dark_for(window.appearance());
             win.sync_input_colors(is_dark, cx);
             cx.notify();
         });
-    }
-    if let Some(about) = about {
-        let _ = about.update(cx, |_, _, cx| cx.notify());
     }
 }
 
@@ -437,37 +420,7 @@ pub fn open_shortcuts_window(cx: &mut App) {
 }
 
 pub fn open_about_window(cx: &mut App) {
-    if let Some(handle) = cx.global::<AppState>().about_window.clone()
-        && handle
-            .update(cx, |_, window, _| {
-                activate_and_deminiaturize(window);
-            })
-            .is_ok()
-    {
-        return;
-    }
-    let bounds = Bounds::centered(None, size(px(420.0), px(340.0)), cx);
-    let task = cx.open_window(
-        WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            kind: WindowKind::Normal,
-            is_resizable: false,
-            ..base_window_options()
-        },
-        |window, cx| {
-            window.set_window_title(tr("About"));
-            apply_window_text_scale(window, cx);
-            cx.new(|cx| crate::dialogs::AboutWindow::new(window, cx))
-        },
-    );
-    cx.spawn(async move |cx| {
-        if let Ok(handle) = task.await {
-            let _ = cx.update(|cx| {
-                cx.global_mut::<AppState>().about_window = Some(handle);
-            });
-        }
-    })
-    .detach();
+    open_preferences_with_tab(crate::preferences::PrefsTab::About, true, cx);
 }
 
 pub fn term_window_options(cols: u16, rows: u16, cx: &mut App) -> WindowOptions {

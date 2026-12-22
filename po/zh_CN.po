@@ -856,3 +856,18 @@ msgstr "此链接指向的地址与显示的不同。仍要打开吗？"
 
 msgid "Header Opacity"
 msgstr "标题栏不透明度"
+
+msgid "Technologies"
+msgstr "技术栈"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "内存安全的系统编程语言，驱动终端核心与原生平台绑定。"
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "用于渲染终端与界面的硬件加速 GPU UI 框架。"
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI 终端仿真状态机、网格与回滚历史引擎。"
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "跨平台伪终端（PTY）启动与尺寸调整库。"

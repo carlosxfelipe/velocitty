@@ -720,3 +720,18 @@ msgstr "यह लिंक दिखाए गए पते से अलग �
 
 msgid "Header Opacity"
 msgstr "हेडर अपारदर्शिता"
+
+msgid "Technologies"
+msgstr "प्रौद्योगिकियाँ"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "मेमोरी-सुरक्षित सिस्टम प्रोग्रामिंग भाषा जो टर्मिनल कोर और नेटिव प्लेटफ़ॉर्म बाइंडिंग को चलाती है।"
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "टर्मिनल और इंटरफ़ेस रेंडर करने के लिए उपयोग किया जाने वाला हार्डवेयर-त्वरित GPU UI फ़्रेमवर्क।"
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI टर्मिनल एमुलेशन स्टेट मशीन, ग्रिड और स्क्रॉलबैक इंजन।"
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "क्रॉस-प्लेटफ़ॉर्म स्यूडो-टर्मिनल (PTY) स्पॉनिंग और रीसाइज़िंग लाइब्रेरी।"

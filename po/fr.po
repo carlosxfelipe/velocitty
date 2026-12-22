@@ -862,3 +862,18 @@ msgstr "Ce lien mène à une adresse différente de celle affichée. L’ouvrir 
 
 msgid "Header Opacity"
 msgstr "Opacité de l'en-tête"
+
+msgid "Technologies"
+msgstr "Technologies"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Langage de programmation système sûr en mémoire alimentant le cœur du terminal et les liaisons natives."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Framework d'interface GPU accéléré matériellement utilisé pour afficher le terminal et l'interface."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "Machine à états d'émulation de terminal VT/ANSI, grille et moteur d'historique."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Bibliothèque multiplateforme de création et de redimensionnement de pseudo-terminaux (PTY)."

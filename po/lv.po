@@ -853,3 +853,18 @@ msgstr "Šī saite ved uz citu adresi, nekā tā rāda. Vai tomēr atvērt?"
 
 msgid "Header Opacity"
 msgstr "Galvenes necaurspīdīgums"
+
+msgid "Technologies"
+msgstr "Tehnoloģijas"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Atmiņas droša sistēmu programmēšanas valoda, kas darbina termināļa kodolu un platformas sasaistes."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Aparatūras paātrināts GPU lietotāja saskarnes ietvars termināļa un saskarnes attēlošanai."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI termināļa emulācijas stāvokļu mašīna, režģis un ritināšanas vēstures dzinējs."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Vairākplatformu pseidotermināļu (PTY) palaišanas un izmēra maiņas bibliotēka."

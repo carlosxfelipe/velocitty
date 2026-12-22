@@ -861,3 +861,18 @@ msgstr "Esta ligazón leva a un enderezo diferente do que mostra. Abrila de todo
 
 msgid "Header Opacity"
 msgstr "Opacidade da cabeceira"
+
+msgid "Technologies"
+msgstr "Tecnoloxías"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Linguaxe de programación de sistemas segura en memoria que impulsa o núcleo do terminal e as ligazóns nativas."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Framework de interface GPU acelerado por hardware usado para renderizar o terminal e a interface."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "Máquina de estados de emulación de terminal VT/ANSI, grella e motor de historial."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Biblioteca multiplataforma para lanzar e redimensionar pseudoterminais (PTY)."

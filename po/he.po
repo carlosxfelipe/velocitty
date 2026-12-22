@@ -857,3 +857,18 @@ msgstr "קישור זה מוביל לכתובת שונה מזו המוצגת. ל
 
 msgid "Header Opacity"
 msgstr "אטימות כותרת"
+
+msgid "Technologies"
+msgstr "טכנולוגיות"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "שפת תכנות מערכות בטוחה בזיכרון המניעה את ליבת המסוף ואת החיבורים המקוריים לפלטפורמה."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "סביבת ממשק משתמש מואצת-חומרה ב-GPU המשמשת לרינדור המסוף והממשק."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "מכונת מצבים לאמולציית מסוף VT/ANSI, רשת ומנוע היסטוריית גלילה."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "ספרייה חוצת-פלטפורמות להפעלה ושינוי גודל של מסופים מדומים (PTY)."

@@ -1,113 +1,14 @@
 #[cfg(any(not(target_os = "macos"), test))]
 use gpui::{
-    App, AppContext as _, Entity, EventEmitter, MouseButton, PromptButton, PromptHandle,
-    PromptLevel, PromptResponse, RenderablePromptHandle,
+    App, AppContext as _, Context, EventEmitter, FocusHandle, Focusable, KeyDownEvent, MouseButton,
+    PromptButton, PromptHandle, PromptLevel, PromptResponse, RenderablePromptHandle, Window, div,
+    prelude::*,
 };
-use gpui::{Context, FocusHandle, Focusable, KeyDownEvent, Window, div, img, prelude::*};
 
+#[cfg(any(not(target_os = "macos"), test))]
 use crate::app_state::{AppState, sp};
+#[cfg(any(not(target_os = "macos"), test))]
 use crate::preferences::ui_theme;
-
-pub struct AboutWindow {
-    focus_handle: FocusHandle,
-}
-
-impl AboutWindow {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let focus_handle = cx.focus_handle();
-        focus_handle.focus(window, cx);
-        cx.observe_window_appearance(window, |_, _, cx| cx.notify())
-            .detach();
-        Self { focus_handle }
-    }
-
-    fn on_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, _cx: &mut Context<Self>) {
-        if event.keystroke.key == "escape" {
-            window.remove_window();
-        }
-    }
-}
-
-impl Focusable for AboutWindow {
-    fn focus_handle(&self, _cx: &gpui::App) -> FocusHandle {
-        self.focus_handle.clone()
-    }
-}
-
-impl Render for AboutWindow {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let is_dark = cx.global::<AppState>().is_dark_for(window.appearance());
-        let theme = ui_theme(is_dark);
-        let bg = theme.content_bg;
-        let fg = theme.fg;
-        let muted = theme.muted;
-        let accent = theme.accent;
-
-        div()
-            .id("about-window")
-            .size_full()
-            .bg(bg)
-            .text_color(fg)
-            .track_focus(&self.focus_handle)
-            .on_key_down(cx.listener(Self::on_key_down))
-            .p_6()
-            .flex()
-            .flex_col()
-            .items_center()
-            .justify_center()
-            .gap_3()
-            .child(
-                img("icons/velocitty.svg")
-                    .size(sp(72.0)),
-            )
-            .child(
-                div()
-                    .text_xl()
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .child("Velocitty"),
-            )
-            .child(
-                div()
-                    .px_2p5()
-                    .py_0p5()
-                    .rounded_full()
-                    .bg(accent.opacity(0.18))
-                    .text_xs()
-                    .text_color(accent)
-                    .child(format!("v{} · Rust + GPUI", env!("CARGO_PKG_VERSION"))),
-            )
-            .child(
-                div()
-                    .text_xs()
-                    .text_color(muted)
-                    .text_center()
-                    .child("Rust fork of Linux Mint's Velocitty.\nFast, intuitive, and built to organize your tabs."),
-            )
-            .child(
-                div()
-                    .id("about-repo")
-                    .mt_1()
-                    .px_3()
-                    .py_1()
-                    .rounded_md()
-                    .bg(fg.opacity(0.08))
-                    .hover(|s| s.bg(fg.opacity(0.14)))
-                    .cursor_pointer()
-                    .text_xs()
-                    .text_color(accent)
-                    .child("github.com/carlosxfelipe/velocitty")
-                    .on_click(|_, _, _| {
-                        let _ = open::that_detached("https://github.com/carlosxfelipe/velocitty");
-                    }),
-            )
-            .child(
-                div()
-                    .text_xs()
-                    .text_color(muted)
-                    .child("License: GPL-3.0-or-later"),
-            )
-    }
-}
 
 #[cfg(any(not(target_os = "macos"), test))]
 struct ThemedPrompt {
@@ -269,7 +170,7 @@ pub(crate) fn render_themed_prompt(
     window: &mut Window,
     cx: &mut App,
 ) -> RenderablePromptHandle {
-    let view: Entity<ThemedPrompt> = cx.new(|cx| ThemedPrompt {
+    let view = cx.new(|cx| ThemedPrompt {
         level,
         message: message.to_string(),
         detail: detail.map(ToString::to_string),
@@ -285,6 +186,22 @@ mod tests {
 
     use super::*;
 
+    struct PromptHost {
+        focus_handle: FocusHandle,
+    }
+
+    impl Focusable for PromptHost {
+        fn focus_handle(&self, _cx: &App) -> FocusHandle {
+            self.focus_handle.clone()
+        }
+    }
+
+    impl Render for PromptHost {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().track_focus(&self.focus_handle)
+        }
+    }
+
     #[gpui::test]
     async fn themed_prompt_handles_escape_and_enter(cx: &mut gpui::TestAppContext) {
         cx.update(|cx| {
@@ -296,7 +213,7 @@ mod tests {
         });
 
         let handle = cx.open_window(gpui::size(gpui::px(600.0), gpui::px(400.0)), |_, cx| {
-            AboutWindow {
+            PromptHost {
                 focus_handle: cx.focus_handle(),
             }
         });

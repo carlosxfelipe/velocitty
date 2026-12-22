@@ -39,6 +39,7 @@ pub enum PrefsTab {
     Shell,
     Ai,
     Shortcuts,
+    About,
 }
 
 pub struct PreferencesWindow {
@@ -296,6 +297,7 @@ impl Render for PreferencesWindow {
                 "icons/shortcuts.svg",
                 tr("Keyboard Shortcuts"),
             ),
+            (PrefsTab::About, "icons/prefs-about.svg", tr("About")),
         ];
 
         let title = match self.active_tab {
@@ -305,6 +307,7 @@ impl Render for PreferencesWindow {
             PrefsTab::Shell => tr("Shell"),
             PrefsTab::Ai => tr("AI & Agents"),
             PrefsTab::Shortcuts => tr("Keyboard Shortcuts"),
+            PrefsTab::About => tr("About"),
         };
 
         let active_bg = if is_dark {
@@ -563,6 +566,7 @@ impl Render for PreferencesWindow {
                                 PrefsTab::Shortcuts => {
                                     self.render_shortcuts(is_dark).into_any_element()
                                 }
+                                PrefsTab::About => self.render_about(is_dark).into_any_element(),
                             }),
                     ),
             )
@@ -572,5 +576,32 @@ impl Render for PreferencesWindow {
             .when_some(client_tiling, |d, tiling| {
                 d.children(render_resize_handles(tiling))
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app_state::open_about_window;
+
+    #[gpui::test]
+    async fn open_about_opens_preferences_on_about_tab(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            let mut state = AppState::new();
+            state.settings.ai_workspace_roots.clear();
+            cx.set_global(state);
+            crate::fonts::setup(cx);
+            open_about_window(cx);
+        });
+        cx.run_until_parked();
+
+        let active_tab = cx.update(|cx| {
+            let prefs = cx
+                .global::<AppState>()
+                .preferences_window
+                .expect("preferences window should open");
+            prefs.read(cx).unwrap().active_tab
+        });
+        assert_eq!(active_tab, PrefsTab::About);
     }
 }

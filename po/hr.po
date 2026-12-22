@@ -856,3 +856,18 @@ msgstr "Ova poveznica vodi na drugu adresu od prikazane. Svejedno otvoriti?"
 
 msgid "Header Opacity"
 msgstr "Neprozirnost zaglavlja"
+
+msgid "Technologies"
+msgstr "Tehnologije"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Memorijski siguran sistemski programski jezik koji pokreće jezgru terminala i izvorne veze platforme."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Hardverski ubrzani GPU UI okvir za iscrtavanje terminala i sučelja."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI automat stanja za emulaciju terminala, mreža i mehanizam povijesti pomicanja."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Višeplatformska biblioteka za pokretanje i promjenu veličine pseudoterminala (PTY)."

@@ -362,6 +362,7 @@ mod tests {
                 "A program copied text to the clipboard",
                 "This item may run programs on your computer. Open it anyway?",
                 "This link leads to a different address than it shows. Open it anyway?",
+                "Technologies",
             ] {
                 assert!(
                     parsed.get(key).is_some_and(|v| !v.is_empty()),

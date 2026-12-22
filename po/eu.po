@@ -860,3 +860,18 @@ msgstr "Esteka honek erakusten duenaz bestelako helbide batera darama. Ireki hal
 
 msgid "Header Opacity"
 msgstr "Goiburuaren opakutasuna"
+
+msgid "Technologies"
+msgstr "Teknologiak"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Memoria-segurua den sistema-programazioko lengoaia, terminalaren nukleoa eta jatorrizko plataformako loturak bultzatzen dituena."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Hardware bidez bizkortutako GPU UI framework-a, terminala eta interfazea errendatzeko erabilia."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI terminal-emulazioko egoera-makina, sareta eta atzera-korritze motorra."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Plataforma anitzeko pseudoterminalak (PTY) abiarazteko eta tamaina aldatzeko liburutegia."

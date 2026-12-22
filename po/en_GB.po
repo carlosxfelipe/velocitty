@@ -856,3 +856,18 @@ msgstr "This link leads to a different address than it shows. Open it anyway?"
 
 msgid "Header Opacity"
 msgstr "Header Opacity"
+
+msgid "Technologies"
+msgstr "Technologies"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Memory-safe systems programming language powering the terminal core and native platform bindings."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Cross-platform pseudo-terminal (PTY) spawning and resizing library."

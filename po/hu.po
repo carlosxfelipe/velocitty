@@ -858,3 +858,18 @@ msgstr "Ez a hivatkozás a megjelenítettől eltérő címre mutat. Mindenképp 
 
 msgid "Header Opacity"
 msgstr "Fejléc átlátszatlansága"
+
+msgid "Technologies"
+msgstr "Technológiák"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Memóriabiztos rendszerprogramozási nyelv, amely a terminál magját és a natív platformkötéseket hajtja."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Hardveresen gyorsított GPU UI keretrendszer a terminál és a felület megjelenítéséhez."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI terminálemulációs állapotgép, rács és görgetési előzménymotor."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Platformfüggetlen könyvtár pszeudoterminálok (PTY) indításához és átméretezéséhez."

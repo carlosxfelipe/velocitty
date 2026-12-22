@@ -856,3 +856,18 @@ msgstr "이 링크는 표시된 것과 다른 주소로 연결됩니다. 그래�
 
 msgid "Header Opacity"
 msgstr "헤더 불투명도"
+
+msgid "Technologies"
+msgstr "사용 기술"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "터미널 코어와 네이티브 플랫폼 바인딩을 구동하는 메모리 안전 시스템 프로그래밍 언어."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "터미널과 인터페이스를 렌더링하는 데 사용되는 하드웨어 가속 GPU UI 프레임워크."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI 터미널 에뮬레이션 상태 머신, 그리드 및 스크롤백 엔진."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "크로스 플랫폼 의사 터미널(PTY) 생성 및 크기 조정 라이브러리."

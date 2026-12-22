@@ -857,3 +857,18 @@ msgstr "Denne lenkja fører til ei anna adresse enn ho viser. Opna henne likevel
 
 msgid "Header Opacity"
 msgstr "Topptekstdekning"
+
+msgid "Technologies"
+msgstr "Teknologiar"
+
+msgid "Memory-safe systems programming language powering the terminal core and native platform bindings."
+msgstr "Minnetrygt systemprogrammeringsspråk som driv terminalkjernen og innebygde plattformkoplingar."
+
+msgid "Hardware-accelerated GPU UI framework used to render the terminal and interface."
+msgstr "Maskinvareakselerert GPU-brukargrensesnitt-rammeverk brukt til å teikne terminalen og grensesnittet."
+
+msgid "VT/ANSI terminal emulation state machine, grid, and scrollback engine."
+msgstr "VT/ANSI-terminalemulering-tilstandsmaskin, rutenett og rulleminne-motor."
+
+msgid "Cross-platform pseudo-terminal (PTY) spawning and resizing library."
+msgstr "Plattformuavhengig bibliotek for å starte og endre storleik på pseudoterminalar (PTY)."
