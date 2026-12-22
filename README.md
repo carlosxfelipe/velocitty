@@ -82,6 +82,12 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 brew install carlosxfelipe/tap/velocitty
 ```
 
+> **Note:** On newer Homebrew versions (6.0+), third-party taps require explicit trust before Homebrew loads their casks. If Homebrew reports that tap trust is required, trust this cask first (or trust the entire tap with `brew trust carlosxfelipe/tap`) and re-run the install command:
+>
+> ```bash
+> brew trust --cask carlosxfelipe/tap/velocitty
+> ```
+
 Or download the `.dmg` directly from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases). Before opening it, you can check that the output of this command matches the SHA-256 shown next to the file on the release page:
 
 ```bash
