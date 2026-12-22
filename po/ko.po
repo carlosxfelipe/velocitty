@@ -844,3 +844,9 @@ msgstr "터미널 창 뒤에 반투명 흐림 효과를 적용합니다"
 
 msgid "Background Opacity"
 msgstr "배경 불투명도"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "이 항목은 컴퓨터에서 프로그램을 실행할 수 있습니다. 그래도 여시겠습니까?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "이 링크는 표시된 것과 다른 주소로 연결됩니다. 그래도 여시겠습니까?"

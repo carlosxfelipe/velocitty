@@ -323,10 +323,12 @@ mod tests {
                 "Search Projects",
                 "Session Subtopic",
                 "Window",
+                "Enter: stage draft · Tab: switch agent · Esc: close",
                 "Window Blur",
                 "Apply a translucent blur effect behind the terminal window",
                 "Background Opacity",
-                "Enter: stage draft · Tab: switch agent · Esc: close",
+                "This item may run programs on your computer. Open it anyway?",
+                "This link leads to a different address than it shows. Open it anyway?",
             ] {
                 assert!(
                     parsed.get(key).is_some_and(|v| !v.is_empty()),

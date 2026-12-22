@@ -849,3 +849,9 @@ msgstr "Applica un effetto di sfocatura traslucido dietro la finestra del termin
 
 msgid "Background Opacity"
 msgstr "Opacità dello sfondo"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Questo elemento potrebbe eseguire programmi sul computer. Aprirlo comunque?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Questo link porta a un indirizzo diverso da quello mostrato. Aprirlo comunque?"

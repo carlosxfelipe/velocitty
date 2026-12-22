@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
 use alacritty_terminal::grid::Dimensions;
-use alacritty_terminal::index::{Column, Line, Point as TermPoint, Side};
+use alacritty_terminal::index::{Boundary, Column, Line, Point as TermPoint, Side};
 use alacritty_terminal::selection::SelectionType;
 use alacritty_terminal::term::cell::Flags;
 use alacritty_terminal::term::{TermMode, point_to_viewport, viewport_to_point};
@@ -13,8 +13,9 @@ use gpui::{
     Bounds, ClipboardItem, Context, CursorStyle, ElementInputHandler, Entity, EntityInputHandler,
     EventEmitter, ExternalPaths, FocusHandle, Focusable, Font, FontStyle, FontWeight, Hsla,
     KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point,
-    ScrollDelta, ScrollEvent, SharedString, StrikethroughStyle, TextAlign, TextRun, UTF16Selection,
-    UnderlineStyle, Window, canvas, div, fill, outline, prelude::*, px, svg,
+    PromptButton, PromptLevel, ScrollDelta, ScrollEvent, SharedString, StrikethroughStyle,
+    TextAlign, TextRun, UTF16Selection, UnderlineStyle, Window, canvas, div, fill, outline,
+    prelude::*, px, svg,
 };
 use regex::Regex;
 
@@ -56,6 +57,16 @@ const ACTIVITY_WORKING_WINDOW_MS: u64 = 3_000;
 const ACTIVITY_JUST_SUBMITTED_MS: u64 = 1_500;
 const ACTIVITY_STARTUP_GRACE_MS: u64 = 900;
 const MAX_LAST_OUTPUT_ROWS: i32 = 10_000;
+const MAX_LINK_TEXT_CELLS: usize = 2_048;
+const LINK_PATTERN: &str =
+    r#"(?i)(?:(?:https?|ftp)://|www\.|mailto:)[^\s<>"'`{}|\\^\[\]]+[^\s<>"'`{}|\\^\[\].,;:!?)]"#;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct TermLink {
+    uri: String,
+    /// The visible text shows a web address on another host.
+    misleading: bool,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AgentActivity {
@@ -335,7 +346,7 @@ pub struct TermTab {
     search_input: Entity<TextInput>,
     search_error: bool,
     last_searched: String,
-    hovered_link: Option<String>,
+    hovered_link: Option<TermLink>,
     link_regex: Regex,
     #[cfg(not(target_os = "macos"))]
     fallback_context_menu: Option<FallbackMenuState<Self>>,
@@ -463,10 +474,7 @@ impl TermTab {
                 })
         });
 
-        let link_regex = Regex::new(
-            r#"(?i)(?:(?:https?|ftp)://|www\.|mailto:)[^\s<>"'`{}|\\^\[\]]+[^\s<>"'`{}|\\^\[\].,;:!?)]"#,
-        )
-        .expect("valid link regex");
+        let link_regex = Regex::new(LINK_PATTERN).expect("valid link regex");
 
         let default_title = format_with_tilde(std::path::Path::new(&cwd_str));
         let mut tab = Self {
@@ -1175,14 +1183,8 @@ impl TermTab {
     }
 
     pub fn paste_text(&self, text: &str) {
-        let mode = self.backend.mode();
-        if mode.contains(TermMode::BRACKETED_PASTE) {
-            self.backend.write_bytes(b"\x1b[200~");
-            self.backend.write_bytes(text.as_bytes());
-            self.backend.write_bytes(b"\x1b[201~");
-        } else {
-            self.backend.write_bytes(text.as_bytes());
-        }
+        let bracketed = self.backend.mode().contains(TermMode::BRACKETED_PASTE);
+        self.backend.write_bytes(&paste_payload(text, bracketed));
     }
 
     pub fn select_all(&mut self, cx: &mut Context<Self>) {
@@ -1290,7 +1292,7 @@ impl TermTab {
         Some((term_point, side, col, row))
     }
 
-    fn link_at_point(&self, term_point: TermPoint) -> Option<String> {
+    fn link_at_point(&self, term_point: TermPoint) -> Option<TermLink> {
         let term = self.backend.term.lock();
         let grid = term.grid();
         if term_point.line < term.topmost_line() || term_point.line > term.bottommost_line() {
@@ -1300,7 +1302,28 @@ impl TermTab {
         if let Some(link) = line[term_point.column].hyperlink() {
             let uri = link.uri().to_string();
             if is_allowed_uri(&uri) {
-                return Some(uri);
+                // Collect the whole visible text of the link, across wrapped rows.
+                let step = |mut point: TermPoint, forward: bool| {
+                    let mut text = Vec::new();
+                    while text.len() < MAX_LINK_TEXT_CELLS {
+                        let next = if forward {
+                            point.add(&*term, Boundary::Grid, 1)
+                        } else {
+                            point.sub(&*term, Boundary::Grid, 1)
+                        };
+                        if next == point || grid[next].hyperlink().as_ref() != Some(&link) {
+                            break;
+                        }
+                        text.push(grid[next].c);
+                        point = next;
+                    }
+                    text
+                };
+                let mut text: String = step(term_point, false).into_iter().rev().collect();
+                text.push(line[term_point.column].c);
+                text.extend(step(term_point, true));
+                let misleading = is_misleading_link(&text, &uri, &self.link_regex);
+                return Some(TermLink { uri, misleading });
             }
         }
         let cols = term.columns();
@@ -1322,33 +1345,61 @@ impl TermTab {
                     raw.to_string()
                 };
                 if is_allowed_uri(&uri) {
-                    return Some(uri);
+                    return Some(TermLink {
+                        uri,
+                        misleading: false,
+                    });
                 }
             }
         }
-        extract_local_file_link(&row_str, target_byte, &self.current_directory())
+        extract_local_file_link(&row_str, target_byte, &self.current_directory()).map(|uri| {
+            TermLink {
+                uri,
+                misleading: false,
+            }
+        })
     }
 
-    fn open_link(&self, uri: &str) {
-        if let Some(raw_path) = uri.strip_prefix("file://") {
-            let no_frag = raw_path.split('#').next().unwrap_or(raw_path);
-            let decoded = no_frag.replace("%20", " ");
-            let candidate = Path::new(&decoded);
-            if candidate.exists() {
-                let _ = open::that_detached(candidate);
+    fn open_link(&self, link: &TermLink, window: &mut Window, cx: &mut Context<Self>) {
+        let (target, message) = if let Some(path) = local_link_path(&link.uri) {
+            // Resolve symlinks so the check, the dialog and the open agree.
+            let Ok(path) = path.canonicalize() else {
                 return;
-            }
-            if let Some(stripped) = strip_line_col_suffix(&decoded) {
-                let p = Path::new(stripped);
-                if p.exists() {
-                    let _ = open::that_detached(p);
-                }
-            }
+            };
+            let message = (!opens_without_running(&path))
+                .then(|| tr("This item may run programs on your computer. Open it anyway?"));
+            (path.into_os_string(), message)
+        } else if !is_file_uri(&link.uri) && is_allowed_uri(&link.uri) {
+            (link.uri.clone().into(), None)
+        } else {
             return;
-        }
-        if is_allowed_uri(uri) {
-            let _ = open::that_detached(uri);
-        }
+        };
+        let message = message.or_else(|| {
+            link.misleading.then(|| {
+                tr("This link leads to a different address than it shows. Open it anyway?")
+            })
+        });
+        let Some(message) = message else {
+            let _ = open::that_detached(target);
+            return;
+        };
+
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &message,
+            Some(&printable_target(&target.to_string_lossy())),
+            &[
+                PromptButton::ok(tr("Open")),
+                PromptButton::cancel(tr("Cancel")),
+            ],
+            cx,
+        );
+        cx.spawn(async move |_, _| {
+            if answer.await == Ok(0) {
+                let _ = open::that_detached(target);
+            }
+        })
+        .detach();
     }
 
     fn on_key_down(&mut self, event: &KeyDownEvent, _window: &mut Window, cx: &mut Context<Self>) {
@@ -1416,8 +1467,8 @@ impl TermTab {
         } else {
             event.modifiers.control
         };
-        if link_mod && let Some(uri) = self.link_at_point(term_point) {
-            self.open_link(&uri);
+        if link_mod && let Some(link) = self.link_at_point(term_point) {
+            self.open_link(&link, window, cx);
             return;
         }
 
@@ -2159,13 +2210,13 @@ impl TermTab {
 
     fn build_context_menu_items(
         &self,
-        link: Option<String>,
+        link: Option<TermLink>,
         has_selection: bool,
     ) -> Vec<MenuSpecItem<Self>> {
         let has_last = self.last_output.is_some();
         let mut items: Vec<MenuSpecItem<Self>> = Vec::new();
 
-        if let Some(uri) = link {
+        if let Some(link) = link {
             items.push(MenuSpecItem::action(
                 tr("Open Link"),
                 Some("arrow.up.right.square"),
@@ -2173,8 +2224,8 @@ impl TermTab {
                 false,
                 false,
                 true,
-                move |this: &mut Self, _, _| {
-                    this.open_link(&uri);
+                move |this: &mut Self, window, cx| {
+                    this.open_link(&link, window, cx);
                 },
             ));
             items.push(MenuSpecItem::Divider);
@@ -2291,7 +2342,7 @@ impl TermTab {
     fn open_native_context_menu(
         &mut self,
         position: Point<Pixels>,
-        link: Option<String>,
+        link: Option<TermLink>,
         has_selection: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -2820,6 +2871,123 @@ fn is_allowed_uri(uri: &str) -> bool {
         || lower.starts_with("file://")
 }
 
+fn is_file_uri(uri: &str) -> bool {
+    uri.get(..7)
+        .is_some_and(|scheme| scheme.eq_ignore_ascii_case("file://"))
+}
+
+/// Existing local path a `file://` link points to, without line/column suffixes.
+fn local_link_path(uri: &str) -> Option<PathBuf> {
+    if !is_file_uri(uri) {
+        return None;
+    }
+    let raw_path = &uri[7..];
+    let decoded = raw_path
+        .split('#')
+        .next()
+        .unwrap_or(raw_path)
+        .replace("%20", " ");
+    let candidate = PathBuf::from(&decoded);
+    if candidate.exists() {
+        return Some(candidate);
+    }
+    let stripped = PathBuf::from(strip_line_col_suffix(&decoded)?);
+    stripped.exists().then_some(stripped)
+}
+
+/// Whether the system opens `path` in a viewer or editor instead of running it.
+/// Anything not known to be passive returns `false`, so the user is asked first.
+fn opens_without_running(path: &Path) -> bool {
+    let Ok(meta) = path.metadata() else {
+        return false;
+    };
+    let ext = path
+        .extension()
+        .map(|ext| ext.to_string_lossy().to_ascii_lowercase());
+    if meta.is_dir() {
+        // macOS bundles (.app, .workflow, ...) are directories too.
+        return ext.is_none() && !path.join("Contents").exists();
+    }
+    if !meta.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if meta.permissions().mode() & 0o111 != 0 {
+            return false;
+        }
+    }
+    let Some(ext) = ext else {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        return matches!(
+            name.as_ref(),
+            "README"
+                | "LICENSE"
+                | "COPYING"
+                | "CHANGELOG"
+                | "AUTHORS"
+                | "Makefile"
+                | "Dockerfile"
+                | ".gitignore"
+                | ".gitattributes"
+                | ".editorconfig"
+        );
+    };
+    match ext.as_str() {
+        // Text and data
+        "txt" | "md" | "markdown" | "rst" | "adoc" | "log" | "csv" | "tsv" | "json" | "jsonc"
+        | "jsonl" | "toml" | "yaml" | "yml" | "xml" | "ini" | "cfg" | "conf" | "lock" | "po"
+        | "diff" | "patch" | "tex" | "sql" | "graphql" | "proto"
+        // Source code
+        | "rs" | "c" | "h" | "cc" | "cpp" | "cxx" | "hh" | "hpp" | "m" | "mm" | "go" | "java"
+        | "kt" | "kts" | "swift" | "cs" | "scala" | "hs" | "ml" | "ex" | "exs" | "erl" | "zig"
+        | "dart" | "ts" | "tsx" | "jsx" | "vue" | "svelte" | "css" | "scss" | "less" | "cmake"
+        // Images, documents and media
+        | "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "tif" | "tiff" | "ico" | "heic"
+        | "avif" | "pdf" | "mp3" | "wav" | "flac" | "ogg" | "m4a" | "mp4" | "mov" | "webm"
+        | "mkv" => true,
+        // Windows runs these by default.
+        "js" | "mjs" | "cjs" | "rb" | "pl" | "php" | "lua" => !cfg!(windows),
+        // Scripts such as .py, .sh and .command may have a runner as their opener.
+        _ => false,
+    }
+}
+
+fn link_host(url: &str) -> Option<String> {
+    let rest = match url.split_once("://") {
+        Some((_, rest)) => rest,
+        None if url.get(..4)?.eq_ignore_ascii_case("www.") => url,
+        None => return None,
+    };
+    let authority = rest.split(['/', '\\', '?', '#']).next()?;
+    let host = authority.rsplit('@').next()?.to_ascii_lowercase();
+    Some(host.strip_prefix("www.").unwrap_or(&host).to_string())
+}
+
+/// Whether the visible text of a link shows a web address on a different host.
+fn is_misleading_link(text: &str, uri: &str, link_regex: &Regex) -> bool {
+    link_regex
+        .find_iter(text)
+        .filter_map(|shown| link_host(shown.as_str()))
+        .any(|shown| link_host(uri).as_deref() != Some(shown.as_str()))
+}
+
+/// Replaces characters that could disguise the target shown in the dialog.
+fn printable_target(target: &str) -> String {
+    target
+        .chars()
+        .map(|c| match c {
+            '\u{200b}'..='\u{200f}'
+            | '\u{2028}'..='\u{202e}'
+            | '\u{2060}'..='\u{2069}'
+            | '\u{feff}' => '\u{fffd}',
+            c if c.is_control() => '\u{fffd}',
+            c => c,
+        })
+        .collect()
+}
+
 pub(crate) fn encode_mouse_report(
     button: u8,
     col: usize,
@@ -3103,9 +3271,58 @@ fn encode_keystroke_for_os(
     Some(seq)
 }
 
+/// Bytes to send to the PTY for pasted, dropped or drafted text.
+///
+/// Control characters other than tab and line breaks are dropped: an embedded
+/// `ESC[201~` would end the bracketed paste early, and a raw Ctrl-C would reach
+/// the shell as if it had been typed, letting the rest of the text run.
+fn paste_payload(text: &str, bracketed: bool) -> Vec<u8> {
+    let clean: String = text
+        .chars()
+        .filter(|c| !c.is_control() || matches!(c, '\t' | '\n' | '\r'))
+        .collect();
+    if bracketed {
+        format!("\x1b[200~{clean}\x1b[201~").into_bytes()
+    } else {
+        clean.into_bytes()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paste_payload_cannot_end_bracketed_paste_early() {
+        for text in [
+            "a\x1b[201~\rid\r",
+            "a\x1b[20\x1b[201~1~\rid\r",
+            "a\u{9b}201~\rid\r",
+        ] {
+            let payload = String::from_utf8(paste_payload(text, true)).unwrap();
+            let body = payload
+                .strip_prefix("\x1b[200~")
+                .and_then(|p| p.strip_suffix("\x1b[201~"))
+                .unwrap();
+            assert!(!body.contains(['\x1b', '\u{9b}']), "{body:?}");
+        }
+    }
+
+    #[test]
+    fn paste_payload_drops_control_characters() {
+        assert_eq!(paste_payload("a\x03\x04\x1a\x7f\0b", false), b"ab");
+        assert_eq!(paste_payload("a\x03\rb", true), b"\x1b[200~a\rb\x1b[201~");
+    }
+
+    #[test]
+    fn paste_payload_keeps_regular_text() {
+        let text = "ação 日本語 👩‍💻\n\tindented\r\nend";
+        assert_eq!(paste_payload(text, false), text.as_bytes());
+        assert_eq!(
+            paste_payload(text, true),
+            format!("\x1b[200~{text}\x1b[201~").into_bytes()
+        );
+    }
 
     #[test]
     fn approval_prompt_detection_matches_common_prompts() {
@@ -3246,6 +3463,170 @@ mod tests {
         );
         assert_eq!(extract_local_file_link(line, 0, &dir), None);
 
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn only_passive_files_open_without_confirmation() {
+        let dir = std::env::temp_dir().join(format!("velocitty-safe-open-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for folder in ["plain", ".hidden", "Fake.app", "bundle/Contents"] {
+            std::fs::create_dir_all(dir.join(folder)).unwrap();
+        }
+        for (path, safe) in [
+            ("main.rs", true),
+            ("NOTES.MD", true),
+            ("photo.png", true),
+            ("doc.pdf", true),
+            ("Makefile", true),
+            ("run.command", false),
+            ("setup.sh", false),
+            ("tool.py", false),
+            ("page.html", false),
+            ("link.webloc", false),
+            ("settings.terminal", false),
+            ("app.desktop", false),
+            ("mystery", false),
+        ] {
+            std::fs::write(dir.join(path), "").unwrap();
+            assert_eq!(opens_without_running(&dir.join(path)), safe, "{path}");
+        }
+        assert!(opens_without_running(&dir.join("plain")));
+        assert!(opens_without_running(&dir.join(".hidden")));
+        assert!(!opens_without_running(&dir.join("Fake.app")));
+        assert!(!opens_without_running(&dir.join("bundle")));
+        assert!(!opens_without_running(&dir.join("missing.rs")));
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let tool = dir.join("tool.txt");
+            std::fs::write(&tool, "").unwrap();
+            std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
+            assert!(!opens_without_running(&tool));
+        }
+
+        let source = format!("file://{}", dir.join("main.rs").display());
+        for suffix in ["", ":12:5", "#L10"] {
+            assert_eq!(
+                local_link_path(&format!("{source}{suffix}")),
+                Some(dir.join("main.rs"))
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn misleading_links_are_detected_by_host() {
+        let regex = Regex::new(LINK_PATTERN).unwrap();
+        for (text, uri, misleading) in [
+            ("https://good.com", "https://good.com/page", false),
+            ("https://GOOD.com/a", "http://www.good.com/b", false),
+            ("www.good.com", "https://good.com", false),
+            ("open the docs", "https://good.com", false),
+            ("src/main.rs", "file:///tmp/src/main.rs", false),
+            ("https://good.com", "https://evil.com", true),
+            (
+                "see https://good.com now",
+                "https://good.com@evil.com",
+                true,
+            ),
+            ("https://good.com", "https://evil.com\\@good.com", true),
+            ("www.good.com", "file:///tmp/notes.txt", true),
+        ] {
+            assert_eq!(
+                is_misleading_link(text, uri, &regex),
+                misleading,
+                "{text} -> {uri}"
+            );
+        }
+        assert_eq!(printable_target("a\u{202e}b\nc é"), "a\u{fffd}b\u{fffd}c é");
+    }
+
+    #[cfg(unix)]
+    #[gpui::test]
+    async fn risky_links_ask_before_opening(cx: &mut gpui::TestAppContext) {
+        cx.executor().allow_parking();
+        cx.update(|cx| {
+            let mut state = crate::app_state::AppState::new();
+            state.settings.shell = "/bin/sh".to_string();
+            state.settings.ai_workspace_roots.clear();
+            cx.set_global(state);
+            crate::fonts::setup(cx);
+        });
+        let dir = std::env::temp_dir().join(format!("velocitty-ask-open-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let dir = dir.canonicalize().unwrap();
+        let script = dir.join("run.command");
+        std::fs::write(&script, "").unwrap();
+        std::os::unix::fs::symlink(&script, dir.join("notes.txt")).unwrap();
+
+        // A terminal link that shows one address and leads to another.
+        let command = [
+            "/bin/sh".to_string(),
+            "-c".to_string(),
+            r"printf '\033]8;;https://evil.example/\033\\https://good.example\033]8;;\033\\'; sleep 20"
+                .to_string(),
+        ];
+        let handle = cx.open_window(gpui::size(px(900.0), px(600.0)), |_, cx| {
+            let state = cx.global::<crate::app_state::AppState>();
+            let settings = state.settings.clone();
+            let scheme = state.palettes[0].dark.clone();
+            TermTab::new(
+                u64::MAX,
+                settings,
+                scheme,
+                Some(&command),
+                Some("/tmp"),
+                None,
+                None,
+                cx,
+            )
+            .unwrap()
+        });
+        let mut printed = None;
+        for _ in 0..100 {
+            printed = handle
+                .update(cx, |tab, _, _| {
+                    tab.link_at_point(TermPoint::new(Line(0), Column(10)))
+                })
+                .unwrap();
+            if printed.as_ref().is_some_and(|link| link.misleading) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let printed = printed.expect("link should be printed");
+        assert_eq!(printed.uri, "https://evil.example/");
+        assert!(printed.misleading);
+
+        // The answer is always Cancel, so the test never opens anything.
+        let disguised = TermLink {
+            uri: format!("file://{}", dir.join("notes.txt").display()),
+            misleading: false,
+        };
+        for (link, shown) in [
+            (disguised, script.display().to_string()),
+            (printed, "https://evil.example/".to_string()),
+        ] {
+            handle
+                .update(cx, |tab, window, cx| tab.open_link(&link, window, cx))
+                .unwrap();
+            assert_eq!(cx.pending_prompt().expect("should ask first").1, shown);
+            cx.simulate_prompt_answer(&tr("Cancel"));
+            cx.run_until_parked();
+            assert!(!cx.has_pending_prompt());
+        }
+
+        handle
+            .update(cx, |tab, window, _| {
+                tab.closing = true;
+                tab.cleanup_hook_status();
+                tab.backend.hangup();
+                window.remove_window();
+            })
+            .unwrap();
         let _ = std::fs::remove_dir_all(&dir);
     }
 

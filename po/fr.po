@@ -850,3 +850,9 @@ msgstr "Applique un effet de flou translucide derrière la fenêtre du terminal"
 
 msgid "Background Opacity"
 msgstr "Opacité de l'arrière-plan"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Cet élément peut exécuter des programmes sur votre ordinateur. L’ouvrir quand même ?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Ce lien mène à une adresse différente de celle affichée. L’ouvrir quand même ?"

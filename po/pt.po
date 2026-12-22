@@ -851,3 +851,9 @@ msgstr "Aplica um efeito de desfoque translúcido atrás da janela do terminal"
 
 msgid "Background Opacity"
 msgstr "Opacidade do Fundo"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Este item pode executar programas no seu computador. Abrir mesmo assim?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Esta ligação leva a um endereço diferente do apresentado. Abrir mesmo assim?"

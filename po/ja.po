@@ -846,3 +846,9 @@ msgstr "ターミナルウィンドウの背後に半透明のぼかし効果を
 
 msgid "Background Opacity"
 msgstr "背景の不透明度"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "この項目はコンピューター上でプログラムを実行する可能性があります。それでも開きますか？"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "このリンクは表示とは異なるアドレスに移動します。それでも開きますか？"
