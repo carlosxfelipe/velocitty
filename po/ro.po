@@ -106,417 +106,417 @@ msgstr "Paletă"
 
 #: velocitty/preferences.py:107
 msgid "Text"
-msgstr ""
+msgstr "Text"
 
 #: velocitty/preferences.py:109
 msgid "Line Spacing"
-msgstr ""
+msgstr "Spațiere linii"
 
 #: velocitty/preferences.py:110
 msgid "Column Spacing"
-msgstr ""
+msgstr "Spațiere coloane"
 
 #: velocitty/preferences.py:111
 msgid "Bright Colors for Bold"
-msgstr ""
+msgstr "Culori luminoase pentru aldin"
 
 #: velocitty/preferences.py:116
 msgid "Windows and Tabs"
-msgstr ""
+msgstr "Ferestre și file"
 
 #: velocitty/preferences.py:117
 msgid "Windows"
-msgstr ""
+msgstr "Ferestre"
 
 #: velocitty/preferences.py:118
 msgid "Columns"
-msgstr ""
+msgstr "Coloane"
 
 #: velocitty/preferences.py:119
 msgid "Rows"
-msgstr ""
+msgstr "Rânduri"
 
 #: velocitty/preferences.py:120
 msgid "New Terminal Opens"
-msgstr ""
+msgstr "Noul terminal se deschide"
 
 #: velocitty/preferences.py:121
 msgid "In a Tab"
-msgstr ""
+msgstr "Într-o filă"
 
 #: velocitty/preferences.py:121
 msgid "In a Window"
-msgstr ""
+msgstr "Într-o fereastră"
 
 #: velocitty/preferences.py:122 velocitty/preferences.py:128
 #: velocitty/preferences.py:171
 msgid "Shorten Paths"
-msgstr ""
+msgstr "Scurtează căile"
 
 #: velocitty/preferences.py:123 velocitty/preferences.py:129
 #: velocitty/preferences.py:172
 msgid "Don't Shorten"
-msgstr ""
+msgstr "Nu scurta"
 
 #: velocitty/preferences.py:123 velocitty/preferences.py:129
 #: velocitty/preferences.py:172
 msgid "Last Folder"
-msgstr ""
+msgstr "Ultimul dosar"
 
 #: velocitty/preferences.py:123 velocitty/preferences.py:129
 #: velocitty/preferences.py:172
 msgid "Last Two Folders"
-msgstr ""
+msgstr "Ultimele două dosare"
 
 #: velocitty/preferences.py:124 velocitty/preferences.py:130
 #: velocitty/preferences.py:173
 msgid "Last Three Folders"
-msgstr ""
+msgstr "Ultimele trei dosare"
 
 #: velocitty/preferences.py:127 velocitty/shortcuts.py:36
 msgid "Tabs"
-msgstr ""
+msgstr "File"
 
 #: velocitty/preferences.py:131
 msgid "Highlight Running Commands"
-msgstr ""
+msgstr "Evidențiază comenzile în execuție"
 
 #: velocitty/preferences.py:132
 msgid "Color the tab and the headerbar while a command is running"
-msgstr ""
+msgstr "Colorează fila și bara de antet cât timp rulează o comandă"
 
 #: velocitty/preferences.py:133
 msgid "Highlight Remote and Admin Sessions"
-msgstr ""
+msgstr "Evidențiază sesiunile la distanță și de administrator"
 
 #: velocitty/preferences.py:134
 msgid "Color the tab and the headerbar for remote and admin sessions"
-msgstr ""
+msgstr "Colorează fila și bara de antet pentru sesiunile la distanță și de administrator"
 
 #: velocitty/preferences.py:135
 msgid "Visual Bell"
-msgstr ""
+msgstr "Clopoțel vizual"
 
 #: velocitty/preferences.py:136
 msgid "Flash the headerbar when a program rings the bell"
-msgstr ""
+msgstr "Clipește bara de antet când un program sună clopoțelul"
 
 #: velocitty/preferences.py:140 velocitty/preferences.py:141
 msgid "Scrolling"
-msgstr ""
+msgstr "Derulare"
 
 #: velocitty/preferences.py:142
 msgid "Scrollbars"
-msgstr ""
+msgstr "Bare de derulare"
 
 #: velocitty/preferences.py:143
 msgid "Use System Scrollbars"
-msgstr ""
+msgstr "Folosește barele de derulare ale sistemului"
 
 #: velocitty/preferences.py:143
 msgid "Always Visible"
-msgstr ""
+msgstr "Întotdeauna vizibile"
 
 #: velocitty/preferences.py:143
 msgid "Hidden"
-msgstr ""
+msgstr "Ascunse"
 
 #: velocitty/preferences.py:144
 msgid "Scroll to the bottom when you press a key"
-msgstr ""
+msgstr "Derulează în jos la apăsarea unei taste"
 
 #: velocitty/preferences.py:145
 msgid "Scroll to the bottom when new output is printed"
-msgstr ""
+msgstr "Derulează în jos la afișarea unei ieșiri noi"
 
 #: velocitty/preferences.py:146
 msgid "Limit the number of printed lines"
-msgstr ""
+msgstr "Limitează numărul de linii afișate"
 
 #: velocitty/preferences.py:148
 msgid "Lines"
-msgstr ""
+msgstr "Linii"
 
 #: velocitty/preferences.py:153 velocitty/preferences.py:154
 #: velocitty/preferences.py:159
 msgid "Shell"
-msgstr ""
+msgstr "Shell"
 
 #: velocitty/preferences.py:155
 msgid "System Default"
-msgstr ""
+msgstr "Implicit de sistem"
 
 #: velocitty/preferences.py:161
 msgid "Startup Command"
-msgstr ""
+msgstr "Comandă la pornire"
 
 #: velocitty/preferences.py:162
 msgid "Command to run at start"
-msgstr ""
+msgstr "Comanda de executat la pornire"
 
 #: velocitty/preferences.py:166
 msgid "Prompt"
-msgstr ""
+msgstr "Prompt"
 
 #: velocitty/preferences.py:167
 msgid "Cursor Shape"
-msgstr ""
+msgstr "Forma cursorului"
 
 #: velocitty/preferences.py:168
 msgid "Block"
-msgstr ""
+msgstr "Bloc"
 
 #: velocitty/preferences.py:168
 msgid "I-Beam"
-msgstr ""
+msgstr "Bară verticală"
 
 #: velocitty/preferences.py:168
 msgid "Underline"
-msgstr ""
+msgstr "Subliniere"
 
 #: velocitty/preferences.py:169
 msgid "Cursor Blinking"
-msgstr ""
+msgstr "Clipire cursor"
 
 #: velocitty/preferences.py:170
 msgid "Follow System"
-msgstr ""
+msgstr "Urmează sistemul"
 
 #: velocitty/preferences.py:170
 msgid "Enabled"
-msgstr ""
+msgstr "Activat"
 
 #: velocitty/preferences.py:170
 msgid "Disabled"
-msgstr ""
+msgstr "Dezactivat"
 
 #: velocitty/preferences.py:174
 msgid "Only in new tabs"
-msgstr ""
+msgstr "Numai în file noi"
 
 #: velocitty/preferences.py:182
 msgid "Use System _Font"
-msgstr ""
+msgstr "Folosește _fontul sistemului"
 
 #: velocitty/preferences.py:195
 msgid "Font"
-msgstr ""
+msgstr "Font"
 
 #: velocitty/preferences.py:202
 msgid "Select Font"
-msgstr ""
+msgstr "Selectează fontul"
 
 #: velocitty/searchbar.py:26
 msgid "Search"
-msgstr ""
+msgstr "Caută"
 
 #: velocitty/searchbar.py:27
 msgid "Previous Match"
-msgstr ""
+msgstr "Potrivirea anterioară"
 
 #: velocitty/searchbar.py:28
 msgid "Next Match"
-msgstr ""
+msgstr "Potrivirea următoare"
 
 #: velocitty/searchbar.py:38
 msgid "Case Sensitive"
-msgstr ""
+msgstr "Sensibil la majuscule/minuscule"
 
 #: velocitty/searchbar.py:39
 msgid "Whole Word"
-msgstr ""
+msgstr "Cuvânt întreg"
 
 #: velocitty/searchbar.py:40
 msgid "Wrap Around"
-msgstr ""
+msgstr "Continuă de la început"
 
 #: velocitty/searchbar.py:41
 msgid "Regular Expression"
-msgstr ""
+msgstr "Expresie regulată"
 
 #: velocitty/searchbar.py:43
 msgid "Search Options"
-msgstr ""
+msgstr "Opțiuni de căutare"
 
 #: velocitty/searchbar.py:48
 msgid "Close"
-msgstr ""
+msgstr "Închide"
 
 #: velocitty/shortcuts.py:13
 msgid "General"
-msgstr ""
+msgstr "General"
 
 #: velocitty/shortcuts.py:16
 msgid "Close Tab"
-msgstr ""
+msgstr "Închide fila"
 
 #: velocitty/shortcuts.py:17
 msgid "Customize Tab"
-msgstr ""
+msgstr "Personalizează fila"
 
 #: velocitty/shortcuts.py:18
 msgid "View Custom Tabs"
-msgstr ""
+msgstr "Vezi filele personalizate"
 
 #: velocitty/shortcuts.py:19
 msgid "View All Tabs"
-msgstr ""
+msgstr "Vezi toate filele"
 
 #: velocitty/shortcuts.py:20
 msgid "Main Menu"
-msgstr ""
+msgstr "Meniul principal"
 
 #: velocitty/shortcuts.py:21
 msgid "Full Screen"
-msgstr ""
+msgstr "Ecran complet"
 
 #: velocitty/shortcuts.py:23 velocitty/shortcuts.py:60 velocitty/window.py:99
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "Scurtături de tastatură"
 
 #: velocitty/shortcuts.py:24
 msgid "Quit"
-msgstr ""
+msgstr "Ieșire"
 
 #: velocitty/shortcuts.py:27 velocitty/tab.py:498
 msgid "Copy"
-msgstr ""
+msgstr "Copiază"
 
 #: velocitty/shortcuts.py:28 velocitty/tab.py:500
 msgid "Paste"
-msgstr ""
+msgstr "Lipește"
 
 #: velocitty/shortcuts.py:30
 msgid "Find"
-msgstr ""
+msgstr "Găsește"
 
 #: velocitty/shortcuts.py:31
 msgid "Context Menu"
-msgstr ""
+msgstr "Meniu contextual"
 
 #: velocitty/shortcuts.py:32 velocitty/window.py:432
 msgid "Zoom In"
-msgstr ""
+msgstr "Mărește"
 
 #: velocitty/shortcuts.py:33 velocitty/window.py:430
 msgid "Zoom Out"
-msgstr ""
+msgstr "Micșorează"
 
 #: velocitty/shortcuts.py:34 velocitty/window.py:434
 msgid "Reset Zoom"
-msgstr ""
+msgstr "Resetează zoomul"
 
 #: velocitty/shortcuts.py:37
 msgid "Previous Tab"
-msgstr ""
+msgstr "Fila anterioară"
 
 #: velocitty/shortcuts.py:38
 msgid "Next Tab"
-msgstr ""
+msgstr "Fila următoare"
 
 #: velocitty/shortcuts.py:39
 msgid "Last Active Tab"
-msgstr ""
+msgstr "Ultima filă activă"
 
 #: velocitty/shortcuts.py:40
 msgid "Move Tab Left"
-msgstr ""
+msgstr "Mută fila la stânga"
 
 #: velocitty/shortcuts.py:41
 msgid "Move Tab Right"
-msgstr ""
+msgstr "Mută fila la dreapta"
 
 #: velocitty/shortcuts.py:42
 msgid "Switch to Tab 1"
-msgstr ""
+msgstr "Comută la fila 1"
 
 #: velocitty/shortcuts.py:43
 msgid "Switch to Tab 2"
-msgstr ""
+msgstr "Comută la fila 2"
 
 #: velocitty/shortcuts.py:44
 msgid "Switch to Tab 3"
-msgstr ""
+msgstr "Comută la fila 3"
 
 #: velocitty/shortcuts.py:45
 msgid "Switch to Tab 4"
-msgstr ""
+msgstr "Comută la fila 4"
 
 #: velocitty/shortcuts.py:46
 msgid "Switch to Tab 5"
-msgstr ""
+msgstr "Comută la fila 5"
 
 #: velocitty/shortcuts.py:47
 msgid "Switch to Tab 6"
-msgstr ""
+msgstr "Comută la fila 6"
 
 #: velocitty/shortcuts.py:48
 msgid "Switch to Tab 7"
-msgstr ""
+msgstr "Comută la fila 7"
 
 #: velocitty/shortcuts.py:49
 msgid "Switch to Tab 8"
-msgstr ""
+msgstr "Comută la fila 8"
 
 #: velocitty/shortcuts.py:50
 msgid "Switch to Tab 9"
-msgstr ""
+msgstr "Comută la fila 9"
 
 #: velocitty/shortcuts.py:51
 msgid "Switch to Tab 10"
-msgstr ""
+msgstr "Comută la fila 10"
 
 #: velocitty/tab.py:491
 msgid "Open Link"
-msgstr ""
+msgstr "Deschide linkul"
 
 #: velocitty/tab.py:499
 msgid "Copy Last Output"
-msgstr ""
+msgstr "Copiază ultima ieșire"
 
 #: velocitty/tab.py:504
 msgid "Find…"
-msgstr ""
+msgstr "Găsește…"
 
 #: velocitty/window.py:79
 msgid "Leave Full Screen"
-msgstr ""
+msgstr "Ieși din ecran complet"
 
 #: velocitty/window.py:100
 msgid "About"
-msgstr ""
+msgstr "Despre"
 
 #: velocitty/window.py:244
 msgid "Close Tab?"
-msgstr ""
+msgstr "Închizi fila?"
 
 #: velocitty/window.py:258
 msgid "Some processes are still running."
-msgstr ""
+msgstr "Unele procese încă rulează."
 
 #: velocitty/window.py:259
 msgid "_Cancel"
-msgstr ""
+msgstr "_Anulează"
 
 #: velocitty/window.py:260
 msgid "_Close"
-msgstr ""
+msgstr "_Închide"
 
 #: velocitty/window.py:404
 msgid "Follow System Style"
-msgstr ""
+msgstr "Urmează stilul sistemului"
 
 #: velocitty/window.py:405
 msgid "Light Style"
-msgstr ""
+msgstr "Stil luminos"
 
 #: velocitty/window.py:406
 msgid "Dark Style"
-msgstr ""
+msgstr "Stil întunecat"
 
 #: velocitty/window.py:610
 msgid "Close Window?"
-msgstr ""
+msgstr "Închizi fereastra?"
 
 msgid "AI & Agents"
 msgstr "AI și agenți"

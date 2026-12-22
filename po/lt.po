@@ -120,7 +120,7 @@ msgstr "Tarpai tarp stulpelių"
 
 #: velocitty/preferences.py:111
 msgid "Bright Colors for Bold"
-msgstr ""
+msgstr "Ryškios spalvos paryškintam tekstui"
 
 #: velocitty/preferences.py:116
 msgid "Windows and Tabs"
@@ -181,11 +181,11 @@ msgstr "Kortelės"
 
 #: velocitty/preferences.py:131
 msgid "Highlight Running Commands"
-msgstr ""
+msgstr "Paryškinti vykdomas komandas"
 
 #: velocitty/preferences.py:132
 msgid "Color the tab and the headerbar while a command is running"
-msgstr ""
+msgstr "Spalvinti kortelę ir antraštės juostą, kol vykdoma komanda"
 
 #: velocitty/preferences.py:133
 msgid "Highlight Remote and Admin Sessions"
@@ -193,7 +193,7 @@ msgstr "Paryškinti nuotolinius ir administratoriaus seansus"
 
 #: velocitty/preferences.py:134
 msgid "Color the tab and the headerbar for remote and admin sessions"
-msgstr ""
+msgstr "Spalvinti kortelę ir antraštės juostą nuotoliniams ir administratoriaus seansams"
 
 #: velocitty/preferences.py:135
 msgid "Visual Bell"
@@ -201,7 +201,7 @@ msgstr "Vaizdinis skambutis"
 
 #: velocitty/preferences.py:136
 msgid "Flash the headerbar when a program rings the bell"
-msgstr ""
+msgstr "Sumirksėti antraštės juostą, kai programa suskamba"
 
 #: velocitty/preferences.py:140 velocitty/preferences.py:141
 msgid "Scrolling"
@@ -258,7 +258,7 @@ msgstr "Komanda, kurią paleisti paleidimo metu"
 
 #: velocitty/preferences.py:166
 msgid "Prompt"
-msgstr ""
+msgstr "Raginimas"
 
 #: velocitty/preferences.py:167
 msgid "Cursor Shape"
@@ -282,7 +282,7 @@ msgstr "Žymeklio mirksėjimas"
 
 #: velocitty/preferences.py:170
 msgid "Follow System"
-msgstr ""
+msgstr "Laikytis sistemos"
 
 #: velocitty/preferences.py:170
 msgid "Enabled"
@@ -330,7 +330,7 @@ msgstr "Visas žodis"
 
 #: velocitty/searchbar.py:40
 msgid "Wrap Around"
-msgstr ""
+msgstr "Ieškoti ratu"
 
 #: velocitty/searchbar.py:41
 msgid "Regular Expression"
@@ -418,7 +418,7 @@ msgstr "Kita kortelė"
 
 #: velocitty/shortcuts.py:39
 msgid "Last Active Tab"
-msgstr ""
+msgstr "Paskutinė aktyvi kortelė"
 
 #: velocitty/shortcuts.py:40
 msgid "Move Tab Left"
@@ -474,7 +474,7 @@ msgstr "Atverti nuorodą"
 
 #: velocitty/tab.py:499
 msgid "Copy Last Output"
-msgstr ""
+msgstr "Kopijuoti paskutinę išvestį"
 
 #: velocitty/tab.py:504
 msgid "Find…"
@@ -482,7 +482,7 @@ msgstr "Rasti…"
 
 #: velocitty/window.py:79
 msgid "Leave Full Screen"
-msgstr ""
+msgstr "Išeiti iš viso ekrano"
 
 #: velocitty/window.py:100
 msgid "About"
@@ -494,7 +494,7 @@ msgstr "Užverti kortelę?"
 
 #: velocitty/window.py:258
 msgid "Some processes are still running."
-msgstr ""
+msgstr "Kai kurie procesai vis dar vykdomi."
 
 #: velocitty/window.py:259
 msgid "_Cancel"
@@ -506,7 +506,7 @@ msgstr "_Užverti"
 
 #: velocitty/window.py:404
 msgid "Follow System Style"
-msgstr ""
+msgstr "Laikytis sistemos stiliaus"
 
 #: velocitty/window.py:405
 msgid "Light Style"

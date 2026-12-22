@@ -64,7 +64,7 @@ msgstr "Kartica pokretanje"
 
 #: velocitty/customize.py:50 velocitty/custom_tabs_page.py:85
 msgid "Opens when the terminal launches"
-msgstr ""
+msgstr "Otvara se pri pokretanju terminala"
 
 #: velocitty/custom_tabs_page.py:19 velocitty/window.py:73
 msgid "Custom Tabs"
@@ -183,7 +183,7 @@ msgstr "Istakni pokrenuti naredbi"
 
 #: velocitty/preferences.py:132
 msgid "Color the tab and the headerbar while a command is running"
-msgstr ""
+msgstr "Oboji karticu i traku zaglavlja dok se naredba izvršava"
 
 #: velocitty/preferences.py:133
 msgid "Highlight Remote and Admin Sessions"
@@ -191,7 +191,7 @@ msgstr "Istaknite udaljene i administratorske sesije"
 
 #: velocitty/preferences.py:134
 msgid "Color the tab and the headerbar for remote and admin sessions"
-msgstr ""
+msgstr "Oboji karticu i traku zaglavlja za udaljene i administratorske sesije"
 
 #: velocitty/preferences.py:135
 msgid "Visual Bell"
@@ -199,7 +199,7 @@ msgstr "Vizualno zvono"
 
 #: velocitty/preferences.py:136
 msgid "Flash the headerbar when a program rings the bell"
-msgstr ""
+msgstr "Zatreperi traku zaglavlja kad program zazvoni"
 
 #: velocitty/preferences.py:140 velocitty/preferences.py:141
 msgid "Scrolling"
@@ -211,7 +211,7 @@ msgstr "Trake pomicanja"
 
 #: velocitty/preferences.py:143
 msgid "Use System Scrollbars"
-msgstr ""
+msgstr "Koristi trake pomicanja sustava"
 
 #: velocitty/preferences.py:143
 msgid "Always Visible"
@@ -223,15 +223,15 @@ msgstr "Skriveno"
 
 #: velocitty/preferences.py:144
 msgid "Scroll to the bottom when you press a key"
-msgstr ""
+msgstr "Klizi na dno pri pritisku tipke"
 
 #: velocitty/preferences.py:145
 msgid "Scroll to the bottom when new output is printed"
-msgstr ""
+msgstr "Klizi na dno pri ispisu novog izlaza"
 
 #: velocitty/preferences.py:146
 msgid "Limit the number of printed lines"
-msgstr ""
+msgstr "Ograniči broj ispisanih redaka"
 
 #: velocitty/preferences.py:148
 msgid "Lines"
@@ -252,7 +252,7 @@ msgstr "Naredba pri pokretanju"
 
 #: velocitty/preferences.py:162
 msgid "Command to run at start"
-msgstr ""
+msgstr "Naredba za pokretanje na početku"
 
 #: velocitty/preferences.py:166
 msgid "Prompt"
@@ -260,7 +260,7 @@ msgstr "Upit"
 
 #: velocitty/preferences.py:167
 msgid "Cursor Shape"
-msgstr ""
+msgstr "Oblik pokazivača"
 
 #: velocitty/preferences.py:168
 msgid "Block"
@@ -292,11 +292,11 @@ msgstr "Onemogućeno"
 
 #: velocitty/preferences.py:174
 msgid "Only in new tabs"
-msgstr ""
+msgstr "Samo u novim karticama"
 
 #: velocitty/preferences.py:182
 msgid "Use System _Font"
-msgstr "Koristite Sustavni _ Font"
+msgstr "Koristite Sustavni _Font"
 
 #: velocitty/preferences.py:195
 msgid "Font"
@@ -312,11 +312,11 @@ msgstr "Pretraži"
 
 #: velocitty/searchbar.py:27
 msgid "Previous Match"
-msgstr ""
+msgstr "Prethodno podudaranje"
 
 #: velocitty/searchbar.py:28
 msgid "Next Match"
-msgstr ""
+msgstr "Sljedeće podudaranje"
 
 #: velocitty/searchbar.py:38
 msgid "Case Sensitive"
@@ -328,7 +328,7 @@ msgstr "Cijela riječ"
 
 #: velocitty/searchbar.py:40
 msgid "Wrap Around"
-msgstr ""
+msgstr "Kružna pretraga"
 
 #: velocitty/searchbar.py:41
 msgid "Regular Expression"
@@ -356,11 +356,11 @@ msgstr "Prilagodi karticu"
 
 #: velocitty/shortcuts.py:18
 msgid "View Custom Tabs"
-msgstr ""
+msgstr "Prikaži prilagođene kartice"
 
 #: velocitty/shortcuts.py:19
 msgid "View All Tabs"
-msgstr ""
+msgstr "Prikaži sve kartice"
 
 #: velocitty/shortcuts.py:20
 msgid "Main Menu"
@@ -416,7 +416,7 @@ msgstr "Sljedeća kartica"
 
 #: velocitty/shortcuts.py:39
 msgid "Last Active Tab"
-msgstr ""
+msgstr "Posljednja aktivna kartica"
 
 #: velocitty/shortcuts.py:40
 msgid "Move Tab Left"
@@ -472,7 +472,7 @@ msgstr "Otvori poveznicu"
 
 #: velocitty/tab.py:499
 msgid "Copy Last Output"
-msgstr ""
+msgstr "Kopiraj zadnji izlaz"
 
 #: velocitty/tab.py:504
 msgid "Find…"
@@ -492,7 +492,7 @@ msgstr "Zatvori karticu?"
 
 #: velocitty/window.py:258
 msgid "Some processes are still running."
-msgstr ""
+msgstr "Neki se procesi još uvijek izvode."
 
 #: velocitty/window.py:259
 msgid "_Cancel"
@@ -508,15 +508,15 @@ msgstr "Prati Izgled sustava"
 
 #: velocitty/window.py:405
 msgid "Light Style"
-msgstr ""
+msgstr "Svijetli stil"
 
 #: velocitty/window.py:406
 msgid "Dark Style"
-msgstr ""
+msgstr "Tamni stil"
 
 #: velocitty/window.py:610
 msgid "Close Window?"
-msgstr ""
+msgstr "Zatvori prozor?"
 
 msgid "AI & Agents"
 msgstr "AI i agenti"

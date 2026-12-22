@@ -60,7 +60,7 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
   - Drag-and-drop files/folders onto the terminal (quotes paths automatically and prepends `cd ` for a folder on an empty prompt)
   - Resize & zoom HUD indicator
 - **Internationalization (`po/*.po`)**:
-  - Embeds all 46 upstream translation files from `po/` and automatically detects the system locale
+  - Embeds all 47 translation files from `po/` and automatically detects the system locale
 - **AI & Coding Agents Integration** *(inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty))*:
   - **Dedicated Preferences Tab (`AI & Agents`)**: Enable/disable AI features, choose your default CLI agent (`Claude`, `Copilot`, `Agy`, `OpenCode`) with live `PATH` detection, and configure every behavior below from one place
   - **Live Agent Activity & Smart Tab Titles**: Opt-in hook integration (`velocitty agent-hook`) for **Claude Code**, **GitHub Copilot CLI**, and **Agy** — plus heuristic PTY/title fallback — showing subtle `Working`, `Waiting`, `Done`, and `Error` status indicators in tabs, the headerbar, and `F4` Overview, and optionally adopting concise task titles without overriding custom tab names

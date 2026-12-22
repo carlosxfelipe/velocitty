@@ -332,7 +332,7 @@ msgstr "Palavra Inteira"
 
 #: velocitty/searchbar.py:40
 msgid "Wrap Around"
-msgstr ""
+msgstr "Dar a volta"
 
 #: velocitty/searchbar.py:41
 msgid "Regular Expression"

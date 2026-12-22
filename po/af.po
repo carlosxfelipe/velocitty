@@ -139,15 +139,15 @@ msgstr "Rye"
 
 #: velocitty/preferences.py:120
 msgid "New Terminal Opens"
-msgstr ""
+msgstr "Nuwe terminaal open"
 
 #: velocitty/preferences.py:121
 msgid "In a Tab"
-msgstr ""
+msgstr "In 'n oortjie"
 
 #: velocitty/preferences.py:121
 msgid "In a Window"
-msgstr ""
+msgstr "In 'n venster"
 
 #: velocitty/preferences.py:122 velocitty/preferences.py:128
 #: velocitty/preferences.py:171
@@ -188,11 +188,11 @@ msgstr "Kleur die oortjie en die kopbalk terwyl 'n opdrag loop"
 
 #: velocitty/preferences.py:133
 msgid "Highlight Remote and Admin Sessions"
-msgstr ""
+msgstr "Lig afgeleë en adminsessies uit"
 
 #: velocitty/preferences.py:134
 msgid "Color the tab and the headerbar for remote and admin sessions"
-msgstr ""
+msgstr "Kleur die oortjie en die kopbalk vir afgeleë en adminsessies"
 
 #: velocitty/preferences.py:135
 msgid "Visual Bell"
@@ -469,7 +469,7 @@ msgstr "Wissel na oortjie 10"
 
 #: velocitty/tab.py:491
 msgid "Open Link"
-msgstr ""
+msgstr "Open skakel"
 
 #: velocitty/tab.py:499
 msgid "Copy Last Output"
@@ -489,7 +489,7 @@ msgstr "Aangaande"
 
 #: velocitty/window.py:244
 msgid "Close Tab?"
-msgstr ""
+msgstr "Sluit oortjie?"
 
 #: velocitty/window.py:258
 msgid "Some processes are still running."
