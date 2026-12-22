@@ -847,3 +847,9 @@ msgstr "Programmen erlauben, Text in die Zwischenablage zu kopieren"
 
 msgid "A program copied text to the clipboard"
 msgstr "Ein Programm hat Text in die Zwischenablage kopiert"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Dieses Element kann Programme auf Ihrem Computer ausführen. Trotzdem öffnen?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Dieser Link führt zu einer anderen Adresse als angezeigt. Trotzdem öffnen?"

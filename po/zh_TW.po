@@ -847,3 +847,9 @@ msgstr "允許程式將文字複製到剪貼簿"
 
 msgid "A program copied text to the clipboard"
 msgstr "程式已將文字複製到剪貼簿"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "此項目可能會在您的電腦上執行程式。仍要開啟嗎？"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "此連結指向的位址與顯示的不同。仍要開啟嗎？"

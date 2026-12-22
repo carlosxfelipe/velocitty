@@ -853,3 +853,9 @@ msgstr "Autoriser les programmes à copier du texte dans le presse-papiers"
 
 msgid "A program copied text to the clipboard"
 msgstr "Un programme a copié du texte dans le presse-papiers"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Cet élément peut exécuter des programmes sur votre ordinateur. L’ouvrir quand même ?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Ce lien mène à une adresse différente de celle affichée. L’ouvrir quand même ?"

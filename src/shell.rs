@@ -478,7 +478,17 @@ pub fn quote_shell_path(path: &Path) -> String {
     }
     #[cfg(not(windows))]
     {
-        format!("'{}'", s.replace('\'', "'\\''"))
+        // Backslashes go outside the quotes too: fish honors `\'` inside them.
+        let mut quoted = String::from("'");
+        for c in s.chars() {
+            match c {
+                '\'' => quoted.push_str("'\\''"),
+                '\\' => quoted.push_str("'\\\\'"),
+                _ => quoted.push(c),
+            }
+        }
+        quoted.push('\'');
+        quoted
     }
 }
 
@@ -509,6 +519,9 @@ mod tests {
             quote_shell_path(Path::new("/tmp/it's here")),
             "'/tmp/it'\\''s here'"
         );
+        // fish treats `\'` as an escape even inside single quotes.
+        #[cfg(not(windows))]
+        assert_eq!(quote_shell_path(Path::new(r"a\'b")), r"'a'\\''\''b'");
     }
 
     #[cfg(target_os = "macos")]

@@ -852,3 +852,9 @@ msgstr "Consenti ai programmi di copiare testo negli appunti"
 
 msgid "A program copied text to the clipboard"
 msgstr "Un programma ha copiato del testo negli appunti"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Questo elemento potrebbe eseguire programmi sul computer. Aprirlo comunque?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Questo link porta a un indirizzo diverso da quello mostrato. Aprirlo comunque?"

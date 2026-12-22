@@ -851,3 +851,9 @@ msgstr "Permitir que programas copiem texto para a área de transferência"
 
 msgid "A program copied text to the clipboard"
 msgstr "Um programa copiou texto para a área de transferência"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Este item pode executar programas no seu computador. Abrir mesmo assim?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Este link leva a um endereço diferente do exibido. Abrir mesmo assim?"

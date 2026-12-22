@@ -847,3 +847,9 @@ msgstr "允许程序将文本复制到剪贴板"
 
 msgid "A program copied text to the clipboard"
 msgstr "程序已将文本复制到剪贴板"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "此项目可能会在您的计算机上运行程序。仍要打开吗？"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "此链接指向的地址与显示的不同。仍要打开吗？"

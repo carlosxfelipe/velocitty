@@ -851,3 +851,9 @@ msgstr "Permitir que los programas copien texto al portapapeles"
 
 msgid "A program copied text to the clipboard"
 msgstr "Un programa copió texto al portapapeles"
+
+msgid "This item may run programs on your computer. Open it anyway?"
+msgstr "Este elemento puede ejecutar programas en su equipo. ¿Abrirlo de todos modos?"
+
+msgid "This link leads to a different address than it shows. Open it anyway?"
+msgstr "Este enlace lleva a una dirección distinta de la que muestra. ¿Abrirlo de todos modos?"
