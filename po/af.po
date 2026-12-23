@@ -550,10 +550,10 @@ msgid "Use concise task titles reported by running agents"
 msgstr "Gebruik bondige taaktitels wat deur aktiewe agente gerapporteer word"
 
 msgid "Skills"
-msgstr "Vaardighede"
+msgstr "Skills"
 
 msgid "Skill Launch Mode"
-msgstr "Vaardigheid-beginmodus"
+msgstr "Skill-beginmodus"
 
 msgid "Stage Draft"
 msgstr "Berei konsep voor"
@@ -595,16 +595,16 @@ msgid "Error"
 msgstr "Fout"
 
 msgid "Skill Launcher"
-msgstr "Begin vaardigheid"
+msgstr "Begin skill"
 
 msgid "Filter skills…"
-msgstr "Filtreer vaardighede…"
+msgstr "Filtreer skills…"
 
 msgid "Scanning skills…"
-msgstr "Skandeer vaardighede…"
+msgstr "Skandeer skills…"
 
 msgid "No matching skills found"
-msgstr "Geen ooreenstemmende vaardighede gevind nie"
+msgstr "Geen ooreenstemmende skills gevind nie"
 
 msgid "Project"
 msgstr "Projek"

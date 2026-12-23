@@ -551,10 +551,10 @@ msgid "Use concise task titles reported by running agents"
 msgstr "Beknopte taaktitels gebruiken die door actieve agents worden gemeld"
 
 msgid "Skills"
-msgstr "Vaardigheden"
+msgstr "Skills"
 
 msgid "Skill Launch Mode"
-msgstr "Startmodus voor vaardigheden"
+msgstr "Startmodus voor skills"
 
 msgid "Stage Draft"
 msgstr "Concept klaarzetten"
@@ -596,16 +596,16 @@ msgid "Error"
 msgstr "Fout"
 
 msgid "Skill Launcher"
-msgstr "Vaardighedenstarter"
+msgstr "Skills uitvoeren"
 
 msgid "Filter skills…"
-msgstr "Vaardigheden filteren…"
+msgstr "Skills filteren…"
 
 msgid "Scanning skills…"
-msgstr "Vaardigheden scannen…"
+msgstr "Skills scannen…"
 
 msgid "No matching skills found"
-msgstr "Geen overeenkomende vaardigheden gevonden"
+msgstr "Geen overeenkomende skills gevonden"
 
 msgid "Project"
 msgstr "Project"

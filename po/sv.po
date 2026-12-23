@@ -550,10 +550,10 @@ msgid "Use concise task titles reported by running agents"
 msgstr "Använd kortfattade uppgiftstitlar som rapporteras av körande agenter"
 
 msgid "Skills"
-msgstr "Färdigheter"
+msgstr "Skills"
 
 msgid "Skill Launch Mode"
-msgstr "Startläge för färdigheter"
+msgstr "Startläge för skills"
 
 msgid "Stage Draft"
 msgstr "Förbered utkast"
@@ -595,16 +595,16 @@ msgid "Error"
 msgstr "Fel"
 
 msgid "Skill Launcher"
-msgstr "Färdighetsstartare"
+msgstr "Kör skills"
 
 msgid "Filter skills…"
-msgstr "Filtrera färdigheter…"
+msgstr "Filtrera skills…"
 
 msgid "Scanning skills…"
-msgstr "Söker efter färdigheter…"
+msgstr "Söker efter skills…"
 
 msgid "No matching skills found"
-msgstr "Inga matchande färdigheter hittades"
+msgstr "Inga matchande skills hittades"
 
 msgid "Project"
 msgstr "Projekt"
