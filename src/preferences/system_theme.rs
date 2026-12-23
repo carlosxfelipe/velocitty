@@ -285,12 +285,36 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
     }
 }
 
-#[cfg(all(test, target_os = "linux"))]
+/// Returns an opaque sidebar color in macOS fullscreen so `WindowBackgroundAppearance::Blurred`
+/// does not blend a translucent sidebar against the black fullscreen Space backdrop.
+pub(crate) fn effective_sidebar_bg(mut bg: Hsla, is_fullscreen: bool) -> Hsla {
+    if cfg!(target_os = "macos") && is_fullscreen {
+        bg.a = 1.0;
+    }
+    bg
+}
+
+#[cfg(test)]
 mod tests {
-    use super::parse_text_scale_factor;
+    use super::{effective_sidebar_bg, ui_theme};
 
     #[test]
+    fn effective_sidebar_bg_becomes_opaque_in_macos_fullscreen() {
+        let light = ui_theme(false);
+        let fullscreen_bg = effective_sidebar_bg(light.sidebar_bg, true);
+        let windowed_bg = effective_sidebar_bg(light.sidebar_bg, false);
+        assert_eq!(windowed_bg.a, light.sidebar_bg.a);
+        if cfg!(target_os = "macos") {
+            assert_eq!(fullscreen_bg.a, 1.0);
+        } else {
+            assert_eq!(fullscreen_bg.a, light.sidebar_bg.a);
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
     fn text_scale_factor_parsing_validates_and_clamps() {
+        use super::parse_text_scale_factor;
         assert_eq!(parse_text_scale_factor("1.0\n"), Some(1.0));
         assert_eq!(parse_text_scale_factor(" 1.25 "), Some(1.25));
         assert_eq!(parse_text_scale_factor("0.1"), Some(0.5));

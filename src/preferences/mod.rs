@@ -23,7 +23,7 @@ use crate::window::{
 use appearance::looks_monospace;
 use widgets::input_theme;
 
-pub(crate) use system_theme::ui_theme;
+pub(crate) use system_theme::{effective_sidebar_bg, ui_theme};
 pub use system_theme::{SystemAppearanceEvent, appearance_is_dark, observe_system_colors};
 #[cfg(target_os = "linux")]
 pub use system_theme::{
@@ -267,7 +267,8 @@ impl Render for PreferencesWindow {
         let is_dark = cx.global::<AppState>().is_dark_for(window.appearance());
         self.sync_input_colors(is_dark, cx);
         let theme = ui_theme(is_dark);
-        let sidebar_bg = theme.sidebar_bg;
+        let is_fullscreen = window.is_fullscreen();
+        let sidebar_bg = effective_sidebar_bg(theme.sidebar_bg, is_fullscreen);
         let content_bg = theme.content_bg;
         let fg = theme.fg;
         let muted = theme.muted;
@@ -319,7 +320,6 @@ impl Render for PreferencesWindow {
         } else {
             gpui::black().opacity(0.055)
         };
-        let is_fullscreen = window.is_fullscreen();
         let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
         let client_tiling = client_tiling(window);
         sync_linux_client_corners(window, client_tiling);
