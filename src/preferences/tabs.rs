@@ -731,7 +731,7 @@ impl PreferencesWindow {
         );
         let hover_bg = fg.opacity(0.055);
 
-        let tech_row =
+        let link_row =
             |id: &'static str, title: &'static str, desc: &'static str, url: &'static str| {
                 div()
                     .id(id)
@@ -774,102 +774,36 @@ impl PreferencesWindow {
                     .into_any_element()
             };
 
-        let repo_pill = |id: &'static str, label: &'static str, url: &'static str| {
+        let info_row = |label: &'static str, value: String| {
             div()
-                .id(id)
-                .px_3()
-                .py_1()
-                .rounded_md()
-                .bg(fg.opacity(0.08))
-                .hover(|s| s.bg(fg.opacity(0.14)))
-                .cursor_pointer()
-                .text_xs()
-                .text_color(accent)
+                .w_full()
+                .px_4()
+                .py_2p5()
                 .flex()
                 .items_center()
-                .gap_1p5()
-                .child(label)
+                .justify_between()
+                .gap_4()
                 .child(
-                    svg()
-                        .path("icons/open-link.svg")
-                        .size(sp(12.0))
-                        .text_color(accent),
+                    div()
+                        .text_sm()
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(fg)
+                        .child(label),
                 )
-                .on_click(move |_, _, _| {
-                    let _ = open::that_detached(url);
-                })
+                .child(div().text_xs().text_color(muted).child(value))
+                .into_any_element()
         };
 
         div()
+            .w_full()
+            .min_w_0()
             .flex()
             .flex_col()
             .gap_5()
             .child(section_header(tr("General"), muted))
             .child(
                 div()
-                    .rounded_lg()
-                    .bg(card_bg)
-                    .border_1()
-                    .border_color(border)
-                    .p_6()
-                    .flex()
-                    .flex_col()
-                    .items_center()
-                    .gap_2p5()
-                    .child(img("icons/velocitty.svg").size(sp(64.0)))
-                    .child(
-                        div()
-                            .text_xl()
-                            .font_weight(FontWeight::BOLD)
-                            .text_color(fg)
-                            .child("Velocitty"),
-                    )
-                    .child(
-                        div()
-                            .px_2p5()
-                            .py_0p5()
-                            .rounded_full()
-                            .bg(accent.opacity(0.18))
-                            .text_xs()
-                            .text_color(accent)
-                            .child(format!("v{} · Rust + GPUI", env!("CARGO_PKG_VERSION"))),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(muted)
-                            .text_center()
-                            .child("Rust fork of Linux Mint's Velocitty (xapp-project/velocitty).\nFast, intuitive, and built to organize your tabs."),
-                    )
-                    .child(
-                        div()
-                            .mt_1()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .flex_wrap()
-                            .gap_2()
-                            .child(repo_pill(
-                                "prefs-about-repo",
-                                "github.com/carlosxfelipe/velocitty",
-                                "https://github.com/carlosxfelipe/velocitty",
-                            ))
-                            .child(repo_pill(
-                                "prefs-about-upstream",
-                                "github.com/xapp-project/velocitty",
-                                "https://github.com/xapp-project/velocitty",
-                            )),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(muted)
-                            .child("License: GPL-3.0-or-later"),
-                    ),
-            )
-            .child(section_header(tr("Technologies"), muted))
-            .child(
-                div()
+                    .w_full()
                     .rounded_lg()
                     .bg(card_bg)
                     .border_1()
@@ -877,28 +811,83 @@ impl PreferencesWindow {
                     .overflow_hidden()
                     .flex()
                     .flex_col()
-                    .child(tech_row(
+                    .child(
+                        div()
+                            .w_full()
+                            .px_6()
+                            .py_5()
+                            .flex()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(img("icons/velocitty.svg").size(sp(60.0)))
+                            .child(
+                                div()
+                                    .text_xl()
+                                    .font_weight(FontWeight::BOLD)
+                                    .text_color(fg)
+                                    .child("Velocitty"),
+                            )
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(muted)
+                                    .text_center()
+                                    .child("Fast, intuitive terminal emulator built to organize your tabs."),
+                            ),
+                    )
+                    .child(div().h(px(1.0)).bg(border))
+                    .child(link_row(
+                        "prefs-about-repo",
+                        "carlosxfelipe/velocitty",
+                        "Rust + GPUI fork repository, releases, and issue tracker.",
+                        "https://github.com/carlosxfelipe/velocitty",
+                    ))
+                    .child(div().h(px(1.0)).bg(border))
+                    .child(link_row(
+                        "prefs-about-upstream",
+                        "xapp-project/velocitty",
+                        "Original upstream project by Linux Mint (XApp).",
+                        "https://github.com/xapp-project/velocitty",
+                    ))
+                    .child(div().h(px(1.0)).bg(border))
+                    .child(info_row("Version", env!("CARGO_PKG_VERSION").to_string()))
+                    .child(div().h(px(1.0)).bg(border))
+                    .child(info_row("License", "GPL-3.0-or-later".to_string())),
+            )
+            .child(section_header(tr("Technologies"), muted))
+            .child(
+                div()
+                    .w_full()
+                    .rounded_lg()
+                    .bg(card_bg)
+                    .border_1()
+                    .border_color(border)
+                    .overflow_hidden()
+                    .flex()
+                    .flex_col()
+                    .child(link_row(
                         "about-tech-rust",
                         "Rust",
                         tr("Memory-safe systems programming language powering the terminal core and native platform bindings."),
                         "https://www.rust-lang.org/",
                     ))
                     .child(div().h(px(1.0)).bg(border))
-                    .child(tech_row(
+                    .child(link_row(
                         "about-tech-gpui",
                         "GPUI",
                         tr("Hardware-accelerated GPU UI framework used to render the terminal and interface."),
                         "https://www.gpui.rs/",
                     ))
                     .child(div().h(px(1.0)).bg(border))
-                    .child(tech_row(
+                    .child(link_row(
                         "about-tech-alacritty",
                         "alacritty_terminal",
                         tr("VT/ANSI terminal emulation state machine, grid, and scrollback engine."),
                         "https://github.com/alacritty/alacritty",
                     ))
                     .child(div().h(px(1.0)).bg(border))
-                    .child(tech_row(
+                    .child(link_row(
                         "about-tech-pty",
                         "portable-pty",
                         tr("Cross-platform pseudo-terminal (PTY) spawning and resizing library."),

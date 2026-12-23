@@ -550,25 +550,34 @@ impl Render for PreferencesWindow {
                             .min_w_0()
                             .overflow_y_scroll()
                             .p_5()
-                            .child(match self.active_tab {
-                                PrefsTab::Appearance => {
-                                    self.render_appearance(is_dark, cx).into_any_element()
-                                }
-                                PrefsTab::Windows => {
-                                    self.render_windows(is_dark, cx).into_any_element()
-                                }
-                                PrefsTab::Scrolling => {
-                                    self.render_scrolling(is_dark, cx).into_any_element()
-                                }
-                                PrefsTab::Shell => {
-                                    self.render_shell(is_dark, cx).into_any_element()
-                                }
-                                PrefsTab::Ai => self.render_ai(is_dark, cx).into_any_element(),
-                                PrefsTab::Shortcuts => {
-                                    self.render_shortcuts(is_dark).into_any_element()
-                                }
-                                PrefsTab::About => self.render_about(is_dark).into_any_element(),
-                            }),
+                            .child(
+                                div()
+                                    .w_full()
+                                    .min_w_0()
+                                    .child(match self.active_tab {
+                                        PrefsTab::Appearance => {
+                                            self.render_appearance(is_dark, cx).into_any_element()
+                                        }
+                                        PrefsTab::Windows => {
+                                            self.render_windows(is_dark, cx).into_any_element()
+                                        }
+                                        PrefsTab::Scrolling => {
+                                            self.render_scrolling(is_dark, cx).into_any_element()
+                                        }
+                                        PrefsTab::Shell => {
+                                            self.render_shell(is_dark, cx).into_any_element()
+                                        }
+                                        PrefsTab::Ai => {
+                                            self.render_ai(is_dark, cx).into_any_element()
+                                        }
+                                        PrefsTab::Shortcuts => {
+                                            self.render_shortcuts(is_dark).into_any_element()
+                                        }
+                                        PrefsTab::About => {
+                                            self.render_about(is_dark).into_any_element()
+                                        }
+                                    }),
+                            ),
                     ),
             )
             .when(self.font_picker_open, |d| {
