@@ -526,18 +526,18 @@ impl PreferencesWindow {
                             .flex_col()
                             .children(HookTarget::ALL.into_iter().enumerate().map(|(idx, target)| {
                                 let status = inspect_hook_status(target);
-                                let (status_label, status_bg, status_fg) = match status {
+                                let (status_label, dot_col, status_fg) = match status {
                                     HookInstallStatus::Installed => {
-                                        (tr("Installed"), ok_col.opacity(0.18), ok_col)
+                                        (tr("Installed"), ok_col, ok_col)
                                     }
                                     HookInstallStatus::NeedsUpdate => {
-                                        (tr("Update Available"), warn_col.opacity(0.20), warn_col)
+                                        (tr("Update Available"), warn_col, warn_col)
                                     }
                                     HookInstallStatus::NotInstalled => {
-                                        (tr("Not Installed"), fg.opacity(0.08), muted)
+                                        (tr("Not Installed"), muted.opacity(0.55), muted)
                                     }
                                     HookInstallStatus::InvalidConfig => {
-                                        (tr("Invalid Config"), err_col.opacity(0.18), err_col)
+                                        (tr("Invalid Config"), err_col, err_col)
                                     }
                                 };
                                 let show_install = status != HookInstallStatus::Installed;
@@ -570,6 +570,7 @@ impl PreferencesWindow {
                                                     .min_w_0()
                                                     .flex()
                                                     .flex_col()
+                                                    .gap_0p5()
                                                     .child(
                                                         div()
                                                             .text_sm()
@@ -578,9 +579,42 @@ impl PreferencesWindow {
                                                     )
                                                     .child(
                                                         div()
-                                                            .text_xs()
-                                                            .text_color(muted)
-                                                            .child(target.config_display_path()),
+                                                            .flex()
+                                                            .items_center()
+                                                            .gap_1p5()
+                                                            .child(
+                                                                div()
+                                                                    .w(sp(6.0))
+                                                                    .h(sp(6.0))
+                                                                    .rounded_full()
+                                                                    .flex_shrink_0()
+                                                                    .bg(dot_col),
+                                                            )
+                                                            .child(
+                                                                div()
+                                                                    .flex_shrink_0()
+                                                                    .text_xs()
+                                                                    .text_color(status_fg)
+                                                                    .child(status_label),
+                                                            )
+                                                            .child(
+                                                                div()
+                                                                    .text_xs()
+                                                                    .text_color(muted)
+                                                                    .child("·"),
+                                                            )
+                                                            .child(
+                                                                div()
+                                                                    .flex_1()
+                                                                    .min_w_0()
+                                                                    .text_xs()
+                                                                    .text_color(muted)
+                                                                    .truncate()
+                                                                    .child(
+                                                                        target
+                                                                            .config_display_path(),
+                                                                    ),
+                                                            ),
                                                     ),
                                             )
                                             .child(
@@ -589,19 +623,6 @@ impl PreferencesWindow {
                                                     .flex()
                                                     .items_center()
                                                     .gap_2()
-                                                    .child(
-                                                        div()
-                                                            .px_2()
-                                                            .py_0p5()
-                                                            .rounded_full()
-                                                            .bg(status_bg)
-                                                            .text_xs()
-                                                            .font_weight(
-                                                                gpui::FontWeight::MEDIUM,
-                                                            )
-                                                            .text_color(status_fg)
-                                                            .child(status_label),
-                                                    )
                                                     .when(show_install, |btns| {
                                                         btns.child(
                                                             div()

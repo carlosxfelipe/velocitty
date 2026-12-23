@@ -106,7 +106,14 @@ pub(super) fn stepper_row(
         .items_center()
         .justify_between()
         .gap_4()
-        .child(div().flex_1().min_w_0().text_sm().text_color(fg).child(title))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .text_sm()
+                .text_color(fg)
+                .child(title),
+        )
         .child(
             div()
                 .flex_shrink_0()

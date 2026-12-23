@@ -23,12 +23,12 @@ use crate::window::{
 use appearance::looks_monospace;
 use widgets::input_theme;
 
-pub(crate) use system_theme::{effective_sidebar_bg, ui_theme};
 pub use system_theme::{SystemAppearanceEvent, appearance_is_dark, observe_system_colors};
 #[cfg(target_os = "linux")]
 pub use system_theme::{
     current_system_text_scale_factor, initial_text_scale_factor, set_cached_text_scale_factor,
 };
+pub(crate) use system_theme::{effective_sidebar_bg, ui_theme};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PrefsTab {
@@ -550,34 +550,25 @@ impl Render for PreferencesWindow {
                             .min_w_0()
                             .overflow_y_scroll()
                             .p_5()
-                            .child(
-                                div()
-                                    .w_full()
-                                    .min_w_0()
-                                    .child(match self.active_tab {
-                                        PrefsTab::Appearance => {
-                                            self.render_appearance(is_dark, cx).into_any_element()
-                                        }
-                                        PrefsTab::Windows => {
-                                            self.render_windows(is_dark, cx).into_any_element()
-                                        }
-                                        PrefsTab::Scrolling => {
-                                            self.render_scrolling(is_dark, cx).into_any_element()
-                                        }
-                                        PrefsTab::Shell => {
-                                            self.render_shell(is_dark, cx).into_any_element()
-                                        }
-                                        PrefsTab::Ai => {
-                                            self.render_ai(is_dark, cx).into_any_element()
-                                        }
-                                        PrefsTab::Shortcuts => {
-                                            self.render_shortcuts(is_dark).into_any_element()
-                                        }
-                                        PrefsTab::About => {
-                                            self.render_about(is_dark).into_any_element()
-                                        }
-                                    }),
-                            ),
+                            .child(div().w_full().min_w_0().child(match self.active_tab {
+                                PrefsTab::Appearance => {
+                                    self.render_appearance(is_dark, cx).into_any_element()
+                                }
+                                PrefsTab::Windows => {
+                                    self.render_windows(is_dark, cx).into_any_element()
+                                }
+                                PrefsTab::Scrolling => {
+                                    self.render_scrolling(is_dark, cx).into_any_element()
+                                }
+                                PrefsTab::Shell => {
+                                    self.render_shell(is_dark, cx).into_any_element()
+                                }
+                                PrefsTab::Ai => self.render_ai(is_dark, cx).into_any_element(),
+                                PrefsTab::Shortcuts => {
+                                    self.render_shortcuts(is_dark).into_any_element()
+                                }
+                                PrefsTab::About => self.render_about(is_dark).into_any_element(),
+                            })),
                     ),
             )
             .when(self.font_picker_open, |d| {
