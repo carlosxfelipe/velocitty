@@ -28,45 +28,20 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
   <img src="preview/linux-dark.png" alt="Velocitty on Linux Mint (Dark)" width="49%">
 </p>
 
-## Philosophy
-
-- **Intuitive** — clean, distraction-free terminal surface with just the chrome you need
-- **Just enough configuration to feel at home** — palettes, fonts, cursor, scrolling, and shell behavior
-- **Simple and easy to use**
-- **Built around organizing your tabs** — name, color, assign startup commands, and restore important tabs effortlessly
-
 ## Features
 
-- **GPU-Accelerated Rendering**: Powered by GPUI (`gpui` + `gpui_platform`), `alacritty_terminal`, and `portable-pty`
-- **18 Built-in Palettes** (`.palette` INI format with Light / Dark / System variants & WCAG AA contrast):
-  - `Espresso`, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, `Catppuccin Mocha`, `Dracula`, `Monokai`, `Afterglow`, `Morada`, `Elio`, `iTerm2`, and `01-*` themes
-  - Custom `.palette` files supported (see [Custom Palettes](#custom-palettes))
-- **Tab Organization & Restoration (`F2` / `F3`)**:
-  - Press `F2` (or right-click a tab) to give a tab a custom name, color swatch, startup command, or mark it as a **Startup Tab**
-  - Press `F3` to view, reorder, remove, and reopen saved Custom Tabs (`tabs.json`)
-- **Tab Overview (`F4`)**: Live grid preview of all open tabs
-- **Bundled Fira Code & Ligature Control**: Bundles **Fira Code** (`Regular`, `Medium`, `SemiBold`, `Bold`, `Light`) as the default terminal font on macOS and Linux (with pixel-snapped cells on Linux), plus a **Disable Ligatures** toggle in `Preferences → Text` (enabled by default)
-- **Split Panes**: Vertical/horizontal split panes (`Cmd+D` / `Cmd+Shift+D` on macOS, `Ctrl+Shift+D` / `Ctrl+Shift+E` on Linux/Windows), draggable split dividers (double-click to reset `50/50`), directional/cyclic focus navigation, and drag-a-tab onto the terminal canvas edges to split
-- **Detach / Reattach Tab Windows**: Pop a tab (or split group) out into a clean standalone terminal window (`Cmd+Alt+N` / `Ctrl+Alt+N`) and reattach it back to the main window (`Cmd+Alt+R` / `Ctrl+Alt+R`)
-- **Session & Activity Highlighting**:
-  - Tints the tab and headerbar during **SSH/remote** sessions and **root/admin** sessions
-  - Subtle wash over active tabs while a command is running
-  - Visual bell flash & background tab attention indicator
-- **Terminal Extras**:
-  - Regex / case-sensitive / whole-word / wrap-around **Find** bar (`Cmd+F` on macOS, `Ctrl+Shift+F` on Linux/Windows)
-  - **Copy on Select** toggle (`Preferences → Scrolling`), plus **Copy Last Output** from the context menu
-  - Full TUI mouse reporting (`?1000h`, `?1002h` drag, `?1003h` motion, `?1005h` UTF-8, `?1006h` SGR), focus reporting (`?1004h`), and `Option+Click` / `Alt+Click` prompt cursor positioning
-  - Clickable links (`Cmd+Click` on macOS, `Ctrl+Click` on Linux/Windows) for OSC 8 hyperlinks, URLs, `file://` URIs, and existing local file paths (including `:line:col`)
-  - Drag-and-drop files/folders onto the terminal (quotes paths automatically and prepends `cd ` for a folder on an empty prompt)
-  - Resize & zoom HUD indicator
-- **Internationalization (`po/*.po`)**:
-  - Embeds all 47 translation files from `po/` and automatically detects the system locale
+- **GPU-Accelerated Rendering**: Built with GPUI (`gpui` + `gpui_platform`), `alacritty_terminal`, and `portable-pty`, bundling **Fira Code** with a **Disable Ligatures** toggle and pixel-snapped cells on Linux.
+- **18 Built-in & Custom Palettes**: `.palette` INI themes with WCAG AA contrast (`Mint`, `Nord`, `Solarized`, `Tokyo Night`, and `iTerm2` include `[Light]`/`[Dark]` variants; the rest are dark-only) plus custom `.palette` support ([see below](#custom-palettes)).
+- **Tabs, Splits & Detached Windows**:
+  - **Custom Tabs (`F2` / `F3`) & Overview (`F4`)**: Name, color, startup commands, saved `tabs.json` restoration, and a live grid preview of open tabs.
+  - **Split Panes & Detach/Reattach**: Vertical/horizontal splits (`Cmd+D` / `Cmd+Shift+D` on macOS; `Ctrl+Shift+D` / `Ctrl+Shift+E` on Linux/Windows), edge drag-to-split, and standalone detached tab windows (`Cmd+Alt+N`/`R` or `Ctrl+Alt+N`/`R`).
+- **Session & Activity Highlighting**: Tints tabs and the headerbar for **SSH/remote** and **root/admin** sessions, highlights running commands, and supports visual bell / background attention indicators.
+- **Terminal Extras**: Regex/case/whole-word **Find** (`Cmd+F` / `Ctrl+Shift+F`), **Copy on Select**, **Copy Last Output**, full TUI mouse & `Option`/`Alt+Click` prompt cursor positioning, clickable URLs/local `:line:col` paths (`Cmd+Click` / `Ctrl+Click`), drag-and-drop paths, and resize/zoom HUD.
+- **Internationalization**: 47 embedded translations (`po/*.po`) with automatic system locale detection.
 - **AI & Coding Agents Integration** *(inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty))*:
-  - **Dedicated Preferences Tab (`AI & Agents`)**: Enable/disable AI features, choose your default CLI agent (`Claude`, `Copilot`, `Agy`, `OpenCode`) with live `PATH` detection, and configure every behavior below from one place
-  - **Live Agent Activity & Smart Tab Titles**: Opt-in hook integration (`velocitty agent-hook`) for **Claude Code**, **GitHub Copilot CLI**, and **Agy** — plus heuristic PTY/title fallback — showing subtle `Working`, `Waiting`, `Done`, and `Error` status indicators in tabs, the headerbar, and `F4` Overview, and optionally adopting concise task titles without overriding custom tab names
-  - **Skill Launcher (`F6` / `Cmd+Shift+S` on macOS, `Ctrl+Shift+S` on Linux/Windows)**: Discovers `SKILL.md` skills across project, shared, and global directories (`~/.agents/skills`, `~/.claude/skills`, `~/.copilot/skills`) and launches them in **Stage Draft** (waits for the agent TUI and pastes the prompt via bracketed paste without submitting) or **Run Immediately** mode, reusing an idle tab in the same directory when available
-  - **AI Session History (`Resume` & `Fork`)**: Automatically tracks AI agent sessions (`ai_sessions.json`) so you can **Resume** (`--resume` / `--continue`), **Fork** (`--fork-session` for Claude), or **Pin** recent sessions directly from `F4` Overview or the terminal context menu
-  - **Optional Projects Sidebar (`Cmd+B` on macOS, `Ctrl+Shift+B` on Linux/Windows; Quick Search `Cmd+K` / `Ctrl+Shift+K` / `F5`)**: Off by default to keep the terminal minimal; enable it in `Preferences → AI & Agents` along with your **Workspace Folders** to group open tabs and recent AI sessions by project and collapsible **subtopics**, browse nested **sub-repositories** (`harness/` & `repos/`), reorder/color/hide projects, **create new projects**, and view/scaffold `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, and `README.md` docs (with CLI flags `--workspace-root`, `--context`, `--agent`)
+  - **AI Preferences & Hooks (`AI & Agents`)**: Default CLI agent selection (`Claude`, `Copilot`, `Agy`, `OpenCode`) and opt-in hooks (`velocitty agent-hook`) for live `Working`/`Waiting`/`Done`/`Error` indicators and smart tab titles.
+  - **Skill Launcher (`F6` / `Cmd+Shift+S` / `Ctrl+Shift+S`)**: Discovers `SKILL.md` skills and launches in **Stage Draft** or **Run Immediately** mode.
+  - **AI Session History & Projects Sidebar (`Cmd+B` / `Ctrl+Shift+B`, Quick Search `Cmd+K` / `Ctrl+Shift+K` / `F5`)**: Tracks sessions in `ai_sessions.json` to **Resume**, **Fork**, or **Pin** from `F4` Overview or the context menu, plus an optional sidebar grouping tabs and sessions by project, subtopics, sub-repos, and project docs (`AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, `README.md`).
 
 ### Themes & Palettes
 
@@ -261,8 +236,9 @@ velocitty [OPTIONS] [-- COMMAND...]
 
 ## Known Limitations
 
+- **KDE Plasma / KWin (Wayland) Outer Frame Artifact While Dragging**:
+  - On Linux, Velocitty uses client-side decorations (CSD) with `WindowBackgroundAppearance::Transparent` (for rounded window corners) and `client_inset = 0` on `gpui` / `gpui_platform_linux` `0.3.0`. On KDE Plasma Wayland (KWin), this combination—alongside `gpui_platform_linux` `0.3.0` not setting an explicit Wayland opaque region (`wl_surface::set_opaque_region`) on transparent CSD surfaces—can cause KWin to render a faint thin rectangular outline around the window while dragging (especially noticeable with fractional scaling or KWin desktop effects such as *Blur*, *Translucency*, or Breeze's *Draw window outline*).
 - **Live Light/Dark Switching with Running TUI Apps**:
-  - Among the built-in palettes, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, and `iTerm2` include both `[Light]` and `[Dark]` variants; the remaining built-in palettes are dark-only.
   - Velocitty exports `COLORFGBG` at shell startup, answers `OSC 10` / `OSC 11` color queries, and repaints default foreground/background cells immediately when you switch themes. However, because `alacritty_terminal` (`0.26.0`) does not yet natively support **Mode 2031** (`CSI ? 2031 h` / `CSI ? 996 n` / `CSI ? 997 ; 1/2 n`) color-scheme change notifications, already-running TUI applications—as well as previously printed scrollback lines using explicit TrueColor RGB escapes—retain the colors chosen when they started until the app is restarted (or native Mode 2031 support lands upstream).
 
 ## License
