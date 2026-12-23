@@ -553,7 +553,7 @@ msgid "Skills"
 msgstr "Sgiliau"
 
 msgid "Skill Launch Mode"
-msgstr "Modd Lansio Sgiliau"
+msgstr "Modd Rhedeg Sgiliau"
 
 msgid "Stage Draft"
 msgstr "Paratoi Drafft"
@@ -595,7 +595,7 @@ msgid "Error"
 msgstr "Gwall"
 
 msgid "Skill Launcher"
-msgstr "Lansiwr Sgiliau"
+msgstr "Rhedeg Sgiliau"
 
 msgid "Filter skills…"
 msgstr "Hidlo sgiliau…"

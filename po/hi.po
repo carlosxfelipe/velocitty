@@ -416,7 +416,7 @@ msgid "Skills"
 msgstr "कौशल"
 
 msgid "Skill Launch Mode"
-msgstr "कौशल लॉन्च मोड"
+msgstr "कौशल चलाने का तरीका"
 
 msgid "Stage Draft"
 msgstr "ड्राफ़्ट तैयार करें"
@@ -458,7 +458,7 @@ msgid "Error"
 msgstr "त्रुटि"
 
 msgid "Skill Launcher"
-msgstr "कौशल लॉन्चर"
+msgstr "कौशल चलाएँ"
 
 msgid "Filter skills…"
 msgstr "कौशल फ़िल्टर करें…"

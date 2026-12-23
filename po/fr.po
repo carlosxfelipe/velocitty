@@ -558,7 +558,7 @@ msgid "Skills"
 msgstr "Skills"
 
 msgid "Skill Launch Mode"
-msgstr "Mode de lancement des skills"
+msgstr "Mode d’exécution des skills"
 
 msgid "Stage Draft"
 msgstr "Préparer un brouillon"
@@ -600,7 +600,7 @@ msgid "Error"
 msgstr "Erreur"
 
 msgid "Skill Launcher"
-msgstr "Lanceur de skills"
+msgstr "Exécuter des skills"
 
 msgid "Filter skills…"
 msgstr "Filtrer les skills…"

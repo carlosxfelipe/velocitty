@@ -549,10 +549,10 @@ msgid "Use concise task titles reported by running agents"
 msgstr "Folosește titluri concise de sarcină raportate de agenții activi"
 
 msgid "Skills"
-msgstr "Abilități"
+msgstr "Skills"
 
 msgid "Skill Launch Mode"
-msgstr "Mod de lansare a abilităților"
+msgstr "Mod de rulare pentru skills"
 
 msgid "Stage Draft"
 msgstr "Pregătește schiță"
@@ -594,16 +594,16 @@ msgid "Error"
 msgstr "Eroare"
 
 msgid "Skill Launcher"
-msgstr "Lansator de abilități"
+msgstr "Rulare skills"
 
 msgid "Filter skills…"
-msgstr "Filtrează abilitățile…"
+msgstr "Filtrează skills…"
 
 msgid "Scanning skills…"
-msgstr "Se scanează abilitățile…"
+msgstr "Se scanează skills…"
 
 msgid "No matching skills found"
-msgstr "Nu s-au găsit abilități potrivite"
+msgstr "Nu s-au găsit skills potrivite"
 
 msgid "Project"
 msgstr "Proiect"

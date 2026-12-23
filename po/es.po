@@ -598,7 +598,7 @@ msgid "Error"
 msgstr "Error"
 
 msgid "Skill Launcher"
-msgstr "Lanzador de skills"
+msgstr "Ejecutar skills"
 
 msgid "Filter skills…"
 msgstr "Filtrar skills…"

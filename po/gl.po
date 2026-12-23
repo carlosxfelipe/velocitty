@@ -554,10 +554,10 @@ msgid "Use concise task titles reported by running agents"
 msgstr "Empregar títulos breves de tarefa indicados polos axentes en execución"
 
 msgid "Skills"
-msgstr "Habilidades"
+msgstr "Skills"
 
 msgid "Skill Launch Mode"
-msgstr "Modo de inicio de habilidades"
+msgstr "Modo de execución de skills"
 
 msgid "Stage Draft"
 msgstr "Preparar borrador"
@@ -599,16 +599,16 @@ msgid "Error"
 msgstr "Erro"
 
 msgid "Skill Launcher"
-msgstr "Lanzador de habilidades"
+msgstr "Executar skills"
 
 msgid "Filter skills…"
-msgstr "Filtrar habilidades…"
+msgstr "Filtrar skills…"
 
 msgid "Scanning skills…"
-msgstr "Buscando habilidades…"
+msgstr "Buscando skills…"
 
 msgid "No matching skills found"
-msgstr "Non se atoparon habilidades coincidentes"
+msgstr "Non se atoparon skills coincidentes"
 
 msgid "Project"
 msgstr "Proxecto"
