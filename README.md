@@ -30,18 +30,18 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 
 ## Features
 
-- **GPU-Accelerated Rendering**: Built with GPUI (`gpui` + `gpui_platform`), `alacritty_terminal`, and `portable-pty`, bundling **Fira Code** with a **Disable Ligatures** toggle and pixel-snapped cells on Linux.
-- **18 Built-in & Custom Palettes**: `.palette` INI themes with WCAG AA contrast (`Mint`, `Nord`, `Solarized`, `Tokyo Night`, and `iTerm2` include `[Light]`/`[Dark]` variants; the rest are dark-only) plus custom `.palette` support ([see below](#custom-palettes)).
-- **Tabs, Splits & Detached Windows**:
-  - **Custom Tabs (`F2` / `F3`) & Overview (`F4`)**: Name, color, startup commands, saved `tabs.json` restoration, and a live grid preview of open tabs.
-  - **Split Panes & Detach/Reattach**: Vertical/horizontal splits (`Cmd+D` / `Cmd+Shift+D` on macOS; `Ctrl+Shift+D` / `Ctrl+Shift+E` on Linux/Windows), edge drag-to-split, and standalone detached tab windows (`Cmd+Alt+N`/`R` or `Ctrl+Alt+N`/`R`).
-- **Session & Activity Highlighting**: Tints tabs and the headerbar for **SSH/remote** and **root/admin** sessions, highlights running commands, and supports visual bell / background attention indicators.
-- **Terminal Extras**: Regex/case/whole-word **Find** (`Cmd+F` / `Ctrl+Shift+F`), **Copy on Select**, **Copy Last Output**, full TUI mouse & `Option`/`Alt+Click` prompt cursor positioning, clickable URLs/local `:line:col` paths (`Cmd+Click` / `Ctrl+Click`), drag-and-drop paths, and resize/zoom HUD.
-- **Internationalization**: 47 embedded translations (`po/*.po`) with automatic system locale detection.
-- **AI & Coding Agents Integration** *(inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty))*:
-  - **AI Preferences & Hooks (`AI & Agents`)**: Default CLI agent selection (`Claude`, `Copilot`, `Agy`, `OpenCode`) and opt-in hooks (`velocitty agent-hook`) for live `Working`/`Waiting`/`Done`/`Error` indicators and smart tab titles.
-  - **Skill Launcher (`F6` / `Cmd+Shift+S` / `Ctrl+Shift+S`)**: Discovers `SKILL.md` skills and launches in **Stage Draft** or **Run Immediately** mode.
-  - **AI Session History & Projects Sidebar (`Cmd+B` / `Ctrl+Shift+B`, Quick Search `Cmd+K` / `Ctrl+Shift+K` / `F5`)**: Tracks sessions in `ai_sessions.json` to **Resume**, **Fork**, or **Pin** from `F4` Overview or the context menu, plus an optional sidebar grouping tabs and sessions by project, subtopics, sub-repos, and project docs (`AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, `README.md`).
+- **Built for AI Coding Workflows** *(inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty))*:
+  - **Live Agent Status & Smart Titles**: See at a glance when **Claude**, **Copilot**, **Agy**, or **OpenCode** is *Working*, *Waiting* for you, *Done*, or hit an *Error*, with tab titles that automatically reflect what the agent is doing.
+  - **Resume, Fork & Pin Sessions**: Never lose a thread—jump back into previous AI sessions from **Overview (`F4`)**, **Fork** a conversation into a new direction, or **Pin** important sessions so they stay at the top.
+  - **Instant Skill Launcher (`F6` / `Cmd+Shift+S` / `Ctrl+Shift+S`)**: Search and trigger your project or global AI skills in seconds—either as an editable draft or ready to run immediately.
+  - **Projects Sidebar (`Cmd+B` / `Ctrl+Shift+B`) & Quick Search (`Cmd+K` / `F5`)**: Organize tabs and AI sessions by project and subtopic, spot sub-repos, and open `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, or `README.md` right beside your terminal.
+- **Mission-Control Tab Overview (`F4`) & Custom Saved Tabs (`F2` / `F3`)**: Preview every open tab in a live visual grid, or save named, color-coded tab presets with startup commands to spin up your favorite workspaces in one click.
+- **Automatic Safety Visuals for SSH & Admin Sessions**: Tabs and the headerbar automatically change color for **remote (SSH)** and **root/admin** sessions—so you always know which machine and privilege level you're typing into—alongside running-command and background-attention indicators.
+- **Flexible Splits & Tear-Off Windows**: Split panes vertically or horizontally, drag any tab to a window edge to split on the fly, or **detach** a tab into its own standalone window and **reattach** it later (`Cmd+Alt+N`/`R` or `Ctrl+Alt+N`/`R`).
+- **Fast, Native GPU Performance**: Native GPU-accelerated rendering with zero Electron overhead, **Fira Code** bundled out of the box (with a **Disable Ligatures** toggle), and crisp pixel-aligned text.
+- **18 Hand-Picked Themes (Light & Dark)**: High-contrast palettes built for long sessions—including adaptive Light/Dark themes (`Mint`, `Nord`, `Solarized`, `Tokyo Night`, `iTerm2`)—plus support for your own custom themes ([see below](#custom-palettes)).
+- **Quality-of-Life Power Tools**: **Copy Last Output** in one click, **Copy on Select**, regex/case/whole-word **Find** (`Cmd+F` / `Ctrl+Shift+F`), **`Option`/`Alt+Click`** to reposition the cursor on long prompts, clickable URLs and `:line:col` local paths (`Cmd+Click` / `Ctrl+Click`), drag-and-drop file paths, and a live resize/zoom HUD.
+- **Speaks Your Language**: Available in **47 languages** out of the box with automatic system locale detection.
 
 ### Themes & Palettes
 
