@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ai::AgentProfile;
 use crate::config::{atomic_write_json, state_dir};
+use crate::i18n::tr;
 use crate::palette::CustomColor;
 use crate::shell::quote_shell_path;
 
@@ -54,6 +55,27 @@ pub fn now_ms() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)
+}
+
+/// Formats a session's last-active timestamp as a compact relative age label.
+pub fn format_session_age(last_active_ms: u64, now: u64) -> String {
+    if last_active_ms == 0 || now <= last_active_ms {
+        return tr("Just now").to_string();
+    }
+    let secs = (now - last_active_ms) / 1000;
+    if secs < 60 {
+        return tr("Just now").to_string();
+    }
+    let mins = secs / 60;
+    if mins < 60 {
+        return format!("{mins}m");
+    }
+    let hours = mins / 60;
+    if hours < 24 {
+        return format!("{hours}h");
+    }
+    let days = hours / 24;
+    format!("{days}d")
 }
 
 pub fn normalize_subtopic(raw: Option<&str>) -> Option<String> {
@@ -198,10 +220,9 @@ impl AiSessionsStore {
         }
     }
 
-    pub fn clear_dormant(&mut self, live_ids: &std::collections::HashSet<String>) -> usize {
+    fn retain_and_save(&mut self, keep: impl FnMut(&AiSessionRecord) -> bool) -> usize {
         let prev = self.sessions.len();
-        self.sessions
-            .retain(|s| s.pinned || live_ids.contains(&s.id));
+        self.sessions.retain(keep);
         let removed = prev.saturating_sub(self.sessions.len());
         if removed > 0 {
             self.save();
@@ -209,11 +230,12 @@ impl AiSessionsStore {
         removed
     }
 
-    pub fn clear_all(&mut self) {
-        if !self.sessions.is_empty() {
-            self.sessions.clear();
-            self.save();
-        }
+    pub fn clear_dormant(&mut self, live_ids: &std::collections::HashSet<String>) -> usize {
+        self.retain_and_save(|s| s.pinned || live_ids.contains(&s.id))
+    }
+
+    pub fn clear_unpinned(&mut self) -> usize {
+        self.retain_and_save(|s| s.pinned)
     }
 }
 
@@ -282,6 +304,11 @@ mod tests {
         assert!(mutable.get("s1").is_some());
         assert!(mutable.get("s2").is_none());
 
+        mutable.upsert(make_record("s3", 3_000));
+        assert_eq!(mutable.clear_unpinned(), 1);
+        assert!(mutable.get("s1").is_some());
+        assert!(mutable.get("s3").is_none());
+
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 
@@ -313,5 +340,16 @@ mod tests {
         );
         assert!(supports_fork(AgentProfile::Claude));
         assert!(!supports_fork(AgentProfile::Copilot));
+    }
+
+    #[test]
+    fn format_session_age_handles_units() {
+        let now = 10 * 86_400_000;
+        assert_eq!(format_session_age(0, now), tr("Just now"));
+        assert_eq!(format_session_age(now, now), tr("Just now"));
+        assert_eq!(format_session_age(now - 30_000, now), tr("Just now"));
+        assert_eq!(format_session_age(now - 5 * 60_000, now), "5m");
+        assert_eq!(format_session_age(now - 3 * 3_600_000, now), "3h");
+        assert_eq!(format_session_age(now - 2 * 86_400_000, now), "2d");
     }
 }

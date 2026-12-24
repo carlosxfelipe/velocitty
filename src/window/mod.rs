@@ -687,6 +687,26 @@ impl TermWindow {
         self.resume_ai_session(rec_id, true, window, cx);
     }
 
+    pub(crate) fn sync_ai_session_pinned(
+        &mut self,
+        session_id: &str,
+        pinned: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let mut changed = false;
+        for primary in &self.tabs {
+            for pane in self.all_panes_for_tab(primary, cx) {
+                if pane.read(cx).ai_session_record_id.as_deref() == Some(session_id) {
+                    pane.update(cx, |t, _| t.pinned = pinned);
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            cx.notify();
+        }
+    }
+
     pub(super) fn toggle_pin_ai_session(&mut self, session_id: &str, cx: &mut Context<Self>) {
         let Some(pinned) = cx
             .global_mut::<AppState>()
@@ -695,10 +715,18 @@ impl TermWindow {
         else {
             return;
         };
-        for tab in &self.tabs {
-            if tab.read(cx).ai_session_record_id.as_deref() == Some(session_id) {
-                tab.update(cx, |t, _| t.pinned = pinned);
-            }
+        self.sync_ai_session_pinned(session_id, pinned, cx);
+        let other_windows: Vec<_> = cx
+            .global::<AppState>()
+            .windows
+            .iter()
+            .filter_map(|w| w.upgrade())
+            .filter(|w| w.entity_id() != cx.entity_id())
+            .collect();
+        for win in other_windows {
+            win.update(cx, |w, cx| {
+                w.sync_ai_session_pinned(session_id, pinned, cx);
+            });
         }
         notify_all_windows_ai_sessions(cx);
         cx.notify();

@@ -153,6 +153,16 @@ impl AppState {
         self.scheme_for(cx.window_appearance())
     }
 
+    pub fn collect_live_ai_session_ids(&self, cx: &App) -> std::collections::HashSet<String> {
+        let mut live_ids = std::collections::HashSet::new();
+        for weak in &self.windows {
+            if let Some(win) = weak.upgrade() {
+                win.read(cx).collect_live_ai_session_ids(cx, &mut live_ids);
+            }
+        }
+        live_ids
+    }
+
     pub fn is_entry_open_excluding(
         &self,
         entry_id: u64,
@@ -311,6 +321,28 @@ pub fn notify_all_windows_custom_tabs(cx: &mut App) {
             });
         }
     });
+}
+
+pub fn toggle_pin_ai_session_global(session_id: &str, cx: &mut App) {
+    let Some(pinned) = cx
+        .global_mut::<AppState>()
+        .ai_sessions
+        .toggle_pin(session_id)
+    else {
+        return;
+    };
+    let windows: Vec<_> = cx
+        .global::<AppState>()
+        .windows
+        .iter()
+        .filter_map(|w| w.upgrade())
+        .collect();
+    for win in windows {
+        win.update(cx, |w, cx| {
+            w.sync_ai_session_pinned(session_id, pinned, cx);
+        });
+    }
+    notify_all_windows_ai_sessions(cx);
 }
 
 pub fn notify_all_windows_ai_sessions(cx: &mut App) {

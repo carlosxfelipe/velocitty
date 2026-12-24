@@ -1,10 +1,16 @@
-use gpui::{Context, Hsla, div, prelude::*, px, rgb, svg};
+use std::path::Path;
+
+use gpui::{Context, Hsla, SharedString, div, prelude::*, px, rgb, svg};
 
 use crate::ai::hooks::{
     HookInstallStatus, HookTarget, inspect_hook_status, install_hook_target, remove_hook_target,
 };
+use crate::ai::sessions::{format_session_age, now_ms};
 use crate::ai::{AgentProfile, SkillLaunchMode};
-use crate::app_state::{AppState, notify_all_windows_ai_sessions, notify_all_windows_settings, sp};
+use crate::app_state::{
+    AppState, notify_all_windows_ai_sessions, notify_all_windows_settings, sp,
+    toggle_pin_ai_session_global,
+};
 use crate::i18n::tr;
 use crate::shell::format_with_tilde;
 
@@ -210,7 +216,16 @@ impl PreferencesWindow {
                     )
                     .child(section_header(tr("Sessions"), muted))
                     .child({
-                        let saved_count = cx.global::<AppState>().ai_sessions.sessions.len();
+                        let (sessions, live_ids, scheme) = {
+                            let state = cx.global::<AppState>();
+                            (
+                                state.ai_sessions.sessions.clone(),
+                                state.collect_live_ai_session_ids(cx),
+                                state.scheme_for_app(cx),
+                            )
+                        };
+                        let saved_count = sessions.len();
+                        let now = now_ms();
                         div()
                             .rounded_lg()
                             .bg(card_bg)
@@ -235,51 +250,314 @@ impl PreferencesWindow {
                                 },
                             ))
                             .when(saved_count > 0, |card| {
-                                card.child(div().h(px(1.0)).bg(border)).child(
-                                    div()
-                                        .px_4()
-                                        .py_2p5()
-                                        .flex()
-                                        .items_center()
-                                        .justify_between()
-                                        .gap_4()
-                                        .child(
-                                            div()
-                                                .flex()
-                                                .flex_col()
-                                                .child(
+                                let has_unpinned = sessions.iter().any(|s| !s.pinned);
+                                card.child(div().h(px(1.0)).bg(border))
+                                    .child(
+                                        div()
+                                            .px_4()
+                                            .py_2p5()
+                                            .flex()
+                                            .items_center()
+                                            .justify_between()
+                                            .gap_4()
+                                            .child(
+                                                div()
+                                                    .flex()
+                                                    .flex_col()
+                                                    .child(
+                                                        div()
+                                                            .text_sm()
+                                                            .text_color(fg)
+                                                            .child(tr("Saved Sessions")),
+                                                    )
+                                                    .child(
+                                                        div()
+                                                            .text_xs()
+                                                            .text_color(muted)
+                                                            .child(format!("{saved_count}")),
+                                                    ),
+                                            )
+                                            .when(has_unpinned, |hdr| {
+                                                hdr.child(
                                                     div()
-                                                        .text_sm()
-                                                        .text_color(fg)
-                                                        .child(tr("Saved Sessions")),
-                                                )
-                                                .child(
-                                                    div()
+                                                        .id("ai-clear-sessions")
+                                                        .px_2p5()
+                                                        .py_1()
+                                                        .rounded_md()
+                                                        .cursor_pointer()
+                                                        .bg(fg.opacity(0.08))
+                                                        .hover(|s| s.bg(fg.opacity(0.16)))
                                                         .text_xs()
-                                                        .text_color(muted)
-                                                        .child(format!("{saved_count}")),
-                                                ),
-                                        )
-                                        .child(
-                                            div()
-                                                .id("ai-clear-sessions")
-                                                .px_2p5()
-                                                .py_1()
-                                                .rounded_md()
-                                                .cursor_pointer()
-                                                .bg(fg.opacity(0.08))
-                                                .hover(|s| s.bg(fg.opacity(0.16)))
-                                                .text_xs()
-                                                .text_color(fg)
-                                                .child(tr("Clear"))
-                                                .on_click(cx.listener(|_, _, _, cx| {
-                                                    cx.global_mut::<AppState>()
-                                                        .ai_sessions
-                                                        .clear_all();
-                                                    notify_all_windows_ai_sessions(cx);
-                                                })),
-                                        ),
-                                )
+                                                        .text_color(fg)
+                                                        .child(tr("Clear"))
+                                                        .on_click(cx.listener(|_, _, _, cx| {
+                                                            cx.global_mut::<AppState>()
+                                                                .ai_sessions
+                                                                .clear_unpinned();
+                                                            notify_all_windows_ai_sessions(cx);
+                                                        })),
+                                                )
+                                            }),
+                                    )
+                                    .child(
+                                        div()
+                                            .id("ai-saved-sessions-list")
+                                            .px_4()
+                                            .pb_3()
+                                            .max_h(sp(280.0))
+                                            .overflow_y_scroll()
+                                            .flex()
+                                            .flex_col()
+                                            .gap_1p5()
+                                            .children(sessions.into_iter().enumerate().map(
+                                                |(idx, rec)| {
+                                                    let id_pin = rec.id.clone();
+                                                    let id_del = rec.id.clone();
+                                                    let is_live = live_ids.contains(&rec.id);
+                                                    let raw_title = rec.display_title().trim();
+                                                    let title = if raw_title.is_empty() {
+                                                        rec.agent_profile
+                                                            .display_name()
+                                                            .to_string()
+                                                    } else {
+                                                        raw_title.to_string()
+                                                    };
+                                                    let cwd_label =
+                                                        format_with_tilde(Path::new(&rec.cwd));
+                                                    let age = format_session_age(
+                                                        rec.last_active_at_ms,
+                                                        now,
+                                                    );
+                                                    let swatch = rec
+                                                        .parsed_color()
+                                                        .map(|c| scheme.custom_color(c).0.to_hsla());
+
+                                                    div()
+                                                        .id(SharedString::from(format!(
+                                                            "ai-saved-session-{idx}"
+                                                        )))
+                                                        .relative()
+                                                        .overflow_hidden()
+                                                        .rounded_md()
+                                                        .bg(fg.opacity(0.06))
+                                                        .px_3()
+                                                        .py_2()
+                                                        .flex()
+                                                        .items_center()
+                                                        .justify_between()
+                                                        .gap_3()
+                                                        .when_some(swatch, |row, col| {
+                                                            row.child(
+                                                                div()
+                                                                    .absolute()
+                                                                    .left_0()
+                                                                    .top_0()
+                                                                    .bottom_0()
+                                                                    .w(sp(3.0))
+                                                                    .bg(col),
+                                                            )
+                                                        })
+                                                        .child(
+                                                            div()
+                                                                .flex_1()
+                                                                .min_w_0()
+                                                                .flex()
+                                                                .flex_col()
+                                                                .gap_0p5()
+                                                                .child(
+                                                                    div()
+                                                                        .flex()
+                                                                        .items_center()
+                                                                        .gap_1p5()
+                                                                        .min_w_0()
+                                                                        .when(is_live, |line| {
+                                                                            line.child(
+                                                                                div()
+                                                                                    .w(sp(6.0))
+                                                                                    .h(sp(6.0))
+                                                                                    .rounded_full()
+                                                                                    .flex_shrink_0()
+                                                                                    .bg(ok_col),
+                                                                            )
+                                                                        })
+                                                                        .child(
+                                                                            div()
+                                                                                .text_xs()
+                                                                                .font_weight(
+                                                                                    gpui::FontWeight::MEDIUM,
+                                                                                )
+                                                                                .text_color(fg)
+                                                                                .truncate()
+                                                                                .child(title),
+                                                                        )
+                                                                        .when_some(
+                                                                            rec.subtopic.as_ref(),
+                                                                            |line, sub| {
+                                                                                line.child(
+                                                                                    div()
+                                                                                        .flex_shrink_0()
+                                                                                        .px_1p5()
+                                                                                        .py_0p5()
+                                                                                        .rounded_sm()
+                                                                                        .bg(fg.opacity(
+                                                                                            0.08,
+                                                                                        ))
+                                                                                        .text_size(
+                                                                                            sp(10.0),
+                                                                                        )
+                                                                                        .text_color(
+                                                                                            muted,
+                                                                                        )
+                                                                                        .child(
+                                                                                            format!(
+                                                                                                "#{sub}"
+                                                                                            ),
+                                                                                        ),
+                                                                                )
+                                                                            },
+                                                                        ),
+                                                                )
+                                                                .child(
+                                                                    div()
+                                                                        .flex()
+                                                                        .items_center()
+                                                                        .gap_1p5()
+                                                                        .min_w_0()
+                                                                        .child(
+                                                                            div()
+                                                                                .flex_shrink_0()
+                                                                                .text_xs()
+                                                                                .text_color(muted)
+                                                                                .child(
+                                                                                    rec.agent_profile
+                                                                                        .display_name(),
+                                                                                ),
+                                                                        )
+                                                                        .child(
+                                                                            div()
+                                                                                .text_xs()
+                                                                                .text_color(muted)
+                                                                                .child("·"),
+                                                                        )
+                                                                        .child(
+                                                                            div()
+                                                                                .flex_shrink_0()
+                                                                                .text_xs()
+                                                                                .text_color(muted)
+                                                                                .child(age),
+                                                                        )
+                                                                        .child(
+                                                                            div()
+                                                                                .text_xs()
+                                                                                .text_color(muted)
+                                                                                .child("·"),
+                                                                        )
+                                                                        .child(
+                                                                            div()
+                                                                                .flex_1()
+                                                                                .min_w_0()
+                                                                                .text_xs()
+                                                                                .text_color(muted)
+                                                                                .truncate()
+                                                                                .child(cwd_label),
+                                                                        ),
+                                                                ),
+                                                        )
+                                                        .child(
+                                                            div()
+                                                                .flex_shrink_0()
+                                                                .flex()
+                                                                .items_center()
+                                                                .gap_2()
+                                                                .child(
+                                                                    div()
+                                                                        .id((
+                                                                            "ai-session-pin",
+                                                                            idx as u64,
+                                                                        ))
+                                                                        .w(sp(30.0))
+                                                                        .h(sp(30.0))
+                                                                        .rounded_md()
+                                                                        .cursor_pointer()
+                                                                        .bg(if rec.pinned {
+                                                                            accent.opacity(0.20)
+                                                                        } else {
+                                                                            fg.opacity(0.08)
+                                                                        })
+                                                                        .hover(|s| {
+                                                                            s.bg(if rec.pinned {
+                                                                                accent.opacity(0.30)
+                                                                            } else {
+                                                                                fg.opacity(0.16)
+                                                                            })
+                                                                        })
+                                                                        .flex()
+                                                                        .items_center()
+                                                                        .justify_center()
+                                                                        .child(
+                                                                            svg()
+                                                                                .path(
+                                                                                    "icons/pin.svg",
+                                                                                )
+                                                                                .size(sp(13.0))
+                                                                                .text_color(
+                                                                                    if rec.pinned {
+                                                                                        accent
+                                                                                    } else {
+                                                                                        fg.opacity(
+                                                                                            0.75,
+                                                                                        )
+                                                                                    },
+                                                                                ),
+                                                                        )
+                                                                        .on_click(cx.listener(
+                                                                            move |_, _, _, cx| {
+                                                                                toggle_pin_ai_session_global(&id_pin, cx);
+                                                                            },
+                                                                        )),
+                                                                )
+                                                                .child(
+                                                                    div()
+                                                                        .id((
+                                                                            "ai-session-del",
+                                                                            idx as u64,
+                                                                        ))
+                                                                        .w(sp(30.0))
+                                                                        .h(sp(30.0))
+                                                                        .rounded_md()
+                                                                        .cursor_pointer()
+                                                                        .bg(fg.opacity(0.08))
+                                                                        .hover(|s| {
+                                                                            s.bg(fg.opacity(0.16))
+                                                                        })
+                                                                        .flex()
+                                                                        .items_center()
+                                                                        .justify_center()
+                                                                        .child(
+                                                                            svg()
+                                                                                .path(
+                                                                                    "icons/close.svg",
+                                                                                )
+                                                                                .size(sp(12.0))
+                                                                                .text_color(
+                                                                                    fg.opacity(
+                                                                                        0.75,
+                                                                                    ),
+                                                                                ),
+                                                                        )
+                                                                        .on_click(cx.listener(
+                                                                            move |_, _, _, cx| {
+                                                                                cx.global_mut::<AppState>()
+                                                                                    .ai_sessions
+                                                                                    .remove(&id_del);
+                                                                                notify_all_windows_ai_sessions(cx);
+                                                                            },
+                                                                        )),
+                                                                ),
+                                                        )
+                                                },
+                                            )),
+                                    )
                             })
                     })
                     .child(section_header(tr("Skills"), muted))

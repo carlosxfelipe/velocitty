@@ -3,33 +3,13 @@ use std::path::Path;
 
 use gpui::{Context, MouseButton, SharedString, Window, div, prelude::*, rems, svg};
 
-use crate::ai::sessions::{AiSessionRecord, now_ms, supports_fork};
+use crate::ai::sessions::{AiSessionRecord, format_session_age, now_ms, supports_fork};
 use crate::app_state::{AppState, notify_all_windows_ai_sessions, sp};
 use crate::i18n::tr;
 use crate::shell::format_with_tilde;
 
 use super::headerbar::activity_color;
 use super::{TermWindow, ViewMode};
-
-fn format_session_age(last_active_ms: u64, now: u64) -> String {
-    if last_active_ms == 0 || now <= last_active_ms {
-        return tr("Just now").to_string();
-    }
-    let secs = (now - last_active_ms) / 1000;
-    if secs < 60 {
-        return tr("Just now").to_string();
-    }
-    let mins = secs / 60;
-    if mins < 60 {
-        return format!("{mins}m");
-    }
-    let hours = mins / 60;
-    if hours < 24 {
-        return format!("{hours}h");
-    }
-    let days = hours / 24;
-    format!("{days}d")
-}
 
 impl TermWindow {
     /// Sessions open in any window. This window is read through `self`, because it is already
@@ -435,29 +415,35 @@ impl TermWindow {
                                                 div()
                                                     .flex()
                                                     .items_center()
-                                                    .gap_1()
+                                                    .gap_2()
                                                     .child(
                                                         div()
                                                             .id(SharedString::from(format!(
                                                                 "ov-ai-pin-{idx}"
                                                             )))
-                                                            .w(sp(20.0))
-                                                            .h(sp(20.0))
+                                                            .w(sp(26.0))
+                                                            .h(sp(26.0))
                                                             .rounded_md()
                                                             .cursor_pointer()
                                                             .bg(if rec.pinned {
                                                                 accent.opacity(0.22)
                                                             } else {
-                                                                fg.opacity(0.06)
+                                                                fg.opacity(0.08)
                                                             })
-                                                            .hover(|s| s.bg(fg.opacity(0.16)))
+                                                            .hover(|s| {
+                                                                s.bg(if rec.pinned {
+                                                                    accent.opacity(0.32)
+                                                                } else {
+                                                                    fg.opacity(0.18)
+                                                                })
+                                                            })
                                                             .flex()
                                                             .items_center()
                                                             .justify_center()
                                                             .child(
                                                                 svg()
                                                                     .path("icons/pin.svg")
-                                                                    .size(sp(11.0))
+                                                                    .size(sp(12.0))
                                                                     .text_color(if rec.pinned {
                                                                         accent
                                                                     } else {
@@ -478,19 +464,19 @@ impl TermWindow {
                                                             .id(SharedString::from(format!(
                                                                 "ov-ai-del-{idx}"
                                                             )))
-                                                            .w(sp(20.0))
-                                                            .h(sp(20.0))
+                                                            .w(sp(26.0))
+                                                            .h(sp(26.0))
                                                             .rounded_md()
                                                             .cursor_pointer()
-                                                            .bg(fg.opacity(0.06))
-                                                            .hover(|s| s.bg(fg.opacity(0.16)))
+                                                            .bg(fg.opacity(0.08))
+                                                            .hover(|s| s.bg(fg.opacity(0.18)))
                                                             .flex()
                                                             .items_center()
                                                             .justify_center()
                                                             .child(
                                                                 svg()
                                                                     .path("icons/close.svg")
-                                                                    .size(sp(10.0))
+                                                                    .size(sp(11.0))
                                                                     .text_color(muted),
                                                             )
                                                             .on_click(cx.listener(

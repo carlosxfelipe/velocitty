@@ -583,7 +583,11 @@ impl Render for PreferencesWindow {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app_state::open_about_window;
+    use crate::ai::AgentProfile;
+    use crate::ai::sessions::AiSessionRecord;
+    use crate::app_state::{
+        open_about_window, open_ai_preferences_window, toggle_pin_ai_session_global,
+    };
 
     #[gpui::test]
     async fn open_about_opens_preferences_on_about_tab(cx: &mut gpui::TestAppContext) {
@@ -604,5 +608,71 @@ mod tests {
             prefs.read(cx).unwrap().active_tab
         });
         assert_eq!(active_tab, PrefsTab::About);
+    }
+
+    #[gpui::test]
+    async fn ai_tab_renders_and_manages_individual_saved_sessions(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            let mut state = AppState::new();
+            state.settings.ai_enabled = true;
+            state.settings.ai_save_sessions = true;
+            state.settings.ai_workspace_roots.clear();
+            state.ai_sessions.upsert(AiSessionRecord {
+                id: "s1".to_string(),
+                cwd: "/tmp/proj-a".to_string(),
+                title: "claude".to_string(),
+                custom_title: Some("Auth refactor".to_string()),
+                color: Some("blue".to_string()),
+                pinned: false,
+                subtopic: Some("Auth".to_string()),
+                agent_profile: AgentProfile::Claude,
+                agent_session_id: Some("uuid-1".to_string()),
+                created_at_ms: 1_000,
+                last_active_at_ms: 2_000,
+            });
+            state.ai_sessions.upsert(AiSessionRecord {
+                id: "s2".to_string(),
+                cwd: "/tmp/proj-b".to_string(),
+                title: "Fix sidebar".to_string(),
+                custom_title: None,
+                color: None,
+                pinned: false,
+                subtopic: None,
+                agent_profile: AgentProfile::Agy,
+                agent_session_id: None,
+                created_at_ms: 1_500,
+                last_active_at_ms: 3_000,
+            });
+            cx.set_global(state);
+            crate::fonts::setup(cx);
+            open_ai_preferences_window(cx);
+        });
+        cx.run_until_parked();
+
+        cx.update(|cx| {
+            let prefs = cx
+                .global::<AppState>()
+                .preferences_window
+                .expect("preferences window should open");
+            assert_eq!(prefs.read(cx).unwrap().active_tab, PrefsTab::Ai);
+
+            toggle_pin_ai_session_global("s1", cx);
+            assert!(
+                cx.global::<AppState>()
+                    .ai_sessions
+                    .get("s1")
+                    .unwrap()
+                    .pinned
+            );
+
+            assert_eq!(cx.global_mut::<AppState>().ai_sessions.clear_unpinned(), 1);
+            assert_eq!(cx.global::<AppState>().ai_sessions.sessions.len(), 1);
+            assert!(cx.global::<AppState>().ai_sessions.get("s1").is_some());
+            assert!(cx.global::<AppState>().ai_sessions.get("s2").is_none());
+
+            assert!(cx.global_mut::<AppState>().ai_sessions.remove("s1"));
+            assert!(cx.global::<AppState>().ai_sessions.sessions.is_empty());
+        });
+        cx.run_until_parked();
     }
 }
