@@ -4,7 +4,7 @@ use gpui::{
 };
 
 use crate::app_state::{
-    AppState, notify_all_windows_custom_tabs, reattach_tab_to_main_window, sp,
+    AppState, notify_all_windows_custom_tabs, reattach_tab_to_main_window,
     spawn_detached_tty_window, ui_scale,
 };
 use crate::i18n::tr;
@@ -556,7 +556,6 @@ impl TermWindow {
                     canvas_h,
                     scale,
                     corner_radii,
-                    true,
                     cx,
                 )
             } else {
@@ -679,7 +678,6 @@ impl TermWindow {
         root_h: f32,
         scale: f32,
         (bl_radius, br_radius): (Pixels, Pixels),
-        is_root: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         match node {
@@ -707,17 +705,6 @@ impl TermWindow {
                     .border_color(border_col)
                     .when(bl_radius > px(0.0), |d| d.rounded_bl(bl_radius))
                     .when(br_radius > px(0.0), |d| d.rounded_br(br_radius))
-                    .when(is_focused && !is_root, |d| {
-                        d.child(
-                            div()
-                                .absolute()
-                                .top_0()
-                                .left_0()
-                                .right_0()
-                                .h(sp(2.0))
-                                .bg(pane_accent),
-                        )
-                    })
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |this, _, window, cx| {
@@ -774,7 +761,6 @@ impl TermWindow {
                     root_h,
                     scale,
                     first_radii,
-                    false,
                     cx,
                 );
                 let second_el = self.render_split_node(
@@ -786,7 +772,6 @@ impl TermWindow {
                     root_h,
                     scale,
                     second_radii,
-                    false,
                     cx,
                 );
 
