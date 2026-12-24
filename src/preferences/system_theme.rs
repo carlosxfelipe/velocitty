@@ -17,6 +17,25 @@ pub(crate) struct UiTheme {
     pub border: Hsla,
     pub accent: Hsla,
     pub accent_fg: Hsla,
+    pub ok: Hsla,
+    pub warn: Hsla,
+    pub err: Hsla,
+}
+
+fn semantic_colors(is_dark: bool) -> (Hsla, Hsla, Hsla) {
+    if is_dark {
+        (
+            rgb(0x2ec27e).into(),
+            rgb(0xe5a50a).into(),
+            rgb(0xf66151).into(),
+        )
+    } else {
+        (
+            rgb(0x18794e).into(),
+            rgb(0x9a6700).into(),
+            rgb(0xc01c28).into(),
+        )
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -236,6 +255,7 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
                 rgb(0xefeff1).into(),
             )
         };
+        let (ok, warn, err) = semantic_colors(is_dark);
         return UiTheme {
             sidebar_bg,
             content_bg,
@@ -246,6 +266,9 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
             border: fg.opacity(if is_dark { 0.09 } else { 0.08 }),
             accent,
             accent_fg,
+            ok,
+            warn,
+            err,
         };
     }
 
@@ -271,6 +294,7 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
                 rgb(0xf2f2f4).into(),
             )
         };
+        let (ok, warn, err) = semantic_colors(is_dark);
         UiTheme {
             sidebar_bg,
             content_bg,
@@ -281,6 +305,9 @@ pub(crate) fn ui_theme(is_dark: bool) -> UiTheme {
             border: fg.opacity(0.11),
             accent: rgb(0x3584e4).into(),
             accent_fg: gpui::white(),
+            ok,
+            warn,
+            err,
         }
     }
 }
@@ -297,6 +324,16 @@ pub(crate) fn effective_sidebar_bg(mut bg: Hsla, is_fullscreen: bool) -> Hsla {
 #[cfg(test)]
 mod tests {
     use super::{effective_sidebar_bg, ui_theme};
+
+    #[test]
+    fn semantic_colors_adapt_between_light_and_dark() {
+        let light = ui_theme(false);
+        let dark = ui_theme(true);
+        assert_ne!(light.ok, dark.ok);
+        assert_ne!(light.warn, dark.warn);
+        assert_ne!(light.err, dark.err);
+        assert!(light.warn.l < dark.warn.l);
+    }
 
     #[test]
     fn effective_sidebar_bg_becomes_opaque_in_macos_fullscreen() {

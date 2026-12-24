@@ -69,8 +69,8 @@ impl Render for ThemedPrompt {
         ordered_indices.sort_by_key(|&ix| usize::from(!self.actions[ix].is_cancel()));
 
         let badge_color = match self.level {
-            PromptLevel::Critical => gpui::rgb(0xe05252).into(),
-            PromptLevel::Warning => gpui::rgb(0xe5a50a).into(),
+            PromptLevel::Critical => theme.err,
+            PromptLevel::Warning => theme.warn,
             PromptLevel::Info => theme.accent,
         };
 

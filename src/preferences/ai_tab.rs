@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use gpui::{Context, Hsla, SharedString, div, prelude::*, px, rgb, svg};
+use gpui::{Context, SharedString, div, prelude::*, px, svg};
 
 use crate::ai::hooks::{
     HookInstallStatus, HookTarget, inspect_hook_status, install_hook_target, remove_hook_target,
@@ -22,17 +22,17 @@ impl PreferencesWindow {
     pub(super) fn render_ai(&self, is_dark: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let settings = cx.global::<AppState>().settings.clone();
         let theme = ui_theme(is_dark);
-        let (card_bg, fg, muted, border, accent, accent_fg) = (
+        let (card_bg, fg, muted, border, accent, accent_fg, ok_col, warn_col, err_col) = (
             theme.card_bg,
             theme.fg,
             theme.muted,
             theme.border,
             theme.accent,
             theme.accent_fg,
+            theme.ok,
+            theme.warn,
+            theme.err,
         );
-        let ok_col: Hsla = rgb(0x2ec27e).into();
-        let warn_col: Hsla = rgb(0xe5a50a).into();
-        let err_col: Hsla = rgb(0xe01b24).into();
 
         div()
             .flex()
