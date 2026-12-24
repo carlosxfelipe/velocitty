@@ -1,4 +1,7 @@
-use gpui::{AnyElement, Context, CursorStyle, Entity, MouseButton, Window, div, prelude::*, px};
+use gpui::{
+    AnyElement, Context, CursorStyle, Decorations, Entity, MouseButton, Pixels, Window, div,
+    prelude::*, px,
+};
 
 use crate::app_state::{
     AppState, notify_all_windows_custom_tabs, reattach_tab_to_main_window, sp,
@@ -28,6 +31,74 @@ fn activity_priority(activity: AgentActivity) -> u8 {
         AgentActivity::Working => 2,
         AgentActivity::Done => 1,
         AgentActivity::Idle => 0,
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn macos_window_corner_radius() -> f32 {
+    use std::ffi::CStr;
+    use std::sync::OnceLock;
+
+    static RADIUS: OnceLock<f32> = OnceLock::new();
+    *RADIUS.get_or_init(|| {
+        let mut buf = [0u8; 32];
+        let mut len = buf.len();
+        // SAFETY: sysctlbyname reads the null-terminated OS version string into `buf`.
+        let rc = unsafe {
+            libc::sysctlbyname(
+                c"kern.osproductversion".as_ptr(),
+                buf.as_mut_ptr().cast(),
+                &mut len,
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        let major = if rc == 0 {
+            CStr::from_bytes_until_nul(&buf)
+                .ok()
+                .and_then(|s| s.to_str().ok())
+                .and_then(|s| s.split('.').next())
+                .and_then(|m| m.parse::<u32>().ok())
+                .unwrap_or(0)
+        } else {
+            0
+        };
+        if major >= 26 { 16.0 } else { 10.0 }
+    })
+}
+
+fn window_bottom_corner_radii(window: &Window, show_sidebar: bool) -> (Pixels, Pixels) {
+    if window.is_fullscreen() || window.is_maximized() {
+        return (px(0.0), px(0.0));
+    }
+    match window.window_decorations() {
+        Decorations::Client { tiling } => {
+            let r = px(11.0);
+            let bl = if !show_sidebar && !tiling.bottom && !tiling.left {
+                r
+            } else {
+                px(0.0)
+            };
+            let br = if !tiling.bottom && !tiling.right {
+                r
+            } else {
+                px(0.0)
+            };
+            (bl, br)
+        }
+        _ => {
+            #[cfg(target_os = "macos")]
+            {
+                let r = px(macos_window_corner_radius());
+                let bl = if show_sidebar { px(0.0) } else { r };
+                (bl, r)
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                let _ = show_sidebar;
+                (px(0.0), px(0.0))
+            }
+        }
     }
 }
 
@@ -455,6 +526,8 @@ impl TermWindow {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let accent = self.scheme.remote.to_hsla();
+        let window_opacity = cx.global::<AppState>().settings.effective_window_opacity();
+        let canvas_bg = self.scheme.background.to_rgba(window_opacity);
         let scale = ui_scale(window);
         let vp_w = f32::from(window.viewport_size().width);
         let vp_h = f32::from(window.viewport_size().height);
@@ -473,6 +546,7 @@ impl TermWindow {
         let content: AnyElement = if let Some(primary) = self.current_tab().cloned() {
             let primary_id = primary.read(cx).id;
             if let Some(split) = self.tab_splits.get(&primary_id).cloned() {
+                let corner_radii = window_bottom_corner_radii(window, show_sidebar);
                 self.render_split_node(
                     primary_id,
                     split.focused_pane_id,
@@ -481,6 +555,7 @@ impl TermWindow {
                     canvas_w,
                     canvas_h,
                     scale,
+                    corner_radii,
                     true,
                     cx,
                 )
@@ -500,6 +575,7 @@ impl TermWindow {
             .w_full()
             .min_h_0()
             .relative()
+            .bg(canvas_bg)
             .on_drag_move::<DraggedTab>(cx.listener(
                 |this, ev: &gpui::DragMoveEvent<DraggedTab>, _, cx| {
                     let b = ev.bounds;
@@ -602,6 +678,7 @@ impl TermWindow {
         root_w: f32,
         root_h: f32,
         scale: f32,
+        (bl_radius, br_radius): (Pixels, Pixels),
         is_root: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
@@ -622,9 +699,14 @@ impl TermWindow {
                 div()
                     .id(("split-leaf", leaf_id))
                     .size_full()
+                    .min_w_0()
+                    .min_h_0()
+                    .overflow_hidden()
                     .relative()
                     .border_1()
                     .border_color(border_col)
+                    .when(bl_radius > px(0.0), |d| d.rounded_bl(bl_radius))
+                    .when(br_radius > px(0.0), |d| d.rounded_br(br_radius))
                     .when(is_focused && !is_root, |d| {
                         d.child(
                             div()
@@ -667,16 +749,21 @@ impl TermWindow {
                 let ratio = (*ratio).clamp(0.15, 0.85);
                 let first_grow = ratio;
                 let second_grow = (1.0 - ratio).max(0.15);
-                let divider_px = 5.0 * scale;
+                let divider_hit_px = 5.0 * scale;
                 let container_extent = match axis {
-                    SplitAxis::Vertical => (root_w - divider_px).max(120.0),
-                    SplitAxis::Horizontal => (root_h - divider_px).max(120.0),
+                    SplitAxis::Vertical => root_w.max(120.0),
+                    SplitAxis::Horizontal => root_h.max(120.0),
                 };
 
                 let mut first_path = path.clone();
                 first_path.push(false);
                 let mut second_path = path.clone();
                 second_path.push(true);
+
+                let (first_radii, second_radii) = match axis {
+                    SplitAxis::Vertical => ((bl_radius, px(0.0)), (px(0.0), br_radius)),
+                    SplitAxis::Horizontal => ((px(0.0), px(0.0)), (bl_radius, br_radius)),
+                };
 
                 let first_el = self.render_split_node(
                     primary_id,
@@ -686,6 +773,7 @@ impl TermWindow {
                     root_w,
                     root_h,
                     scale,
+                    first_radii,
                     false,
                     cx,
                 );
@@ -697,11 +785,11 @@ impl TermWindow {
                     root_w,
                     root_h,
                     scale,
+                    second_radii,
                     false,
                     cx,
                 );
 
-                let divider_col = self.scheme.foreground.to_rgba(0.14);
                 let divider_hover = self.scheme.remote.to_hsla().opacity(0.65);
                 let path_drag = path.clone();
                 let path_dbl = path;
@@ -712,17 +800,22 @@ impl TermWindow {
 
                 let divider = div()
                     .id(("split-div", div_id_hash))
-                    .flex_shrink_0()
-                    .bg(divider_col)
+                    .absolute()
                     .hover(move |s| s.bg(divider_hover))
                     .map(|d| match axis_val {
                         SplitAxis::Vertical => d
-                            .w(px(divider_px))
-                            .h_full()
+                            .top_0()
+                            .bottom_0()
+                            .left(gpui::relative(ratio))
+                            .ml(px(-divider_hit_px * 0.5))
+                            .w(px(divider_hit_px))
                             .cursor(CursorStyle::ResizeLeftRight),
                         SplitAxis::Horizontal => d
-                            .h(px(divider_px))
-                            .w_full()
+                            .left_0()
+                            .right_0()
+                            .top(gpui::relative(ratio))
+                            .mt(px(-divider_hit_px * 0.5))
+                            .h(px(divider_hit_px))
                             .cursor(CursorStyle::ResizeUpDown),
                     })
                     .on_mouse_down(
@@ -752,10 +845,20 @@ impl TermWindow {
                     );
 
                 let container = match axis_val {
-                    SplitAxis::Vertical => div().flex().flex_row().size_full().min_w_0().min_h_0(),
-                    SplitAxis::Horizontal => {
-                        div().flex().flex_col().size_full().min_w_0().min_h_0()
-                    }
+                    SplitAxis::Vertical => div()
+                        .relative()
+                        .flex()
+                        .flex_row()
+                        .size_full()
+                        .min_w_0()
+                        .min_h_0(),
+                    SplitAxis::Horizontal => div()
+                        .relative()
+                        .flex()
+                        .flex_col()
+                        .size_full()
+                        .min_w_0()
+                        .min_h_0(),
                 };
                 container
                     .child(
@@ -767,7 +870,6 @@ impl TermWindow {
                             .overflow_hidden()
                             .child(first_el),
                     )
-                    .child(divider)
                     .child(
                         div()
                             .flex_basis(px(0.0))
@@ -777,6 +879,7 @@ impl TermWindow {
                             .overflow_hidden()
                             .child(second_el),
                     )
+                    .child(divider)
                     .into_any_element()
             }
         }
@@ -1030,6 +1133,66 @@ mod tests {
         main_handle
             .update(cx, |win, window, cx| {
                 assert_eq!(win.tabs.len(), 2);
+                win.hangup_all_tabs(cx);
+                win.force_close = true;
+                window.remove_window();
+            })
+            .unwrap();
+    }
+
+    #[gpui::test]
+    async fn split_divider_drag_handle_is_centered_on_seam(cx: &mut gpui::TestAppContext) {
+        setup_test_app(cx);
+        cx.update(|cx| {
+            let state = cx.global_mut::<AppState>();
+            state.settings.window_blur = true;
+            state.settings.ai_sidebar_open = false;
+        });
+        let handle = cx.open_window(size(px(900.0), px(600.0)), |window, cx| {
+            let mut win = TermWindow::new(1, window, cx);
+            win.open_initial_tab(None, Some("/tmp".into()), None, window, cx);
+            win
+        });
+        let mut vcx = gpui::VisualTestContext::from_window(handle.into(), cx);
+        vcx.run_until_parked();
+
+        handle
+            .update(&mut vcx, |_, window, cx| {
+                window.dispatch_action(Box::new(SplitVertical), cx);
+            })
+            .unwrap();
+        vcx.run_until_parked();
+
+        // Drag from the exact center seam (x=450) to x=540 (+90px on 900px -> ratio ~0.6)
+        vcx.simulate_mouse_down(
+            gpui::point(px(450.0), px(300.0)),
+            MouseButton::Left,
+            gpui::Modifiers::default(),
+        );
+        vcx.simulate_mouse_move(
+            gpui::point(px(540.0), px(300.0)),
+            Some(MouseButton::Left),
+            gpui::Modifiers::default(),
+        );
+        vcx.simulate_mouse_up(
+            gpui::point(px(540.0), px(300.0)),
+            MouseButton::Left,
+            gpui::Modifiers::default(),
+        );
+        vcx.run_until_parked();
+
+        handle
+            .update(&mut vcx, |win, window, cx| {
+                let primary_id = win.tabs[0].read(cx).id;
+                let ratio = win
+                    .tab_splits
+                    .get(&primary_id)
+                    .and_then(|s| s.root.ratio_at_path(&[]))
+                    .expect("split ratio");
+                assert!(
+                    (ratio - 0.6).abs() < 0.02,
+                    "expected split ratio near 0.6 after dragging center seam, got {ratio}"
+                );
                 win.hangup_all_tabs(cx);
                 win.force_close = true;
                 window.remove_window();

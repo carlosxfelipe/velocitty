@@ -783,7 +783,7 @@ impl Render for TermTab {
             .size_full()
             .flex()
             .flex_col()
-            .bg(bg)
+            .when(!self.settings.window_blur, |d| d.bg(bg))
             .relative()
             .child(
                 div()

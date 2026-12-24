@@ -952,7 +952,7 @@ impl Render for TermWindow {
             let s = &cx.global::<AppState>().settings;
             (s.window_blur, s.effective_window_opacity())
         };
-        let bg = if window_blur && (!self.tabs.is_empty() || self.view_mode != ViewMode::Terminal) {
+        let bg = if window_blur {
             gpui::transparent_black()
         } else {
             self.scheme.background.to_rgba(window_opacity)
