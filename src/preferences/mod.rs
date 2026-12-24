@@ -54,6 +54,7 @@ pub struct PreferencesWindow {
     pub(super) workspace_root_error: Option<String>,
     pub(super) available_agents: AvailableAgents,
     pub(super) ai_hook_notice: Option<(bool, String)>,
+    pub(super) ai_sessions_expanded: bool,
     pub(super) last_is_dark: Option<bool>,
 }
 
@@ -169,6 +170,7 @@ impl PreferencesWindow {
             workspace_root_error: None,
             available_agents,
             ai_hook_notice: None,
+            ai_sessions_expanded: false,
             last_is_dark: Some(is_dark),
         }
     }
@@ -655,7 +657,15 @@ mod tests {
                 .preferences_window
                 .expect("preferences window should open");
             assert_eq!(prefs.read(cx).unwrap().active_tab, PrefsTab::Ai);
+            assert!(!prefs.read(cx).unwrap().ai_sessions_expanded);
+            let _ = prefs.update(cx, |win, _, cx| {
+                win.ai_sessions_expanded = true;
+                cx.notify();
+            });
+        });
+        cx.run_until_parked();
 
+        cx.update(|cx| {
             toggle_pin_ai_session_global("s1", cx);
             assert!(
                 cx.global::<AppState>()

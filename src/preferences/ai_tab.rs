@@ -251,6 +251,7 @@ impl PreferencesWindow {
                             ))
                             .when(saved_count > 0, |card| {
                                 let has_unpinned = sessions.iter().any(|s| !s.pinned);
+                                let expanded = self.ai_sessions_expanded;
                                 card.child(div().h(px(1.0)).bg(border))
                                     .child(
                                         div()
@@ -262,8 +263,16 @@ impl PreferencesWindow {
                                             .gap_4()
                                             .child(
                                                 div()
+                                                    .id("ai-sessions-toggle")
+                                                    .flex_1()
+                                                    .min_w_0()
+                                                    .cursor_pointer()
                                                     .flex()
                                                     .flex_col()
+                                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                                        this.ai_sessions_expanded = !expanded;
+                                                        cx.notify();
+                                                    }))
                                                     .child(
                                                         div()
                                                             .text_sm()
@@ -277,39 +286,76 @@ impl PreferencesWindow {
                                                             .child(format!("{saved_count}")),
                                                     ),
                                             )
-                                            .when(has_unpinned, |hdr| {
-                                                hdr.child(
-                                                    div()
-                                                        .id("ai-clear-sessions")
-                                                        .px_2p5()
-                                                        .py_1()
-                                                        .rounded_md()
-                                                        .cursor_pointer()
-                                                        .bg(fg.opacity(0.08))
-                                                        .hover(|s| s.bg(fg.opacity(0.16)))
-                                                        .text_xs()
-                                                        .text_color(fg)
-                                                        .child(tr("Clear"))
-                                                        .on_click(cx.listener(|_, _, _, cx| {
-                                                            cx.global_mut::<AppState>()
-                                                                .ai_sessions
-                                                                .clear_unpinned();
-                                                            notify_all_windows_ai_sessions(cx);
-                                                        })),
-                                                )
-                                            }),
+                                            .child(
+                                                div()
+                                                    .flex_shrink_0()
+                                                    .flex()
+                                                    .items_center()
+                                                    .gap_2()
+                                                    .when(expanded && has_unpinned, |hdr| {
+                                                        hdr.child(
+                                                            div()
+                                                                .id("ai-clear-sessions")
+                                                                .px_2p5()
+                                                                .py_1()
+                                                                .rounded_md()
+                                                                .cursor_pointer()
+                                                                .bg(fg.opacity(0.08))
+                                                                .hover(|s| s.bg(fg.opacity(0.16)))
+                                                                .text_xs()
+                                                                .text_color(fg)
+                                                                .child(tr("Clear"))
+                                                                .on_click(cx.listener(
+                                                                    |_, _, _, cx| {
+                                                                        cx.global_mut::<AppState>()
+                                                                            .ai_sessions
+                                                                            .clear_unpinned();
+                                                                        notify_all_windows_ai_sessions(cx);
+                                                                    },
+                                                                )),
+                                                        )
+                                                    })
+                                                    .child(
+                                                        div()
+                                                            .id("ai-sessions-chevron")
+                                                            .w(sp(26.0))
+                                                            .h(sp(26.0))
+                                                            .rounded_md()
+                                                            .cursor_pointer()
+                                                            .bg(fg.opacity(0.08))
+                                                            .hover(|s| s.bg(fg.opacity(0.16)))
+                                                            .flex()
+                                                            .items_center()
+                                                            .justify_center()
+                                                            .child(
+                                                                svg()
+                                                                    .path(if expanded {
+                                                                        "icons/down.svg"
+                                                                    } else {
+                                                                        "icons/chevron-right.svg"
+                                                                    })
+                                                                    .size(sp(11.0))
+                                                                    .text_color(muted),
+                                                            )
+                                                            .on_click(cx.listener(
+                                                                move |this, _, _, cx| {
+                                                                    this.ai_sessions_expanded =
+                                                                        !expanded;
+                                                                    cx.notify();
+                                                                },
+                                                            )),
+                                                    ),
+                                            ),
                                     )
-                                    .child(
-                                        div()
-                                            .id("ai-saved-sessions-list")
-                                            .px_4()
-                                            .pb_3()
-                                            .max_h(sp(280.0))
-                                            .overflow_y_scroll()
-                                            .flex()
-                                            .flex_col()
-                                            .gap_1p5()
-                                            .children(sessions.into_iter().enumerate().map(
+                                    .when(expanded, |card| {
+                                        card.child(
+                                            div()
+                                                .px_4()
+                                                .pb_3()
+                                                .flex()
+                                                .flex_col()
+                                                .gap_1p5()
+                                                .children(sessions.into_iter().enumerate().map(
                                                 |(idx, rec)| {
                                                     let id_pin = rec.id.clone();
                                                     let id_del = rec.id.clone();
@@ -336,6 +382,7 @@ impl PreferencesWindow {
                                                         .id(SharedString::from(format!(
                                                             "ai-saved-session-{idx}"
                                                         )))
+                                                        .flex_shrink_0()
                                                         .relative()
                                                         .overflow_hidden()
                                                         .rounded_md()
@@ -557,7 +604,8 @@ impl PreferencesWindow {
                                                         )
                                                 },
                                             )),
-                                    )
+                                        )
+                                    })
                             })
                     })
                     .child(section_header(tr("Skills"), muted))
